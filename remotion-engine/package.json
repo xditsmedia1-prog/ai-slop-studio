@@ -1,0 +1,32 @@
+{
+  "name": "anti-slop-remotion-engine",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Unified Anti-Slop Remotion 4.x + Anidoodle + GSAP + Editorial Typography Video Engine",
+  "scripts": {
+    "studio": "npx.cmd remotion studio src/index.ts",
+    "typecheck": "npx.cmd tsc --noEmit",
+    "render": "node render.mjs"
+  },
+  "dependencies": {
+    "@gsap/react": "^2.1.2",
+    "@remotion/bundler": "4.0.536",
+    "@remotion/cli": "4.0.536",
+    "@remotion/fonts": "4.0.536",
+    "@remotion/layout-utils": "4.0.536",
+    "@remotion/renderer": "4.0.536",
+    "gsap": "^3.12.7",
+    "react": "19.1.1",
+    "react-dom": "19.1.1",
+    "remotion": "4.0.536",
+    "three": "^0.170.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/react": "19.1.12",
+    "@types/react-dom": "19.1.9",
+    "@types/three": "^0.170.0",
+    "typescript": "5.9.2"
+  }
+}

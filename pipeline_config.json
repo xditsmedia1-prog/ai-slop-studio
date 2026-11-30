@@ -1,0 +1,50 @@
+{
+  "name": "Editorial Anti-Slop Default",
+  "project": {
+    "aspect": "9:16",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30
+  },
+  "talkingHead": {
+    "reframeMode": "single_track",
+    "smoothEma": 0.18,
+    "depthCutout": false,
+    "cutoutBackend": "grabcut",
+    "analyzeEmptySpace": true,
+    "whisperModel": "base.en"
+  },
+  "visualSystem": {
+    "editorialPreset": "agency-paper",
+    "palette": "agency-cream",
+    "antiSlopGuard": true,
+    "useFilmGrain": true
+  },
+  "motionAndArt": {
+    "proceduralEngine": "blueprint",
+    "explainerGrammar": "vox-collage",
+    "enableGsapScrub": true,
+    "brollInsertDensity": "smart-beats"
+  },
+  "captions": {
+    "style": "FOCAL_REC",
+    "position": "lower-third",
+    "showRecDot": true,
+    "accentColor": "#DDFB52"
+  },
+  "audio": {
+    "enableSfx": true,
+    "sfxKit": "kit",
+    "beatSync": true,
+    "targetLufs": -16,
+    "truePeakLimit": -4,
+    "musicDuckDb": -14,
+    "musicPath": null
+  },
+  "qualityGate": {
+    "enabled": true,
+    "minFastMotionRatio": 0.035,
+    "maxBlankRunSec": 0.3,
+    "maxSlopBluePurpleShare": 0.3
+  }
+}
