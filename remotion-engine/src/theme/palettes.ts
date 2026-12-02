@@ -125,6 +125,21 @@ export const PALETTES: Record<string, EditorialPalette> = {
 export const getPalette = (id?: string): EditorialPalette =>
   PALETTES[id || "agency-cream"] || PALETTES["agency-cream"];
 
+/** Resolve a named preset palette with optional extracted custom overrides. */
+export const resolvePalette = (
+  id?: string,
+  custom?: Partial<EditorialPalette> | null
+): EditorialPalette => {
+  const base = getPalette(id);
+  if (!custom || typeof custom !== "object") return base;
+  return {
+    ...base,
+    ...Object.fromEntries(
+      Object.entries(custom).filter(([, v]) => v !== undefined && v !== null && v !== "")
+    ),
+  } as EditorialPalette;
+};
+
 let fontsLoaded = false;
 
 export const loadStudioFonts = async (): Promise<void> => {

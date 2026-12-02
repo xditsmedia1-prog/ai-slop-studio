@@ -21,7 +21,7 @@ import { EditorialBrollPanel } from "../editorial/EditorialBrollPanel";
 import { PeriwinkleTapeBlock } from "../editorial/PeriwinkleTapeBlock";
 import { TalkingHeadFocalType } from "../editorial/TalkingHeadFocalType";
 import { useGsapTimeline } from "../hooks/useGsapTimeline";
-import { getPalette, loadStudioFonts, type EditorialPalette } from "../theme/palettes";
+import { loadStudioFonts, resolvePalette, type EditorialPalette } from "../theme/palettes";
 import type { EditorialCue, MasterProps } from "../types";
 
 const interpolateFaceCenter = (faceTrack: MasterProps["faceTrack"], t: number): { cx: number; cy: number } => {
@@ -209,7 +209,7 @@ export const MasterTalkingHead: React.FC<MasterProps> = (props) => {
 
   const cfg = props.config || {};
   const paletteId = cfg.visualSystem?.palette || "agency-cream";
-  const palette = getPalette(paletteId);
+  const palette = resolvePalette(paletteId, cfg.visualSystem?.customPalette);
   const captionStyle = cfg.captions?.style || "FOCAL_REC";
   const captionAccent = cfg.captions?.accentColor || (paletteId === "aubergine-cream" ? "#DDFB52" : "#DDFB52");
   const showRecDot = cfg.captions?.showRecDot ?? true;

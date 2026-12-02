@@ -8,6 +8,10 @@ version: 1.0.0
 
 Use this custom skill whenever creating a talking-head video, B-roll graphic overlay, kinetic typography explainer, or vertical short from scratch inside `anti-slop-studio/`.
 
+> **Reference Video Style Analysis:** If the user provides a reference video or link to analyze/replicate, follow [copy-video-style/SKILL.md](copy-video-style/SKILL.md) (powered by `pipeline/copy_style.mjs` + Remotion only) to extract a `style-card.md` and emit a Remotion `pipeline_config.json`.
+>
+> **Storytelling, Hooks & ElevenLabs Scripts:** When writing YouTube storytelling scripts or future Instagram Reels, follow [story-script-director/SKILL.md](story-script-director/SKILL.md) (bridging `H:\viral radar` hooks/humanizer + `pipeline/prep_voiceover.py`).
+
 **Important isolation rule:** Do NOT mix or fall back onto default generic dark-mode card prompts from `.agents/skills/` (`explainer-default`, etc.) when directing visual style. Follow the matte print & editorial design system documented here and in `references/`.
 
 ---
