@@ -34,6 +34,9 @@ const serveUrl = await bundle({
 
 const comp = await selectComposition({ serveUrl, id: compId, inputProps: props, logLevel: "error" });
 
+const glMode = opt("--gl") ?? "angle";
+const chromiumOptions = { gl: glMode };
+
 if (flag("--stills") || compId === "StyleShowcase") {
   const stillFrame = Math.min(comp.durationInFrames - 1, Math.round(comp.durationInFrames * 0.45));
   const outStill = path.join(outDir, `${compId.toLowerCase()}_still.jpg`);
@@ -45,6 +48,7 @@ if (flag("--stills") || compId === "StyleShowcase") {
     output: outStill,
     imageFormat: "jpeg",
     jpegQuality: 92,
+    chromiumOptions,
   });
   console.log(`[Remotion] Wrote still -> ${outStill}`);
   if (flag("--stills") || flag("--showcase-only")) {
@@ -62,6 +66,7 @@ await renderMedia({
   inputProps: props,
   outputLocation: outMp4,
   concurrency: 2, // Safe on 16GB RAM Windows 11
+  chromiumOptions,
   onProgress: ({ progress }) => {
     if (Math.round(progress * 100) % 20 === 0) {
       process.stdout.write(`\r  progress: ${Math.round(progress * 100)}%`);
