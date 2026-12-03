@@ -202,8 +202,21 @@ def analyze(path, sub_band=None, vertical="auto", template=None, verbose=False):
         lo, hi = max(0, i - 6), min(n - 1, i + 7)
         nb = np.concatenate([d[lo:i], d[i + 1:hi]])
         med = np.median(nb) if len(nb) else 0
-        cut_like[i] = d[i] >= max(8.0, 3 * med + 2) and loc[i] >= 0.6 * d[i]
+        if d[i] >= max(8.0, 3 * med + 2) and loc[i] >= 0.6 * d[i]:
+            # Cross-Boundary Temporal Persistence: reject blinking LEDs / single-frame flashes
+            pre_idxs = range(max(0, i - 2), i + 1)
+            post_idxs = range(i + 1, min(n, i + 7))
+            min_cross = min(float(np.abs(F16[p] - F16[q]).mean()) for p in pre_idxs for q in post_idxs)
+            if min_cross >= 5.5:
+                cut_like[i] = True
     cut = cut_like & ~np.concatenate([[False], cut_like[:-1]])
+    # Enforce minimum 5-frame spacing between consecutive cuts
+    last_cut = -10
+    for idx in np.where(cut)[0]:
+        if idx - last_cut < 5:
+            cut[idx] = False
+        else:
+            last_cut = int(idx)
 
     # --- 交叉淡化：端点差异大、中间每帧变化都温和、中间帧是两端的线性混合
     diss = []                               # (a, b, center)

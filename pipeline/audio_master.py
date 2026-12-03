@@ -280,6 +280,27 @@ def render_environment_ambience(
     return bed, log
 
 
+def align_sfx_onset(wav: np.ndarray, sr: int = SR) -> int:
+    """Return sample offset of first acoustic transient exceeding 15% of peak RMS flux within first 0.5s."""
+    if len(wav) == 0:
+        return 0
+    mono = wav.mean(axis=1) if wav.ndim == 2 else wav
+    win_n = min(len(mono), int(0.5 * sr))
+    hop = max(1, int(0.005 * sr))  # 5ms RMS windows
+    n_hops = win_n // hop
+    if n_hops < 2:
+        return 0
+    rms = np.sqrt((mono[: n_hops * hop].reshape(n_hops, hop) ** 2).mean(axis=1) + 1e-12)
+    flux = np.maximum(0.0, np.diff(rms, prepend=0.0))
+    peak_flux = float(flux.max())
+    if peak_flux <= 1e-7:
+        return 0
+    hits = np.where(flux >= 0.15 * peak_flux)[0]
+    if len(hits) == 0:
+        return 0
+    return int(hits[0] * hop)
+
+
 def write_wav_float32_as_16(path: Path, stereo: np.ndarray, sr: int = SR) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     clipped = np.clip(stereo, -0.99, 0.99)
@@ -652,12 +673,13 @@ def run_master(
     source_voice_video: Path | None,
     music_path: Path | None,
     out_mp4: Path,
-    target_lufs: float = -16.0,
-    true_peak_limit: float = -4.0,
+    target_lufs: float = -14.0,
+    true_peak_limit: float = -1.0,
     music_duck_db: float = -14.0,
     enable_sfx: bool = True,
     enable_cinematic_score: bool = False,
     props_path: Path | None = None,
+    keep_raw: bool = False,
 ) -> dict[str, Any]:
     out_dir = out_mp4.parent
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -754,11 +776,27 @@ def run_master(
                     clip[-fade_n:] *= np.linspace(1.0, 0.0, fade_n)[:, None]
 
             gain_db = float(c["gain_db"]) if c.get("gain_db") is not None else (-8.0 if ctype in ("appear", "click", "hover_or_small_ui") else -6.0)
-            start_sample = max(0, int((float(c["t"]) - 0.03) * SR))
-            avail = min(len(clip), total_samples - start_sample)
+            onset_sample = align_sfx_onset(clip, sr=SR)
+            target_sample = int(round(float(c["t"]) * SR)) - onset_sample
+            placed_clip = clip
+            if target_sample < 0:
+                trim_n = -target_sample
+                if trim_n >= len(placed_clip):
+                    continue
+                placed_clip = placed_clip[trim_n:]
+                start_sample = 0
+            else:
+                start_sample = target_sample
+            avail = min(len(placed_clip), total_samples - start_sample)
             if avail > 0:
-                mix[start_sample : start_sample + avail] += clip[:avail] * (10.0 ** (gain_db / 20.0))
-                sfx_log.append({"t": c["t"], "type": ctype, "file": used_rel, "gain_db": gain_db})
+                mix[start_sample : start_sample + avail] += placed_clip[:avail] * (10.0 ** (gain_db / 20.0))
+                sfx_log.append({
+                    "t": c["t"],
+                    "type": ctype,
+                    "file": used_rel,
+                    "gain_db": gain_db,
+                    "onset_ms": round(onset_sample * 1000.0 / SR, 1),
+                })
 
     # Stem 4: Music Bed or Evolving Cinematic Dark Score + Dynamic Vocal-Pocket EQ + Speech Ducking
     music_info: dict[str, Any] = {"enabled": False}
@@ -835,6 +873,9 @@ def run_master(
         if peak_db > true_peak_limit:
             lim = round(lim * (10.0 ** ((true_peak_limit - peak_db - 0.3) / 20.0)), 3)
 
+    if not keep_raw:
+        raw_wav.unlink(missing_ok=True)
+
     # Save waveform proof plot
     fig, ax = plt.subplots(figsize=(10, 2.5))
     step = max(1, len(mix) // 1600)
@@ -869,7 +910,9 @@ def main() -> None:
     ap.add_argument("--props", default=None, help="Optional timeline props JSON (reads shots[].environment & acts)")
     ap.add_argument("--music", default=None, help="Optional external background music track")
     ap.add_argument("--out", required=True, help="Final mastered MP4 output path")
-    ap.add_argument("--target-lufs", type=float, default=-16.0)
+    ap.add_argument("--target-lufs", type=float, default=-14.0)
+    ap.add_argument("--true-peak", type=float, default=-1.0, help="Maximum true peak ceiling in dBTP")
+    ap.add_argument("--keep-raw", action="store_true", help="Keep intermediate mix_raw.wav after muxing")
     ap.add_argument("--no-sfx", action="store_true")
     ap.add_argument("--cinematic-score", action="store_true", help="Synthesize evolving minor chord pad with vocal-pocket EQ when no --music")
     ap.add_argument("--ambient-drone", action="store_true", help="Alias for --cinematic-score")
@@ -882,9 +925,11 @@ def main() -> None:
         music_path=Path(args.music).resolve() if args.music else None,
         out_mp4=Path(args.out).resolve(),
         target_lufs=args.target_lufs,
+        true_peak_limit=args.true_peak,
         enable_sfx=not args.no_sfx,
         enable_cinematic_score=bool(args.cinematic_score or args.ambient_drone),
         props_path=Path(args.props).resolve() if args.props else None,
+        keep_raw=args.keep_raw,
     )
     print("Audio mastering complete:", json.dumps(rep["final"]))
 

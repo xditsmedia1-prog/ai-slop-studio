@@ -11,6 +11,12 @@ Use this custom skill whenever creating a talking-head video, B-roll graphic ove
 > **Reference Video Style Analysis:** If the user provides a reference video or link to analyze/replicate, follow [copy-video-style/SKILL.md](copy-video-style/SKILL.md) (powered by `pipeline/copy_style.mjs` + Remotion only) to extract a `style-card.md` and emit a Remotion `pipeline_config.json`.
 >
 > **Storytelling, Hooks & ElevenLabs Scripts:** When writing YouTube storytelling scripts or future Instagram Reels, follow [story-script-director/SKILL.md](story-script-director/SKILL.md) (bridging `H:\viral radar` hooks/humanizer + `pipeline/prep_voiceover.py`).
+>
+> **Narrative & Curiosity Styles (100% Local Zero-API):**
+> - **3D Cartoon Documentary (Long-Form 16:9):** [cartoon-3d-documentary/SKILL.md](cartoon-3d-documentary/SKILL.md) (`VaderCartoonShort`, 14-expression face rig, procedural textures, chunked renderer)
+> - **Curiosity-Loop Shorts (2–4s Cutaways):** [zackd-curiosity-mode/SKILL.md](zackd-curiosity-mode/SKILL.md) (`zackd_impact_zoom`, `cutaway_cross_section`, plasticine lighting, offline BGM via `render_anidoodle_bgm.mjs`)
+> - **4-Stem Cinema Sound Mixing:** [sound-design-director/SKILL.md](sound-design-director/SKILL.md) (`audio_master.py` + YouTube `-14 LUFS / -1 dBTP` mastering + acoustic onset alignment)
+> - **Planned Sibling Visual Slots:** `skill/pixel-2d-story/` (retro pixel-art narrative scenes) & `skill/comic-noir-2d/` (high-contrast cel-shaded panel storytelling) sharing the exact same JSON shot/cue backbone.
 
 **Important isolation rule:** Do NOT mix or fall back onto default generic dark-mode card prompts from `.agents/skills/` (`explainer-default`, etc.) when directing visual style. Follow the matte print & editorial design system documented here and in `references/`.
 

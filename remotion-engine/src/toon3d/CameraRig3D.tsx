@@ -128,11 +128,19 @@ export function computeCameraPose(params: {
     pos = [-0.42 + u * 0.58 + sweepU * 0.18, 3.15 - u * 1.58 - sweepU * 0.12, 5.75 - u * 0.85 - sweepU * 0.25];
     lookAt = [0.14, 1.32 - u * 0.04, -0.18];
     fov = 40;
+  } else if (cameraMove === "zackd_impact_zoom") {
+    // Snappy 10-frame eased punch-in + 7-frame alternating-sign decaying impact shake (frames 10..16)
+    const zoomU = fastOutCubic(localFrame / 10);
+    pos = [0.0, 1.34 - zoomU * 0.04, 5.10 - zoomU * 1.75 - sweepU * 0.25];
+    lookAt = [0.0, 1.28, 0.15];
+    fov = 38 - zoomU * 4;
   }
 
-  // Wire physical impact shakes (LeadBoots slam @ f18, Blaster ricochet 3-frame hit bursts)
+  // Wire physical impact shakes (LeadBoots @ f18, Blaster ricochet bursts, zackd_impact_zoom f10..16)
   let shakeAmp = 0;
-  if (heroProp === "weighted_boots_clamps") {
+  if (cameraMove === "zackd_impact_zoom" && localFrame >= 10 && localFrame < 17) {
+    shakeAmp = Math.pow(-1, localFrame) * Math.exp(-(localFrame - 10) * 0.45) * 0.14;
+  } else if (heroProp === "weighted_boots_clamps") {
     shakeAmp = computeLeadBootShakeImpulse(localFrame, fps) * 0.14;
   } else if (heroProp === "blaster_ricochet_sparks" || heroProp === "blaster_bolts_incoming") {
     shakeAmp = computeBlasterRicochetShake(localFrame, heroProp) * 0.10;

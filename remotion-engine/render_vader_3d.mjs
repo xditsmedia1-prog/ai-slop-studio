@@ -22,6 +22,14 @@ const props = JSON.parse(fs.readFileSync(propsPath, "utf8"));
 const glMode = opt("--gl") ?? "angle";
 const chromiumOptions = { gl: glMode };
 
+const rawRemotionTmp = process.env.REMOTION_TMP?.trim();
+const normalizedRemotionTmp = rawRemotionTmp ? path.resolve(rawRemotionTmp).replace(/\\/g, "/") : undefined;
+if (normalizedRemotionTmp) {
+  fs.mkdirSync(normalizedRemotionTmp, { recursive: true });
+  process.env.REMOTION_TMP = normalizedRemotionTmp;
+  process.env.TMPDIR = normalizedRemotionTmp;
+}
+
 const stillsMode = flag("--stills");
 const storyboardSheetMode = flag("--storyboard-sheet");
 const coldOpenOnly = flag("--cold-open-only");
@@ -105,7 +113,7 @@ const comp = await selectComposition({
 const fps = comp.fps || 30;
 const actWindows = resolveActWindows(props, comp.durationInFrames, fps);
 
-async function renderFrameSlice(frameRange, outMp4, label) {
+async function renderFrameSlice(frameRange, outMp4, label, serveUrl, comp, fps, extraOpts = {}) {
   fs.mkdirSync(path.dirname(outMp4), { recursive: true });
   const totalFrames = frameRange ? frameRange[1] - frameRange[0] + 1 : comp.durationInFrames;
   const tStart = Date.now();
@@ -122,6 +130,7 @@ async function renderFrameSlice(frameRange, outMp4, label) {
     frameRange,
     concurrency: 2,
     chromiumOptions,
+    ...extraOpts,
     onProgress: ({ progress }) => {
       const pct = Math.round(progress * 100);
       if (pct % 10 === 0) {
@@ -215,7 +224,7 @@ if (stillsMode) {
     throw new Error(`--act must be 1..6 (got ${actArg})`);
   }
   const win = actWindows[actNum - 1];
-  await renderFrameSlice([win.startFrame, win.endFrame], win.outFile, `Act ${win.actNum} (${win.actId})`);
+  await renderFrameSlice([win.startFrame, win.endFrame], win.outFile, `Act ${win.actNum} (${win.actId})`, serveUrl, comp, fps, { muted: true });
 } else if (fullChunked) {
   for (const win of actWindows) {
     const exists = fs.existsSync(win.outFile) && fs.statSync(win.outFile).size > 1024;
@@ -223,7 +232,7 @@ if (stillsMode) {
       console.log(`[Vader3D] Skipping existing chunk Act ${win.actNum} -> ${win.outFile}`);
       continue;
     }
-    await renderFrameSlice([win.startFrame, win.endFrame], win.outFile, `Act ${win.actNum} (${win.actId})`);
+    await renderFrameSlice([win.startFrame, win.endFrame], win.outFile, `Act ${win.actNum} (${win.actId})`, serveUrl, comp, fps, { muted: true });
   }
   const fullOut = path.join(repoRoot, "output", "vader_case_study", "vader_3d_FULL_raw.mp4");
   stitchChunksWithFfmpeg(actWindows, fullOut);
@@ -236,5 +245,5 @@ if (stillsMode) {
     ? Math.min(Math.floor(56.35 * fps), Math.max(0, Math.floor((act1Shot.t - 0.12) * fps)))
     : Math.floor(56.35 * fps);
   const frameRange = coldOpenOnly ? [0, Math.min(comp.durationInFrames - 1, coldOpenLastFrame)] : undefined;
-  await renderFrameSlice(frameRange, outMp4, coldOpenOnly ? "Cold Open" : "Full Video");
+  await renderFrameSlice(frameRange, outMp4, coldOpenOnly ? "Cold Open" : "Full Video", serveUrl, comp, fps);
 }

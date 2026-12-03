@@ -9,12 +9,13 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
 from pathlib import Path
 
-VIRAL_RADAR_IG = Path(r"H:\viral radar\repos\instagram-agent-skill\skills")
+VIRAL_RADAR_IG = Path(os.environ.get("VIRAL_RADAR_DIR", r"H:\viral radar\repos\instagram-agent-skill\skills"))
 HUMANIZE_PY = VIRAL_RADAR_IG / "ig-human" / "humanize.py"
 DETECT_PY = VIRAL_RADAR_IG / "ig-human" / "detect.py"
 HOOKSCORE_PY = VIRAL_RADAR_IG / "ig-reel" / "hookscore.py"

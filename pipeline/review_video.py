@@ -26,6 +26,59 @@ sys.path.insert(0, str(LIB_DIR))
 
 import audio_master  # noqa: E402
 import huashu_film_gate as film_gate  # noqa: E402
+from yunet_face_detector import YuNetFaceTracker  # noqa: E402
+
+
+def analyze_face_and_luma(video_path: Path, sample_fps: float = 1.0) -> dict[str, Any]:
+    """Sample frames at 1 fps to audit YuNet facial headroom (eye_y_norm < 0.08) and crushed blacks (p5 luma)."""
+    cap = cv2.VideoCapture(str(video_path))
+    if not cap.isOpened():
+        raise RuntimeError(f"Could not open video: {video_path}")
+
+    src_fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
+    step = max(1, int(round(src_fps / max(0.5, sample_fps))))
+
+    tracker: YuNetFaceTracker | None = None
+    try:
+        tracker = YuNetFaceTracker()
+    except Exception:
+        tracker = None
+
+    p5_vals: list[float] = []
+    clipped_face_frames: list[float] = []
+    sampled = 0
+    faces_seen = 0
+    idx = 0
+
+    while True:
+        ok, frame = cap.read()
+        if not ok:
+            break
+        if idx % step == 0:
+            sampled += 1
+            gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+            p5_vals.append(float(np.percentile(gray, 5)) / 255.0)
+            if tracker is not None:
+                try:
+                    faces = tracker.detect(frame)
+                except Exception:
+                    faces = []
+                if faces:
+                    faces_seen += 1
+                    if float(faces[0]["eye_y_norm"]) < 0.08:
+                        clipped_face_frames.append(round(idx / src_fps, 2))
+        idx += 1
+    cap.release()
+
+    p5_median = round(float(np.median(p5_vals)), 4) if p5_vals else 0.0
+    return {
+        "sampled_frames": sampled,
+        "faces_detected_frames": faces_seen,
+        "clipped_face_frames": len(clipped_face_frames),
+        "clipped_timestamps_s": clipped_face_frames[:20],
+        "p5_luma_median": p5_median,
+        "crushed_blacks": p5_median < 0.08,
+    }
 
 
 def analyze_motion_and_flashes(video_path: Path, sample_fps: float = 12.0, max_bursts: int = 5) -> dict[str, Any]:
@@ -186,7 +239,14 @@ def main() -> None:
 
     gate_res, _ = film_gate.measure(str(video_path), template=None)
     motion_res = analyze_motion_and_flashes(video_path, max_bursts=args.max_bursts)
+    face_luma_res = analyze_face_and_luma(video_path, sample_fps=1.0)
     audio_res = analyze_audio_events(video_path, run_whisper=not args.no_whisper)
+    lufs, true_peak_db = audio_master.measure_lufs(video_path)
+    loudness_res = {
+        "lufs": round(float(lufs), 2),
+        "true_peak_db": round(float(true_peak_db), 2),
+        "youtube_compliant": bool(-16.0 <= lufs <= -12.5 and true_peak_db <= -1.0),
+    }
 
     report = {
         "video": str(video_path),
@@ -203,6 +263,8 @@ def main() -> None:
             "fast_push_per_min": gate_res.get("fast_push_per_min"),
             "blue_purple_share": gate_res.get("blue_purple_share"),
         },
+        "framing_and_exposure": face_luma_res,
+        "loudness": loudness_res,
         "visual_bursts": motion_res,
         "audio": audio_res,
     }
@@ -220,6 +282,12 @@ def main() -> None:
         f"  Motion bursts: {len(motion_res['motion_bursts'])} | "
         f"Flash spikes: {len(motion_res['flashes_s'])} | "
         f"Audio BPM: {audio_res.get('bpm')} | Onsets: {len(audio_res.get('onsets_s', []))}"
+    )
+    print(
+        f"  Framing: clipped_faces={face_luma_res['clipped_face_frames']} | "
+        f"p5_luma_median={face_luma_res['p5_luma_median']} (crushed={face_luma_res['crushed_blacks']}) | "
+        f"Loudness: {loudness_res['lufs']} LUFS, {loudness_res['true_peak_db']} dBTP "
+        f"(youtube_compliant={loudness_res['youtube_compliant']})"
     )
 
 

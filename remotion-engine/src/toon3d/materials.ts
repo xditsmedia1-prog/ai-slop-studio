@@ -245,18 +245,22 @@ export function createEmissiveMaterial(
 }
 
 /**
- * Cleanly dispose geometries and uncached per-instance textures inside a Three.js Object3D subtree.
+ * Cleanly dispose geometries and uncached per-instance textures (.map, .normalMap, .roughnessMap) inside a Three.js Object3D subtree.
  */
 export function disposeObject3D(obj: THREE.Object3D): void {
-  const cachedSet = new Set(TEXTURE_CACHE.values());
+  const cachedSet = new Set<THREE.Texture>(TEXTURE_CACHE.values());
+  const textureKeys = ["map", "normalMap", "roughnessMap"] as const;
   obj.traverse((child) => {
     if (child instanceof THREE.Mesh || child instanceof THREE.LineSegments) {
       child.geometry?.dispose();
       const mats = Array.isArray(child.material) ? child.material : [child.material];
       for (const m of mats) {
         if (!m) continue;
-        if ("map" in m && m.map instanceof THREE.Texture && !cachedSet.has(m.map)) {
-          m.map.dispose();
+        for (const key of textureKeys) {
+          const tex = (m as unknown as Record<string, unknown>)[key];
+          if (tex instanceof THREE.Texture && !cachedSet.has(tex)) {
+            tex.dispose();
+          }
         }
         m.dispose();
       }

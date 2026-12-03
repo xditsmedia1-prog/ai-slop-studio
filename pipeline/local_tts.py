@@ -12,13 +12,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import tempfile
 from pathlib import Path
 from typing import Any
 
-INDEXTTS_DIR = Path(r"D:\tools\index-tts")
+INDEXTTS_DIR = Path(os.environ.get("INDEX_TTS_DIR", r"D:\tools\index-tts"))
 TAG_RE = re.compile(r"\[([a-zA-Z0-9_\s-]+)\]")
 SECTION_RE = re.compile(r"^===\s*(.+?)\s*===$")
 

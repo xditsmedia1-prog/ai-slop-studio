@@ -1,0 +1,5 @@
+remotion-engine/public/fonts/*.ts
+pipeline/models/*.onnx
+pipeline/sfx/**
+output/**
+assets/**

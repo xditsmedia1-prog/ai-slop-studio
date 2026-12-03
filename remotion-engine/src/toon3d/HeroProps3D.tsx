@@ -1531,6 +1531,48 @@ function buildThematicFallbackController(heroProp: string): GenericPropControlle
     };
   }
 
+  if (heroProp === "cutaway_cross_section") {
+    // Reusable translucent outer cutaway shell sliced open in front, exposing a pulsing glowing internal core
+    const outerShellMat = createMatteMaterial(TOON_PALETTE.padmeSlate, {
+      transparent: true,
+      opacity: 0.36,
+      side: THREE.DoubleSide,
+    });
+    const sliceRimMat = createArmorMaterial(TOON_PALETTE.chromeHilt, { roughness: 0.28, metalness: 0.55 });
+    const coreMat = createEmissiveMaterial(TOON_PALETTE.crimsonGlow, 1.65);
+    const innerRingMat = createEmissiveMaterial(TOON_PALETTE.amberGold, 1.4);
+
+    const shellGrp = new THREE.Group();
+    shellGrp.position.set(0.0, 1.15, 0.28);
+
+    const shell = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.46, 0.46, 0.92, 24, 1, false, Math.PI * 0.35, Math.PI * 1.3),
+      outerShellMat,
+    );
+    const sliceRing = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.025, 10, 32), sliceRimMat);
+    sliceRing.position.set(0, 0.46, 0);
+    sliceRing.rotation.x = Math.PI / 2;
+
+    const innerCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.18, 1), coreMat);
+    const orbitHalo = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.018, 8, 28), innerRingMat);
+    const coreLight = new THREE.PointLight(TOON_PALETTE.crimsonGlow, 1.8, 4.5);
+
+    shellGrp.add(shell, sliceRing, innerCore, orbitHalo, coreLight);
+    root.add(shellGrp);
+    return {
+      root,
+      update: (frame, fps) => {
+        const t = frame / fps;
+        innerCore.rotation.y = t * 1.6;
+        innerCore.scale.setScalar(1 + 0.14 * Math.sin(t * 5.2));
+        orbitHalo.rotation.x = t * 2.1;
+        orbitHalo.rotation.y = -t * 1.2;
+        coreLight.intensity = 1.5 + 0.5 * Math.sin(t * 5.2);
+        return {};
+      },
+    };
+  }
+
   if (heroProp === "broken_chains_halo") {
     const cuffMat = createArmorMaterial(TOON_PALETTE.chromeHilt, { roughness: 0.35, metalness: 0.55 });
     const haloMat = createEmissiveMaterial(TOON_PALETTE.amberGold, 1.4, { transparent: true, opacity: 0.75 });
