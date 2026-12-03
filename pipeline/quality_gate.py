@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -23,7 +24,15 @@ def run_quality_gate(video_path: Path, config: dict, out_dir: Path) -> dict:
     if "aubergine" in palette.lower() or "aubergine" in preset.lower():
         cmd += ["--allow-blue-purple", "Deliberate matte Aubergine Cream reference palette selected"]
 
-    proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
+    proc = subprocess.run(
+        cmd,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        env={**os.environ, "PYTHONIOENCODING": "utf-8"},
+        check=False,
+    )
     report_path = out_dir / "quality_gate_report.json"
     parsed = {"exitCode": proc.returncode, "rawStdout": proc.stdout, "rawStderr": proc.stderr}
     try:

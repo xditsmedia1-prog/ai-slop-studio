@@ -8,3 +8,11 @@ raw-footage/
 brolls/
 output/
 final-output/
+remotion-engine/public/projects/vader_case_study/
+pipeline/sfx/cinematic/_synth_*.wav
+*.mp4
+*.mov
+*.wav
+assets/part *.mp3
+assets/vo_parts/
+repomix-output-*.xml
