@@ -462,6 +462,54 @@
       <label><input type="checkbox" id="chk-gate" checked /> Huashu Film Gate QA (No Static PPT / Purple Slop)</label>
     </div>
   </section>
+
+  <!-- 7. Format, Voiceover & Reference Style Studio -->
+  <section>
+    <div class="section-head">
+      <h2>7. Format, Local Emotional TTS &amp; Reference Style</h2>
+      <span>Switch 9:16 / 16:9 / 1:1 · Choose IndexTTS-2.5 (Unlimited RTX 3050) or ElevenLabs · Remotion-Only Copy Style</span>
+    </div>
+    <div class="grid-3" style="margin-bottom:14px;">
+      <div class="card" data-group="aspect" data-val="9:16">
+        <div class="meta">
+          <div class="meta-top"><span>9:16 Vertical Short / Reel</span><span class="tag">1080×1920</span></div>
+          <div class="desc">Instagram Reels, YouTube Shorts &amp; talking-head vertical edits.</div>
+        </div>
+      </div>
+      <div class="card" data-group="aspect" data-val="16:9">
+        <div class="meta">
+          <div class="meta-top"><span>16:9 YouTube Documentary</span><span class="tag">1920×1080</span></div>
+          <div class="desc">Long-form animated lore, Stickman Archivist &amp; faceless essays.</div>
+        </div>
+      </div>
+      <div class="card" data-group="aspect" data-val="1:1">
+        <div class="meta">
+          <div class="meta-top"><span>1:1 Square Feed</span><span class="tag">1080×1080</span></div>
+          <div class="desc">Square social cards &amp; split editorial callouts.</div>
+        </div>
+      </div>
+    </div>
+    <div class="grid-3">
+      <div class="card" data-group="voiceEngine" data-val="indextts25">
+        <div class="meta">
+          <div class="meta-top"><span>IndexTTS-2.5 Local (RTX 3050)</span><span class="tag">Unlimited · 8D Emotion</span></div>
+          <div class="desc">Clones reference voice in assets/ &amp; maps [somber]/[tense]/[warm] tags via pipeline/local_tts.py.</div>
+        </div>
+      </div>
+      <div class="card" data-group="voiceEngine" data-val="elevenlabs">
+        <div class="meta">
+          <div class="meta-top"><span>ElevenLabs Web App</span><span class="tag">Manual MP3</span></div>
+          <div class="desc">Paste *_voiceover_v4.txt into ElevenLabs and drop exported MP3 into assets/.</div>
+        </div>
+      </div>
+      <div class="card" data-group="voiceEngine" data-val="source_mic">
+        <div class="meta">
+          <div class="meta-top"><span>Source Video Mic Audio</span><span class="tag">Talking-Head</span></div>
+          <div class="desc">Use original camera/mic voice from raw-footage/ with -16 LUFS mastering.</div>
+        </div>
+      </div>
+    </div>
+  </section>
 </main>
 
 <div class="dock">
@@ -518,7 +566,8 @@ let config = {
   motionAndArt: { proceduralEngine: "blueprint", explainerGrammar: "vox-collage", enableGsapScrub: true, brollInsertDensity: "smart-beats" },
   captions: { style: "FOCAL_REC", position: "lower-third", showRecDot: true, accentColor: "#DDFB52" },
   audio: { enableSfx: true, sfxKit: "kit", beatSync: true, targetLufs: -16.0, truePeakLimit: -4.0, musicDuckDb: -14.0, musicPath: null },
-  qualityGate: { enabled: true, minFastMotionRatio: 0.035, maxBlankRunSec: 0.3, maxSlopBluePurpleShare: 0.30 }
+  qualityGate: { enabled: true, minFastMotionRatio: 0.035, maxBlankRunSec: 0.3, maxSlopBluePurpleShare: 0.30 },
+  voiceover: { engine: "indextts25", refVoicePath: "assets/ref_voice.wav" }
 };
 
 function renderPalettes() {
@@ -608,6 +657,8 @@ function syncUI() {
     if (g === 'captionStyle') active = config.captions.style === v;
     if (g === 'reframeMode') active = config.talkingHead.reframeMode === v;
     if (g === 'depthToggle') active = config.talkingHead.depthCutout === true;
+    if (g === 'aspect') active = (config.project?.aspect || '9:16') === v;
+    if (g === 'voiceEngine') active = (config.voiceover?.engine || 'indextts25') === v;
     el.classList.toggle('selected', active);
   });
   document.getElementById('chk-sfx').checked = config.audio.enableSfx;
@@ -615,10 +666,11 @@ function syncUI() {
   document.getElementById('chk-gsap').checked = config.motionAndArt.enableGsapScrub;
   document.getElementById('chk-gate').checked = config.qualityGate.enabled;
 
+  const aspect = config.project?.aspect || '9:16';
+  const vEngine = config.voiceover?.engine || 'indextts25';
   document.getElementById('dock-summary').textContent =
-    `STACK: ${config.visualSystem.editorialPreset} + palette[${config.visualSystem.palette}] + ` +
-    `art[${config.motionAndArt.proceduralEngine}] + cap[${config.captions.style}] + ` +
-    `frame[${config.talkingHead.reframeMode}${config.talkingHead.depthCutout ? '+2.5D' : ''}]`;
+    `STACK: ${aspect} · ${config.visualSystem.editorialPreset} + palette[${config.visualSystem.palette}] + ` +
+    `art[${config.motionAndArt.proceduralEngine}] + cap[${config.captions.style}] + voice[${vEngine}]`;
 }
 
 document.addEventListener('click', (e) => {
@@ -631,6 +683,13 @@ document.addEventListener('click', (e) => {
   if (g === 'captionStyle') config.captions.style = v;
   if (g === 'reframeMode') config.talkingHead.reframeMode = v;
   if (g === 'depthToggle') config.talkingHead.depthCutout = !config.talkingHead.depthCutout;
+  if (g === 'aspect') {
+    const dims = v === '16:9' ? [1920, 1080] : v === '1:1' ? [1080, 1080] : [1080, 1920];
+    config.project = { ...(config.project || {}), aspect: v, width: dims[0], height: dims[1] };
+  }
+  if (g === 'voiceEngine') {
+    config.voiceover = { ...(config.voiceover || { refVoicePath: "assets/ref_voice.wav" }), engine: v };
+  }
   syncUI();
 });
 
