@@ -23,6 +23,7 @@ const glMode = opt("--gl") ?? "angle";
 const chromiumOptions = { gl: glMode };
 
 const stillsMode = flag("--stills");
+const storyboardSheetMode = flag("--storyboard-sheet");
 const coldOpenOnly = flag("--cold-open-only");
 const fullChunked = flag("--full-chunked");
 const forceChunks = flag("--force");
@@ -172,6 +173,42 @@ if (stillsMode) {
     const sz = fs.statSync(outPng).size;
     console.log(`[Vader3D] Still ${i + 1}/${stillTimesSec.length} @ ${tSec}s (f${frame}) -> ${outPng} (${sz} bytes)`);
   }
+} else if (storyboardSheetMode) {
+  const verifyTimesSec = [
+    58.0, 109.5, 155.0, 243.5,
+    260.0, 270.0, 286.0, 374.0,
+    395.5, 456.0, 486.0, 514.5,
+    533.0, 543.0, 580.0, 603.0,
+  ];
+  const verifyDir = path.join(repoRoot, "output", "vader_case_study", "stills_verify");
+  fs.mkdirSync(verifyDir, { recursive: true });
+
+  for (let i = 0; i < verifyTimesSec.length; i++) {
+    const tSec = verifyTimesSec[i];
+    const frame = Math.min(comp.durationInFrames - 1, Math.max(0, Math.round(tSec * fps)));
+    const outPng = path.join(verifyDir, `verify_${String(i + 1).padStart(2, "0")}.png`);
+    await renderStill({
+      composition: comp,
+      serveUrl,
+      inputProps: props,
+      frame,
+      output: outPng,
+      imageFormat: "png",
+      chromiumOptions,
+    });
+    const sz = fs.statSync(outPng).size;
+    console.log(`[Vader3D] Verify ${i + 1}/16 @ ${tSec}s (f${frame}) -> ${outPng} (${sz} bytes)`);
+  }
+  const sheetOut = path.join(repoRoot, "output", "vader_case_study", "verify_sheet_acts2_6.jpg");
+  const tileRes = spawnSync(
+    "ffmpeg",
+    ["-y", "-i", path.join(verifyDir, "verify_%02d.png"), "-vf", "scale=480:270,tile=4x4", "-q:v", "3", sheetOut],
+    { stdio: "inherit" },
+  );
+  if (tileRes.status !== 0) {
+    throw new Error(`FFmpeg storyboard contact sheet failed with exit code ${tileRes.status}`);
+  }
+  console.log(`[Vader3D] Tiled 4x4 verification sheet -> ${sheetOut}`);
 } else if (actArg) {
   const actNum = Number.parseInt(actArg, 10);
   if (!(actNum >= 1 && actNum <= 6)) {

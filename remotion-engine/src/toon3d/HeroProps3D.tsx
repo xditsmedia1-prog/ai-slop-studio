@@ -1108,17 +1108,17 @@ function buildThematicFallbackController(heroProp: string): GenericPropControlle
     );
     trimRail.position.set(0.08, 0.62, -0.98);
 
-    // Stylized half-torn holographic transit ticket floating cleanly foreground-left
+    // Stylized half-torn holographic transit ticket offset cleanly high-left (clear of face & callout pill)
     const ticketGrp = new THREE.Group();
-    ticketGrp.position.set(-0.62, 1.42, 0.82);
-    ticketGrp.rotation.set(0.08, 0.26, -0.09);
+    ticketGrp.position.set(-1.45, 1.55, 0.28);
+    ticketGrp.rotation.set(0.08, 0.30, -0.07);
     const ticketMat = createEmissiveMaterial(TOON_PALETTE.diagnosticCyan, 1.35, { transparent: true, opacity: 0.86 });
     const tornEdgeMat = createEmissiveMaterial(TOON_PALETTE.amberGold, 1.5);
-    const body = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.26, 0.018), ticketMat);
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.24, 0.018), ticketMat);
     ticketGrp.add(body);
     for (let j = -2; j <= 2; j++) {
-      const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.045, 0.022), tornEdgeMat);
-      tooth.position.set(0.24, j * 0.052, 0);
+      const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.042, 0.022), tornEdgeMat);
+      tooth.position.set(0.22, j * 0.048, 0);
       tooth.rotation.z = j % 2 === 0 ? 0.45 : -0.45;
       ticketGrp.add(tooth);
     }
@@ -1127,8 +1127,8 @@ function buildThematicFallbackController(heroProp: string): GenericPropControlle
       root,
       update: (frame, fps) => {
         const t = frame / fps;
-        ticketGrp.position.y = 1.42 + Math.sin(t * 2.4) * 0.06;
-        ticketGrp.rotation.y = 0.26 + Math.sin(t * 1.4) * 0.1;
+        ticketGrp.position.y = 1.55 + Math.sin(t * 2.4) * 0.05;
+        ticketGrp.rotation.y = 0.30 + Math.sin(t * 1.4) * 0.08;
         return {};
       },
     };
@@ -1197,19 +1197,19 @@ function buildThematicFallbackController(heroProp: string): GenericPropControlle
   }
 
   if (heroProp === "palpatine_shadow_hook") {
-    const rimRingMat = createEmissiveMaterial(TOON_PALETTE.amberGold, 1.35, { transparent: true, opacity: 0.62 });
-    const darkMaskRing = createMatteMaterial(TOON_PALETTE.cloakCharcoal, { transparent: true, opacity: 0.72 });
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.92, 0.028, 8, 36), rimRingMat);
-    ring.position.set(0.48, 1.05, -0.25);
-    const vignette = new THREE.Mesh(new THREE.RingGeometry(1.45, 2.4, 32), darkMaskRing);
-    vignette.position.set(0.15, 1.15, 0.75);
-    root.add(ring, vignette);
+    // Subtle warm amber back-rim halo on distant Palpatine (zero intrusive black oval mask)
+    const rimRingMat = createEmissiveMaterial(TOON_PALETTE.amberGold, 1.35, { transparent: true, opacity: 0.48, depthWrite: false });
+    const floorHalo = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.72, 32), rimRingMat);
+    floorHalo.rotation.x = -Math.PI / 2;
+    floorHalo.position.set(0.68, 0.04, -0.55);
+    const palpLight = new THREE.PointLight(TOON_PALETTE.amberGold, 1.6, 4.5);
+    palpLight.position.set(0.68, 1.25, -0.35);
+    root.add(floorHalo, palpLight);
     return {
       root,
       update: (frame, fps) => {
         const t = frame / fps;
-        ring.scale.setScalar(0.95 + 0.08 * Math.sin(t * 2.2));
-        ring.rotation.z = t * 0.35;
+        floorHalo.scale.setScalar(0.95 + 0.07 * Math.sin(t * 2.2));
         return {};
       },
     };
@@ -1265,11 +1265,12 @@ function buildThematicFallbackController(heroProp: string): GenericPropControlle
   }
 
   if (heroProp === "windu_violet_saber") {
-    const blade = buildLightsaberBladeMesh(0xa142f5, TOON_PALETTE.chromeHilt, 1.72);
-    blade.position.set(0.32, 1.58, 0.36);
-    blade.rotation.set(0.24, 0.0, 2.38);
+    // Mace holds his violet saber forward/downward from his right hand aiming cleanly toward Palpatine (never self-skewering)
+    const blade = buildLightsaberBladeMesh(0xa142f5, TOON_PALETTE.chromeHilt, 1.62);
+    blade.position.set(0.42, 1.32, 0.42);
+    blade.rotation.set(0.75, 0.25, -1.08);
     const violetPt = new THREE.PointLight(0xa142f5, 2.4, 5.5);
-    violetPt.position.set(0.45, 1.35, 0.48);
+    violetPt.position.set(0.72, 1.25, 0.55);
     root.add(blade, violetPt);
     return {
       root,
@@ -1277,6 +1278,54 @@ function buildThematicFallbackController(heroProp: string): GenericPropControlle
         const pulse = 1 + 0.03 * Math.sin(frame * 1.8);
         blade.scale.set(pulse, 1, pulse);
         violetPt.intensity = 2.2 + 0.4 * Math.sin(frame * 1.5);
+        return {};
+      },
+    };
+  }
+
+  if (heroProp === "anakin_blue_saber" || heroProp === "vader_hunter_saber") {
+    const isRed = heroProp === "vader_hunter_saber";
+    const col = isRed ? TOON_PALETTE.crimsonGlow : TOON_PALETTE.jediBlue;
+    const saber = buildLightsaberBladeMesh(col, TOON_PALETTE.chromeHilt, isRed ? 1.72 : 1.38);
+    saber.position.set(isRed ? 0.36 : 0.28, 1.08, 0.38);
+    saber.rotation.set(0.88, -0.18, -0.35);
+    const pt = new THREE.PointLight(col, 2.2, 5.5);
+    pt.position.set(0.45, 1.25, 0.65);
+    root.add(saber, pt);
+    return {
+      root,
+      update: (frame, fps) => {
+        const p = interpolate(frame, [4, 16], [0.05, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+        saber.scale.set(1, p, 1);
+        pt.intensity = p * (2.0 + 0.35 * Math.sin((frame / fps) * 14));
+        return {};
+      },
+    };
+  }
+
+  if (heroProp === "tusken_anger_slash") {
+    // Sweeping cyan-blue Jedi saber flash + surging orange embers for Tusken slaughter climax
+    const saber = buildLightsaberBladeMesh(TOON_PALETTE.jediBlue, TOON_PALETTE.chromeHilt, 1.68);
+    saber.position.set(0.32, 1.38, 0.42);
+    const emberMat = createEmissiveMaterial(TOON_PALETTE.emberOrange, 1.9);
+    const sparks: Array<{ mesh: THREE.Mesh; ang: number; speed: number }> = [];
+    for (let i = 0; i < 16; i++) {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(0.03, 6, 6), emberMat);
+      root.add(m);
+      sparks.push({ mesh: m, ang: (i / 16) * Math.PI * 2, speed: 0.7 + (i % 4) * 0.25 });
+    }
+    const slashPt = new THREE.PointLight(TOON_PALETTE.jediBlue, 2.6, 6.0);
+    slashPt.position.set(0.2, 1.35, 0.7);
+    root.add(saber, slashPt);
+    return {
+      root,
+      update: (frame, fps) => {
+        const t = frame / fps;
+        saber.rotation.set(0.75 + Math.sin(t * 5.0) * 0.55, 0.2, -0.65 + Math.cos(t * 5.0) * 0.85);
+        sparks.forEach((s, i) => {
+          const cyc = (t * s.speed + i * 0.1) % 1;
+          s.mesh.position.set(Math.cos(s.ang + t * 2) * (0.35 + cyc * 0.8), 0.3 + cyc * 1.9, Math.sin(s.ang + t * 2) * 0.6);
+        });
         return {};
       },
     };
@@ -1340,36 +1389,73 @@ function buildThematicFallbackController(heroProp: string): GenericPropControlle
 
   if (heroProp === "conductive_armor_arcs" || heroProp === "force_lightning_arcs" || heroProp === "saber_clash_sparks") {
     const isLightning = heroProp === "conductive_armor_arcs" || heroProp === "force_lightning_arcs";
-    const arcColor = isLightning ? 0x9cf2ff : TOON_PALETTE.sparkYellow;
-    const coreMat = createEmissiveMaterial(isLightning ? 0xffffff : TOON_PALETTE.sparkYellow, 2.3);
-    const haloMat = createEmissiveMaterial(arcColor, 1.85, { transparent: true, opacity: 0.85 });
+    const arcColor = isLightning ? 0x38bdf8 : TOON_PALETTE.sparkYellow;
+    const coreMat = createEmissiveMaterial(isLightning ? 0x8ceeff : TOON_PALETTE.sparkYellow, 2.5);
+    const haloMat = createEmissiveMaterial(arcColor, 1.9, { transparent: true, opacity: 0.48, depthWrite: false });
     const bolts: THREE.Group[] = [];
-    for (let b = 0; b < (isLightning ? 6 : 5); b++) {
-      const boltGrp = new THREE.Group();
-      const bx = ((b % 3) - 1) * 0.34;
-      const by = 0.92 + (b % 2) * 0.32;
-      boltGrp.position.set(bx, by, 0.36);
-      for (let s = 0; s < 4; s++) {
-        const seg = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.26, 0.028), s % 2 === 0 ? coreMat : haloMat);
-        seg.position.set((s % 2 === 0 ? 1 : -1) * 0.08, (s - 1.5) * 0.16, (s % 2) * 0.05);
-        seg.rotation.z = (s % 2 === 0 ? 1 : -1) * 0.58;
-        boltGrp.add(seg);
+
+    if (isLightning) {
+      // 3 connected multi-segment zigzag glowing TubeGeometry lightning bolts arcing from Emperor's hands into Vader's chest
+      const buildBoltVariant = (seedOffset: number): THREE.Group => {
+        const grp = new THREE.Group();
+        const pts: THREE.Vector3[] = [];
+        const pStart = new THREE.Vector3(0.68, 1.32, -0.05);
+        const pEnd = new THREE.Vector3(0.02, 1.15, 0.34);
+        const steps = 6;
+        for (let k = 0; k <= steps; k++) {
+          const u = k / steps;
+          const base = new THREE.Vector3().lerpVectors(pStart, pEnd, u);
+          if (k > 0 && k < steps) {
+            base.x += Math.sin(k * 2.3 + seedOffset) * 0.14;
+            base.y += Math.cos(k * 3.1 + seedOffset * 1.7) * 0.15;
+            base.z += Math.sin(k * 1.9 - seedOffset) * 0.11;
+          }
+          pts.push(base);
+        }
+        const curve = new THREE.CatmullRomCurve3(pts, false, "catmullrom", 0.08);
+        const coreTube = new THREE.Mesh(new THREE.TubeGeometry(curve, 24, 0.016, 6, false), coreMat);
+        const haloTube = new THREE.Mesh(new THREE.TubeGeometry(curve, 24, 0.038, 6, false), haloMat);
+        grp.add(coreTube, haloTube);
+        return grp;
+      };
+      for (let v = 0; v < 6; v++) {
+        const bolt = buildBoltVariant(v * 1.9);
+        root.add(bolt);
+        bolts.push(bolt);
       }
-      root.add(boltGrp);
-      bolts.push(boltGrp);
+    } else {
+      for (let b = 0; b < 5; b++) {
+        const boltGrp = new THREE.Group();
+        boltGrp.position.set(((b % 3) - 1) * 0.34, 0.92 + (b % 2) * 0.32, 0.36);
+        for (let s = 0; s < 4; s++) {
+          const seg = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.26, 0.028), s % 2 === 0 ? coreMat : haloMat);
+          seg.position.set((s % 2 === 0 ? 1 : -1) * 0.08, (s - 1.5) * 0.16, (s % 2) * 0.05);
+          seg.rotation.z = (s % 2 === 0 ? 1 : -1) * 0.58;
+          boltGrp.add(seg);
+        }
+        root.add(boltGrp);
+        bolts.push(boltGrp);
+      }
     }
-    const arcLight = new THREE.PointLight(arcColor, 2.3, 5.2);
-    arcLight.position.set(0, 1.25, 0.9);
+
+    const arcLight = new THREE.PointLight(0x8ceeff, 2.5, 5.8);
+    arcLight.position.set(0.28, 1.24, 0.72);
     root.add(arcLight);
     return {
       root,
       update: (frame) => {
-        bolts.forEach((b, idx) => {
-          b.visible = ((frame + idx * 2) % 4) < 3;
-          b.rotation.z = Math.sin(frame * 1.45 + idx * 1.7) * 0.85;
-          b.rotation.y = Math.cos(frame * 1.15 + idx) * 0.45;
-        });
-        arcLight.intensity = frame % 3 === 0 ? 3.1 : 1.3;
+        if (isLightning) {
+          const activeIdx = frame % 2;
+          bolts.forEach((b, idx) => {
+            b.visible = idx % 2 === activeIdx;
+          });
+        } else {
+          bolts.forEach((b, idx) => {
+            b.visible = ((frame + idx * 2) % 4) < 3;
+            b.rotation.z = Math.sin(frame * 1.45 + idx * 1.7) * 0.85;
+          });
+        }
+        arcLight.intensity = frame % 3 === 0 ? 3.2 : 1.4;
         return {};
       },
     };
@@ -1399,7 +1485,7 @@ function buildThematicFallbackController(heroProp: string): GenericPropControlle
     return {
       root,
       update: (frame) => {
-        const drop = interpolate(frame, [4, 42], [2.75, 1.72], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+        const drop = interpolate(frame, [4, 42], [2.45, 1.38], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
         maskAssembly.position.set(0, drop, 0.14);
         opticalMat.emissiveIntensity = frame >= 40 ? 2.2 : 0.7;
         return {};
@@ -1446,19 +1532,21 @@ function buildThematicFallbackController(heroProp: string): GenericPropControlle
   }
 
   if (heroProp === "broken_chains_halo") {
-    const cuffMat = createMatteMaterial(TOON_PALETTE.leadGrey);
-    const haloMat = createEmissiveMaterial(TOON_PALETTE.amberGold, 1.4, { transparent: true, opacity: 0.72 });
-    const cL = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.04, 8, 18), cuffMat);
-    const cR = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.04, 8, 18), cuffMat);
-    const halo = new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.025, 8, 36), haloMat);
-    halo.position.set(0, 1.25, 0.1);
+    const cuffMat = createArmorMaterial(TOON_PALETTE.chromeHilt, { roughness: 0.35, metalness: 0.55 });
+    const haloMat = createEmissiveMaterial(TOON_PALETTE.amberGold, 1.4, { transparent: true, opacity: 0.75 });
+    const cL = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.04, 8, 18, Math.PI * 1.45), cuffMat);
+    const cR = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.04, 8, 18, Math.PI * 1.45), cuffMat);
+    const halo = new THREE.Mesh(new THREE.TorusGeometry(0.78, 0.025, 8, 36), haloMat);
+    halo.position.set(0, 1.48, 0.12);
     root.add(cL, cR, halo);
     return {
       root,
       update: (frame) => {
-        const spread = interpolate(frame, [6, 36], [0.22, 1.05], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-        cL.position.set(-spread, 1.15 - spread * 0.25, 0.35);
-        cR.position.set(spread, 1.15 - spread * 0.25, 0.35);
+        const spread = interpolate(frame, [4, 34], [0.24, 1.08], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+        cL.position.set(-spread, 1.48 + Math.sin(spread * 2) * 0.12, 0.35);
+        cL.rotation.z = -spread * 1.4;
+        cR.position.set(spread, 1.48 + Math.sin(spread * 2) * 0.12, 0.35);
+        cR.rotation.z = spread * 1.4;
         halo.scale.setScalar(0.85 + spread * 0.35);
         return {};
       },

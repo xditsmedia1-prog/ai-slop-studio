@@ -418,6 +418,56 @@ def _synthesize_cinematic_foley(name: str, sr: int = SR) -> np.ndarray:
         low_thump = sosfiltfilt(lp, sig)
         stereo = np.stack([low_thump, low_thump], axis=1).astype(np.float32)
 
+    elif "bomb_tick" in stem:
+        # Metallic proximity double-tick (0.45s) for Act 1 "50 yards"
+        total_n = int(0.45 * sr)
+        t = np.arange(total_n, dtype=np.float64) / sr
+        sig_l = np.zeros(total_n, dtype=np.float64)
+        sig_r = np.zeros(total_n, dtype=np.float64)
+        for tk_t, f1, pan in ((0.03, 1980.0, 0.8), (0.23, 2240.0, 1.0)):
+            tp = np.maximum(0.0, t - tk_t)
+            on = (t >= tk_t).astype(np.float64)
+            ping = on * (
+                np.sin(2.0 * np.pi * f1 * tp) * np.exp(-tp * 26.0)
+                + 0.45 * np.sin(2.0 * np.pi * (f1 * 1.48) * tp) * np.exp(-tp * 34.0)
+            )
+            sig_l += ping * pan
+            sig_r += ping * (1.3 - 0.5 * pan)
+        stereo = np.stack([sig_l, sig_r], axis=1).astype(np.float32)
+
+    elif "podracer_pass" in stem:
+        # Twin turbine Doppler whoosh passing L->R over 0.95s
+        total_n = int(0.95 * sr)
+        t = np.arange(total_n, dtype=np.float64) / sr
+        doppler_f = 195.0 * np.exp(-1.1 * t) + 75.0
+        phase = 2.0 * np.pi * np.cumsum(doppler_f) / sr
+        turbine = 0.65 * np.sin(phase) + 0.35 * np.sin(phase * 1.98) + 0.18 * np.tanh(1.8 * np.sin(phase * 3.0))
+        air_bp = butter(3, [420.0, 2600.0], btype="band", fs=sr, output="sos")
+        wind = sosfiltfilt(air_bp, rng.normal(0.0, 1.0, size=total_n)) * 0.55
+        env = np.exp(-((t - 0.42) / 0.22) ** 2)
+        pan_r = np.clip(t / 0.95, 0.15, 0.95)
+        pan_l = 1.0 - 0.85 * (t / 0.95)
+        core = (turbine + wind) * env
+        stereo = np.stack([core * pan_l, core * pan_r], axis=1).astype(np.float32)
+
+    elif "act_chime_warm" in stem:
+        # Soft felt warm bell harmonic chime (2.2s) for nuanced Act transitions
+        total_n = int(2.2 * sr)
+        t = np.arange(total_n, dtype=np.float64) / sr
+        attack = 1.0 - np.exp(-t / 0.022)
+        tone_l = attack * (0.65 * np.sin(2.0 * np.pi * 293.66 * t) * np.exp(-t * 1.45) + 0.35 * np.sin(2.0 * np.pi * 440.0 * t) * np.exp(-t * 1.85))
+        tone_r = attack * (0.65 * np.sin(2.0 * np.pi * 294.2 * t) * np.exp(-t * 1.45) + 0.35 * np.sin(2.0 * np.pi * 440.8 * t) * np.exp(-t * 1.85))
+        stereo = np.stack([tone_l, tone_r], axis=1).astype(np.float32)
+
+    elif "act_swell_dark" in stem:
+        # Soft breathing sub/string swell (1.8s) replacing harsh metal booms
+        total_n = int(1.8 * sr)
+        t = np.arange(total_n, dtype=np.float64) / sr
+        env = np.exp(-((t - 0.55) / 0.42) ** 2)
+        swell_l = env * (0.7 * np.sin(2.0 * np.pi * 110.0 * t) + 0.38 * np.sin(2.0 * np.pi * 164.81 * t))
+        swell_r = env * (0.7 * np.sin(2.0 * np.pi * 110.5 * t) + 0.38 * np.sin(2.0 * np.pi * 165.4 * t))
+        stereo = np.stack([swell_l, swell_r], axis=1).astype(np.float32)
+
     else:
         # medical_pip: clean sterile 1850 Hz beep (0.08s, 8ms raised-cosine envelope)
         total_n = int(0.085 * sr)
@@ -454,37 +504,54 @@ def synthesize_cinematic_score(
     total_samples: int,
     acts: list[dict[str, Any]] | None = None,
     sr: int = SR,
-    level_db: float = -20.0,
+    level_db: float = -20.5,
+    silence_drops: list[float] | None = None,
 ) -> np.ndarray:
-    """Synthesize an evolving stereo dark minor cinematic chord pad (D min -> Bb maj7 -> C min)."""
+    """Synthesize an evolving 10-minute cinematic score:
+    - Gentle 65 Hz high-pass removing low-mid drone mud
+    - Moody felt-piano arpeggios layered over breathing strings (D min -> Bb maj7 -> C min)
+    - Warm major-key resolution (Eb maj7 -> Ab maj9 -> Bb) over the final 28s Climax redemption
+    - Smooth -22 dB silence-before-impact cutouts on key gut-punch lines
+    """
     t = np.arange(total_samples, dtype=np.float64) / sr
     dur_s = total_samples / sr
+    climax_resolve_t = max(0.0, dur_s - 28.0)
 
-    # Define harmonic chord progressions mapped to Act bounds or macro thirds
+    # Chord spans with warm major-key resolution across the final 28s
     chords_progression = [
-        [73.42, 87.31, 110.00, 146.83],   # D minor (Cold Open / Act 1: tension)
-        [58.27, 87.31, 110.00, 146.83],   # Bb major7 (Act 2 / Act 3: somber grief)
-        [65.41, 77.78, 98.00, 130.81],    # C minor (Act 4 / Climax: tragic iron)
+        [73.42, 110.00, 146.83, 174.61],   # D minor (Cold Open / Act 1: tension)
+        [116.54, 146.83, 174.61, 220.00],  # Bb major7 (Act 2 / Act 3: somber grief)
+        [65.41, 98.00, 130.81, 155.56],    # C minor (Act 4 / Early Climax: tragic iron)
+        [77.78, 116.54, 155.56, 196.00],   # Eb major7 (Climax Luke tosses saber)
+        [103.83, 130.81, 155.56, 233.08],  # Ab major9 -> warm resolution
     ]
 
     if acts and len(acts) >= 4:
         spans = [
             (0.0, float(acts[1]["end"]), chords_progression[0]),
             (float(acts[1]["end"]), float(acts[3]["end"]), chords_progression[1]),
-            (float(acts[3]["end"]), dur_s, chords_progression[2]),
+            (float(acts[3]["end"]), climax_resolve_t, chords_progression[2]),
+            (climax_resolve_t, dur_s - 12.0, chords_progression[3]),
+            (max(climax_resolve_t + 1.0, dur_s - 12.0), dur_s, chords_progression[4]),
         ]
     else:
         spans = [
             (0.0, dur_s * 0.34, chords_progression[0]),
             (dur_s * 0.34, dur_s * 0.68, chords_progression[1]),
-            (dur_s * 0.68, dur_s, chords_progression[2]),
+            (dur_s * 0.68, climax_resolve_t, chords_progression[2]),
+            (climax_resolve_t, max(climax_resolve_t + 1.0, dur_s - 10.0), chords_progression[3]),
+            (max(climax_resolve_t + 1.0, dur_s - 10.0), dur_s, chords_progression[4]),
         ]
 
     pad_l = np.zeros(total_samples, dtype=np.float64)
     pad_r = np.zeros(total_samples, dtype=np.float64)
-    xfade = int(2.5 * sr)
+    piano_l = np.zeros(total_samples, dtype=np.float64)
+    piano_r = np.zeros(total_samples, dtype=np.float64)
+    xfade = int(2.6 * sr)
 
     for idx, (t0, t1, notes) in enumerate(spans):
+        if t1 <= t0 + 0.1:
+            continue
         s0 = max(0, int(t0 * sr) - (xfade // 2 if idx > 0 else 0))
         s1 = min(total_samples, int(t1 * sr) + (xfade // 2 if idx < len(spans) - 1 else 0))
         seg_n = max(0, s1 - s0)
@@ -495,13 +562,12 @@ def synthesize_cinematic_score(
         vl = np.zeros(seg_n, dtype=np.float64)
         vr = np.zeros(seg_n, dtype=np.float64)
         for v_i, freq in enumerate(notes):
-            # Lush detuned warm string pair (root + fifth + shimmer harmonic)
-            vl += (0.55 * np.sin(2.0 * np.pi * (freq * 0.997) * tl + v_i)
-                   + 0.28 * np.sin(2.0 * np.pi * (freq * 1.003) * tl + 0.5)
-                   + 0.12 * np.sin(2.0 * np.pi * (freq * 2.0) * tl + v_i * 0.8))
-            vr += (0.55 * np.sin(2.0 * np.pi * (freq * 1.003) * tl + v_i + 0.7)
-                   + 0.28 * np.sin(2.0 * np.pi * (freq * 0.997) * tl + 1.1)
-                   + 0.12 * np.sin(2.0 * np.pi * (freq * 2.002) * tl + v_i * 1.3))
+            vl += (0.48 * np.sin(2.0 * np.pi * (freq * 0.997) * tl + v_i)
+                   + 0.24 * np.sin(2.0 * np.pi * (freq * 1.003) * tl + 0.5)
+                   + 0.10 * np.sin(2.0 * np.pi * (freq * 2.0) * tl + v_i * 0.8))
+            vr += (0.48 * np.sin(2.0 * np.pi * (freq * 1.003) * tl + v_i + 0.7)
+                   + 0.24 * np.sin(2.0 * np.pi * (freq * 0.997) * tl + 1.1)
+                   + 0.10 * np.sin(2.0 * np.pi * (freq * 2.002) * tl + v_i * 1.3))
 
         if idx > 0:
             fi = min(xfade, seg_n)
@@ -517,16 +583,49 @@ def synthesize_cinematic_score(
         pad_l[s0:s1] += vl
         pad_r[s0:s1] += vr
 
-    # 6s breathing swell + subtle stereo shimmer + warm low-pass
+        # Sparse felt-piano motif notes every ~2.6s inside this harmonic span
+        note_step = 2.6 if idx < 3 else 1.85
+        motif_t = t0 + 1.2
+        m_i = 0
+        while motif_t < t1 - 0.6:
+            f_note = notes[m_i % len(notes)] * (2.0 if m_i % 4 == 3 else 4.0)
+            p0 = int(motif_t * sr)
+            note_len = min(total_samples - p0, int(2.4 * sr))
+            if note_len > 64:
+                tn = np.arange(note_len, dtype=np.float64) / sr
+                env = (1.0 - np.exp(-tn / 0.025)) * np.exp(-tn * 1.35)
+                felt = env * (0.72 * np.sin(2.0 * np.pi * f_note * tn) + 0.18 * np.sin(2.0 * np.pi * f_note * 2.0 * tn))
+                pan = 0.5 + 0.24 * np.sin(m_i * 1.3)
+                piano_l[p0 : p0 + note_len] += felt * (1.0 - pan * 0.4) * 0.42
+                piano_r[p0 : p0 + note_len] += felt * (0.6 + pan * 0.4) * 0.42
+            motif_t += note_step
+            m_i += 1
+
+    # Gentle 65 Hz high-pass to eliminate low-mid mud + warm 780 Hz low-pass + breathing swell
+    hp65 = butter(3, 65.0, btype="high", fs=sr, output="sos")
+    lp780 = butter(4, 780.0, btype="low", fs=sr, output="sos")
     swell = 0.72 + 0.28 * np.sin(2.0 * np.pi * (1.0 / 6.0) * t)
-    lp = butter(4, 680.0, btype="low", fs=sr, output="sos")
-    sig_l = sosfiltfilt(lp, pad_l * swell)
-    sig_r = sosfiltfilt(lp, pad_r * (0.72 + 0.28 * np.sin(2.0 * np.pi * (1.0 / 6.0) * t + 0.85)))
+    sig_l = sosfiltfilt(lp780, sosfiltfilt(hp65, pad_l) * swell) + piano_l
+    sig_r = sosfiltfilt(lp780, sosfiltfilt(hp65, pad_r) * (0.72 + 0.28 * np.sin(2.0 * np.pi * (1.0 / 6.0) * t + 0.85))) + piano_r
     stereo = np.stack([sig_l, sig_r], axis=1).astype(np.float32)
 
     rms = max(1e-6, float(np.sqrt(np.mean(stereo ** 2))))
     target_lin = 10.0 ** (level_db / 20.0)
     stereo *= target_lin / rms
+
+    # Apply silence-before-impact cutouts (-22 dB dip across ~1.0s on gut-punch lines)
+    if silence_drops:
+        drop_env = np.ones(total_samples, dtype=np.float32)
+        min_gain = 10.0 ** (-22.0 / 20.0)
+        for dt in silence_drops:
+            c0 = max(0, int((dt - 0.15) * sr))
+            c1 = min(total_samples, int((dt + 1.05) * sr))
+            seg_len = c1 - c0
+            if seg_len > 64:
+                window = np.sin(np.linspace(0.0, np.pi, seg_len)).astype(np.float32)
+                dip = 1.0 - (1.0 - min_gain) * window
+                drop_env[c0:c1] = np.minimum(drop_env[c0:c1], dip)
+        stereo *= drop_env[:, None]
 
     fade_n = min(int(1.4 * sr), total_samples // 4)
     if fade_n > 1:
@@ -606,6 +705,8 @@ def run_master(
         sfx_cache: dict[tuple[str, float | None], np.ndarray] = {}
         for c in cues:
             ctype = c.get("type", "appear")
+            if ctype == "silence_drop":
+                continue
             rel_file = c.get("file")
             max_dur_val = float(c["max_dur_s"]) if c.get("max_dur_s") is not None else None
 
@@ -688,10 +789,24 @@ def run_master(
         mix += seg
         music_info = {"enabled": True, "mode": "music_track", "bpm": bpm, "offset_s": round(m_start, 3), "duck_db": music_duck_db, "vocal_pocket_db": -5.0}
     elif enable_cinematic_score:
-        score = synthesize_cinematic_score(total_samples, acts=props_data.get("acts"), sr=SR, level_db=-20.0)
+        silence_drops = [float(c["t"]) for c in cues if c.get("silenceDrop") or c.get("type") == "silence_drop"]
+        score = synthesize_cinematic_score(
+            total_samples,
+            acts=props_data.get("acts"),
+            sr=SR,
+            level_db=-20.5,
+            silence_drops=silence_drops,
+        )
         score = apply_vocal_pocket_eq(score, vocal_presence, extra_duck_db=-5.0, sr=SR)
         mix += score * duck_curve
-        music_info = {"enabled": True, "mode": "cinematic_score", "level_db": -20.0, "duck_db": music_duck_db, "vocal_pocket_db": -5.0}
+        music_info = {
+            "enabled": True,
+            "mode": "cinematic_score",
+            "level_db": -20.5,
+            "duck_db": music_duck_db,
+            "vocal_pocket_db": -5.0,
+            "silence_drops": silence_drops,
+        }
 
     raw_wav = out_dir / "mix_raw.wav"
     write_wav_float32_as_16(raw_wav, mix, SR)

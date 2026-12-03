@@ -3,11 +3,10 @@ name: cartoon-3d-documentary
 description: >-
   Modular 3D Cartoon Documentary Architecture & Pipeline Skill for anti-slop-studio.
   Documents the matte low-poly Three.js + Remotion 4.x character/environment/camera
-  contract, Z-fight-free CanvasTexture face plane, frame-locked kinetic pointer HUD,
-  script-forced word alignment, and 4-stem environment audio design contract—built so
-  sibling visual styles (such as skill/pixel-2d-story/) share the exact same timeline
-  and mastering backbone.
-version: 1.0.0
+  contract, 14-expression word-synced face acting rig, procedural CanvasTextures with
+  colored shadows, kinetic explanatory highlights, strict no-decapitation framing,
+  script-forced word alignment, and 4-stem cinema audio design contract.
+version: 2.0.0
 ---
 
 # 3D Cartoon Documentary Style Skill (`VaderCartoonShort` Pattern)
@@ -18,71 +17,64 @@ Use this skill whenever producing a **full-bleed 3D cartoon documentary / narrat
 
 ---
 
-## 1. Mandatory Forced-Alignment Voiceover Contract
+## 1. Cast Sheet + Labeled Storyboard Gate (Rule #1)
 
-Never trust raw ASR spelling in on-screen typography or scene labels:
-1. **Source of Truth (`script/<slug>_voiceover_v4.txt`):** Parse section headers (`=== ... ===`), extract bracket tags (`[mysterious]`, `[somber]`, `[pause]`, `[sigh]`) as `emotion` metadata, and strip tags cleanly before tokenization.
-2. **Inter-Act Master Stitch:** Concatenate part clips at `48kHz` stereo with clean `0.85s` silence gaps (`output/<slug>/<slug>_vo_master.wav`), recording exact `{ act, start, end, duration }` offsets.
-3. **FFmpeg PCM Decode + `SequenceMatcher` Alignment (`pipeline/align_*.py`):**
-   - Decode each act to `16kHz` mono `f32le` PCM via FFmpeg before calling `faster_whisper` (`base.en`) to bypass Python 3.14 PyAV `av.open` bugs.
-   - Align ASR word spans onto **100% verbatim script tokens** using `difflib.SequenceMatcher` (expanding hyphenated compounds only during key matching, linearly interpolating unmatched/merged runs such as `"flaws"`/`"floors"`, `"Tusken"`/`"Tuscan"`, `"501st"`/`"5 0 first"`, `"betrayals"`/`"portrayals"`).
-   - Emit `transcript_words_aligned.json` (`{ acts, totalDuration, words: [{ word, start, end, act, emotion, sentenceId }] }`).
-4. **Clause-Safe Shot Segmentation:** Group strictly by `sentenceId`, split sentences `>= 4.8s` **only** at punctuation (`, ; : — . ? !`) or conjunctions, and never invent `vhs_rewind` outside explicit flashback lines.
+Never launch a full multi-minute 3D render blind:
+1. **Unique Cast Silhouettes:** Every named character must have a dedicated preset (e.g. `watto` with blue skin, snout, and rapid fluttering back wings — NEVER reuse another villain's hood) and match age/arc state (`young_anakin` vs `adult_anakin`, unmasked `adult_anakin` beneath `vader_mask_descent`, `shmi` `eyes_closed` slump when dead).
+2. **Continuous Scene Logic:** Match sets to exact narrative beats (never bounce back to bright Council rooms on `"What have I done?"`, keep `luke` in frame during saber toss, separate Panoramic `chancellor_office` from Velvet `coruscant_opera` so no foreground bar causes multi-minute visual fatigue).
+3. **Labeled Storyboard Gate (`--storyboard-sheet`):** Before any full MP4 encode, run `node remotion-engine/render_vader_3d.mjs --storyboard-sheet` to inspect a 4x4 `verify_sheet_acts2_6.jpg` across key Acts in ~15 seconds and verify casting, prop orientation, callouts, and framing.
 
 ---
 
-## 2. Figure-Ground Lighting & Matte Palette (`materials.ts`, `Environments3D.tsx`)
+## 2. Forced-Alignment Script & 2-Second Visual Event Density (Rule #2)
 
-1. **Banned Slop:** Zero black inverted-hull outlines, zero purple/violet gradients, zero neon-blue AI slop backgrounds (`huashu_film_gate.py` requires `blue_purple_share < 0.30`, target `0.0`).
-2. **Material Separation:**
-   - **Matte Skin / Cloth / Hair / Stone (`createMatteMaterial`):** `roughness: 0.88`, `metalness: 0.06`.
-   - **Controlled Specular (`createArmorMaterial`):** `roughness: 0.28`, `metalness: 0.55` **exclusively** for Vader's helmet/armor plates, chrome skiffs, and lightsaber hilts.
-3. **Lifted Dark Albedos (Never Crush Into Void):**
-   - Undersuit / cape: `#222731` · Armor plates: `#2e3542` · Trim: `#434c5e` · Dark robes: `#3b2b26`.
-4. **Mandatory Set Lighting & Framing Checklist:**
-   - Include a strong **back/rim directional light (`intensity: 2.4–3.0`)** on every set to trace crisp helmet and shoulder silhouettes.
-   - Seal enclosed corridors cleanly (`ceiling` + outer `sideWall` planes + `FogExp2` + backlit misty bulkhead at `z = -22`, hiding bright wall light bars behind top-left title zones).
-   - Use vertical sky-dome gradients (`#f2c98a -> #c77d48 -> #4c5870`) for exterior desert horizons, `flatShading: true` displaced `DodecahedronGeometry` crags + bright `intensity: 3.5` under-lighting for volcanic lava sets, radial charcoal backdrops (`#202630 -> #0b0d12`) for dark macro inserts, and at least one foreground silhouette column/rock/rail near `x ≈ ±2.2..2.5, z ≈ +1.6..1.85` for instant 3D camera parallax.
+1. **Verbatim Forced Alignment:** Align ASR timestamps strictly onto script text (`pipeline/align_*.py` via FFmpeg `16kHz` PCM + `difflib.SequenceMatcher`).
+2. **2-Second Visual Event Density:** No frame may freeze static for > 2–3 seconds. Every long beat (`>= 4.4s`) must carry word-synced `expressionBeats`, physical actor action shifts, animated props, or kinetic explanatory highlights.
+3. **Strict Local-Time Propagation:** Always pass `localFrame` from the root composition into `CartoonActor3D` / `VaderRig3D` / `HeroPropRouter` / `Environments3D` / `CameraRig3D` so local shot events (`RedSaberIgnite`, mask descent, blinks, spring callouts) never fire early on global composition time.
 
 ---
 
-## 3. Character Rig & Non-Z-Fighting Face Plane (`VaderRig3D.tsx`, `CartoonActor3D.tsx`, `CartoonFacePlane.tsx`)
+## 3. 14-State Word-Synced Micro-Expressions + Eyelids (`CartoonFacePlane.tsx`, `CartoonActor3D.tsx`) (Rule #3)
 
-1. **Separate Non-Intersecting Primitives (`VaderRig3D`):** Separate helmet skirt (`LatheGeometry`), upper dome, forward-offset brow ridge (`+0.04` clear in `+Z`), recessed glossy lenses (`roughness: 0.14`), silver grille slats, layered shoulder pauldrons with gunmetal trim, utility belt buckle & pouches, shin plates, and sinusoidal-swaying cape vertices.
-2. **Z-Fight-Free Expression Plane (`CartoonFacePlane`):**
-   - Render `512x512` HTML5 `CanvasTexture` (`SRGBColorSpace`, `transparent: true`) on a plane offset **`+0.03` units** in front of the head sphere with `polygonOffset: true` (`polygonOffsetFactor: -2, polygonOffsetUnits: -2`, `depthWrite: false`).
-   - Balance oval eyes (`eyeRx ≈ 0.105w`, `eyeRy ≈ 0.118h`), interpolate pupils smoothly via `eyeTarget`, run deterministic 4-frame blinks every `95` frames offset by actor `seed`, and keep sculpted layered hair locks behind `z <= 0.13` (clear of brows).
-   - Remember Canvas2D `+y` downward rotation: `sad / scared` (`/ \`) uses `tilt = side * +0.32`; `angry` (`\ /`) uses `tilt = side * -0.36`.
-3. **Continuous Life Motion:** Every modular actor must breathe (`torsoGroup.scale ±1.5%`, deeper `±2.4%` for tense/guarded stances), tilt micro-angles on `headGroup`, blink periodically, and execute deterministic action arcs via `useLayoutEffect` (ensuring synchronous frame-0 readiness for headless `--stills`).
+1. **14-State Emotional Lexicon:** Support `neutral`, `curious_brow_raise`, `smug_smirk`, `slight_frown`, `deep_grief`, `wide_eyed_shock`, `narrowed_suspicion`, `gritted_rage`, `exhausted_heavy_lids`, `pleading_worried`, `hollow_stare`, `whisper_scheming`, `pain_wince`, `warm_relief` (plus `eyes_closed`).
+2. **Layered Anatomy:** Render clipped **upper & lower eyelids** (crucial for heavy-lidded exhaustion, suspicion squints, grief arches), **pupil dilation/contraction**, tired/grief under-eye crescent shading, brow-furrow tension creases, and a **3-state reactive mouth cadence** driven by word-level speaking state (`isSpeaking`).
+3. **Z-Fight-Free Mount:** Offset the `512x512` `CanvasTexture` plane `+0.03` units forward of the head sphere with `polygonOffset: true` (`factor: -2, units: -2, depthWrite: false`). Drive mid-shot shifts via `expressionBeats: [{ atSec, expression, eyeTarget, headTilt }]`.
 
 ---
 
-## 4. Camera Grammar, Prop Sync & Non-Teleporting HUD
+## 4. Kinetic Explanatory Highlight Layer (`PointerCalloutHUD.tsx`) (Rule #4)
 
-1. **Nonlinear Camera Curves (`CameraRig3D.tsx`):** Map every `cameraMove` (`dolly_in_slow`, `low_angle_push`, `whip_track_lateral`, `orbit_left_3q`, `orbit_right_3q`, `macro_detail_tilt`, `pull_back_wide`, `vhs_rewind`, `crane_down_reveal`) using `fastOutCubic` / `easeInOutQuad` motion bursts (`frames 4..28`). Never repeat identical `cameraMove` values on consecutive shots so `fast_ratio >= 0.035` and `slow_zoom_share` stays low.
-2. **Action-Synced Hero Props (`HeroProps3D.tsx`):**
-   - Hide full-body actors on dedicated macro-only close-ups (`MACRO_ONLY_HERO_PROPS`: `weighted_boots_clamps`, `burning_skin_grafts`, `chest_box_leds`).
-   - Drive hero events strictly from local shot timing: e.g. `LeadBootsMacro` frame-18 spring overshoot + camera shake; `BlasterBoltsFX` 3-frame yellow-orange bursts + micro-shake; `BlinkingChestBoxMacro` flashed on `+0.3s / +1.4s / +2.5s` audio pips; `closing_iron_bars` interpolated smoothly across the **entire shot duration**; hand-mounted `RedSaberIgnite` kept at `scaleY = 0` until `localTime >= shotDurationSec - 2.1s`, then snap-igniting over `0.25s`.
-3. **Locked Kinetic Pointer HUD (`PointerCalloutHUD.tsx`):**
-   - Compute `initialTargetScreenPos` at `localFrame = 0` (or explicit `calloutSide: "left" | "right"`) so labels **never** flip/teleport mid-shot across `x = 960`, and target shoulders/props—never characters' eyes/faces.
-   - Reveal order: target ring spring (`f0–8`) -> pill scrim fade (`f3–8`) -> `2.5px` `strokeDashoffset` curved arrow (`f4–14`, hidden when `arrowDraw <= 0.02` so zero detached arc flashes at `f0`) -> clipped slide-up text (`f5–16`, `InstrumentSans` `33px` bold + `14px` uppercase `JetBrainsMono` micro-tag over `rgba(10,12,16,0.74)` + `2px` crimson bar) -> smooth exit by `~2.15s`. Keep `showCaptions = false` by default.
-
----
-
-## 5. 4-Stem Environment Audio Contract (`audio_master.py`)
-
-Full mixing DSP details, SciPy STFT vocal-pocket EQ, and drop-in override paths live in [sound-design-director/SKILL.md](../sound-design-director/SKILL.md). Summary contract across narrative skills (`cartoon-3d-documentary`, `pixel-2d-story`):
-1. **Stem 1 — Dialogue:** Verbatim 48kHz stereo voiceover master (`voice_master.wav`), high-passed at `75 Hz` and analyzed via SciPy STFT (`300–3400 Hz`) for smooth 50ms/280ms speech presence tracking.
-2. **Stem 2 — Per-Environment Ambience Loops:** Stereo environment beds (`--props <json>` `shots[].environment`, loaded from `pipeline/sfx/ambience/<env>.*` or synthesized cleanly) switched with `0.4s` equal-power crossfades at scene transitions (`imperial_corridor`, `tatooine_dunes`, `mustafar_ridge`, `med_bay_slab`, etc.).
-3. **Stem 3 — Action & Foley SFX (`cues.json`):** Per-cue overrides supporting `"file"` (`pipeline/sfx/<relpath>`, `cinematic/<name>.wav`, or cached `_synth_<name>.wav`), `"gain_db"`, and `"max_dur_s"` (with `30ms` linear fade-out) synced to physical hero-prop events (boot clamp slams, spaced medical pips, blaster ricochets, iron bars clank, VHS rewind, saber ignite + riser + impact).
-4. **Stem 4 — Speech-Ducked BGM / Synthesized Score:** Either beat-aligned acoustic/nocturne BGM (`--music`) or evolving dark minor chord pad (`--cinematic-score` / `--ambient-drone` alias) processed with dynamic `380–2800 Hz` vocal-pocket EQ (`-5 dB`), ducked under dialogue, and mastered iteratively via FFmpeg `ebur128` to **`-16.0 LUFS` / `<= -4.0 dBFS`**.
+Keep 16:9 completely free of boxy slide decks, bullet paragraphs, and burned-in captions, while maintaining crisp Rover-Explains / ProvenTube visual storytelling in negative space:
+- **`statPunch`:** Condensed kinetic numeral + sub-caption (`50 YARDS / DETONATION LIMIT`, `12 MASTERS · 0 SHIPS`, `3:00 AM`, `23 YEARS`, `45 YEARS`).
+- **`thesisPunch`:** Clean 2–3 word bold typographic stamp + animated crimson/amber underline (`LOVE = TERROR`, `HALF A TICKET`, `HE LISTENED.`, `SEALING A COFFIN`).
+- **`thoughtIcon`:** Floating matte pill + vector SVG icon (`bomb`, `heart_crack`, `warning`, `warmth`, `chain`, `crown`) projected from 3D space beside an actor (never covering faces).
+- **`compareTag`:** Compact 2-badge split contrast card strictly on analytical comparison beats (`JEDI COUNCIL` vs `PALPATINE`).
+- **Safe Pointer Anchors:** Lock `calloutSide` at `localFrame = 0`, keep `calloutTarget3D` on chest/shoulder/prop height (`y = 0.96..1.18`), NEVER cross eyes/forehead/mouth. Keep `showCaptions = false` by default.
 
 ---
 
-## 6. Verification Checklist (Before Any Full Long-Form Encode)
+## 5. Procedural CanvasTextures, Colored Shadows & Depth Haze (`materials.ts`, `Environments3D.tsx`) (Rule #5)
 
-1. `py -3.14 pipeline/align_*.py` -> `0` alignment gaps, 100% verbatim script words.
-2. `py -3.14 pipeline/build_*_timeline.py` -> `0` consecutive duplicate cameras, `0` unmotivated rewinds.
-3. `npx.cmd tsc --noEmit` inside `remotion-engine/` -> `0` TypeScript errors.
-4. `node render_vader_3d.mjs --stills` -> verify non-black `1920x1080` PNG stills + visually inspect figure-ground separation, callout anchors, and macro props.
-5. `node render_vader_3d.mjs --cold-open-only` -> `audio_master.py` -> `quality_gate.py` (`verdict: "pass"`, `blue_purple_share == 0.0`) before launching full multi-minute render.
+1. **Zero Pure `#000000` Shadows & Zero Untextured Flat Slabs:**
+   - Generate lightweight cached `256x256` procedural `CanvasTexture`s (`metalPanel`, `sandRipple`, `wovenCloth`, `basaltRock`) for sets and robes.
+   - Tint ambient/ground bounce via `ENV_SHADOW_TINTS` (cool slate `#162033` for Imperial/Med Bay/Death Star, twilight indigo `#261d33` for Tatooine/Tusken, ember-maroon `#2b1114` for Mustafar, warm sandstone `#30241c` for Council, dusk slate `#1d182b` for Chancellor Office).
+2. **Depth Separation & Atmospheric Haze:** Pair strong `2.4–3.0` back/rim lights with soft radial atmospheric depth haze planes behind hero planes (`z = -6.2`), lifted dark albedos (`#222731` undersuit/cape, `#2e3542` armor), and foreground silhouette columns pushed wide clear of character arcs (`x = ±3.05`).
+
+---
+
+## 6. Strict No-Decapitation Framing (`CameraRig3D.tsx`, `build_*_timeline.py`) (Rule #6)
+
+1. **Ban `macro_detail_tilt` on Standing Actors:** Never put `macro_detail_tilt` in the round-robin camera list. Reserve it **exclusively** for dedicated floor/prop macros (`weighted_boots_clamps`, `throne_saber_toss`), with a defensive fallback in `CameraRig3D.tsx` to head-to-chest portrait framing (`lookAt.y = 1.32`) if ever invoked on a standing shot.
+2. **Headroom + Continuous Motion:** Keep standing `lookAt.y >= 1.26..1.32` with ~23-frame `easeInOutCubic` glides blended into continuous drift across `>= 70%` of each shot. Never repeat identical camera moves consecutively.
+
+---
+
+## 7. Audio & Crash-Proof Chunked Render Workflow
+
+- **4-Stem Cinema Audio:** Documented in [sound-design-director/SKILL.md](../sound-design-director/SKILL.md).
+- **Resumable Chunked Rendering (`render_vader_3d.mjs`):**
+  1. `py -3.14 pipeline/build_vader_timeline.py` -> build props, highlights, `expressionBeats`, and `cues.json`.
+  2. `node remotion-engine/render_vader_3d.mjs --storyboard-sheet` -> fast 16-still `4x4` inspection sheet (`verify_sheet_acts2_6.jpg`).
+  3. `node remotion-engine/render_vader_3d.mjs --full-chunked` -> renders contiguous `act_01_raw.mp4 .. act_06_raw.mp4` (`--act <1..6>` supported individually; skips existing non-empty chunks unless `--force`), then stitches losslessly via FFmpeg concat into `vader_3d_FULL_raw.mp4`.
+  4. `py -3.14 pipeline/audio_master.py --video ... --voice-source ... --cues ... --props ... --cinematic-score --out ...`
+  5. `py -3.14 pipeline/quality_gate.py --video ...` -> confirm `verdict: "pass"`.

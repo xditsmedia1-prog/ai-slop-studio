@@ -2,6 +2,7 @@ import React, { useLayoutEffect, useRef } from "react";
 import * as THREE from "three";
 import { useCurrentFrame, useVideoConfig } from "remotion";
 import {
+  ENV_SHADOW_TINTS,
   TOON_PALETTE,
   createArmorMaterial,
   createEmissiveMaterial,
@@ -21,6 +22,7 @@ export const ENV_BG_SETTINGS: Record<string, EnvironmentConfig> = {
   tatooine_dunes: { bgHex: 0xc77d48, fogHex: 0xd9955e, fogNear: 12, fogFar: 32 },
   jedi_council: { bgHex: 0x4b3c32, fogHex: 0x5c4738, fogNear: 11, fogFar: 28 },
   coruscant_opera: { bgHex: 0x261214, fogHex: 0x2a1416, fogNear: 9, fogFar: 24 },
+  chancellor_office: { bgHex: 0x1e1828, fogHex: 0x251d33, fogNear: 9, fogFar: 25 },
   tusken_camp: { bgHex: 0x2a1914, fogHex: 0x351e16, fogNear: 8, fogFar: 22 },
   mustafar_ridge: { bgHex: 0x25100c, fogHex: 0x3d170e, fogNear: 8, fogFar: 24 },
   med_bay_slab: { bgHex: 0x13171e, fogHex: 0x13171e, fogNear: 7, fogFar: 22 },
@@ -118,11 +120,12 @@ export function createEnvironmentSet(
     }
   }
 
-  // Balanced hemisphere ambient fill
+  // Colored shadow & ambient bounce fill (ZERO pure #000000 shadows)
+  const shadowTint = ENV_SHADOW_TINTS[environment] ?? ENV_SHADOW_TINTS.imperial_corridor;
   const hemi = new THREE.HemisphereLight(
-    isPitchDark ? 0x2c3442 : isNightmareRed ? 0x702624 : 0xf4dec4,
-    0x1d1a18,
-    isPitchDark ? 0.24 : isShadowSmile ? 0.34 : isNightmareRed ? 0.38 : environment === "tatooine_dunes" ? 0.9 : 0.56,
+    isPitchDark ? 0x354057 : isNightmareRed ? 0x702624 : shadowTint.skyHex,
+    shadowTint.groundHex,
+    isPitchDark ? 0.34 : isShadowSmile ? 0.42 : isNightmareRed ? 0.44 : environment === "tatooine_dunes" ? 0.92 : 0.64,
   );
   root.add(hemi);
 
@@ -183,15 +186,15 @@ export function createEnvironmentSet(
   if (environment === "imperial_corridor") {
     const floor = new THREE.Mesh(
       new THREE.PlaneGeometry(16, 36),
-      createArmorMaterial(TOON_PALETTE.imperialFloor, { roughness: 0.34, metalness: 0.42 }),
+      createArmorMaterial(TOON_PALETTE.imperialFloor, { roughness: 0.34, metalness: 0.42, textureKind: "metalPanel", repeat: [4, 9] }),
     );
     floor.rotation.x = -Math.PI / 2;
     floor.position.set(0, 0, -6);
     floor.receiveShadow = true;
     root.add(floor);
 
-    const wallMat = createMatteMaterial(TOON_PALETTE.imperialSlate);
-    const ceilingMat = createMatteMaterial(0x1b2029);
+    const wallMat = createMatteMaterial(TOON_PALETTE.imperialSlate, { textureKind: "metalPanel", repeat: [8, 2] });
+    const ceilingMat = createMatteMaterial(0x1b2029, { textureKind: "metalPanel", repeat: [4, 8] });
     const trimMat = createArmorMaterial(TOON_PALETTE.imperialTrim, { roughness: 0.38, metalness: 0.35 });
     const stripColor = isCrimsonCorridor ? TOON_PALETTE.crimsonGlow : TOON_PALETTE.warmIvory;
     const stripMat = createEmissiveMaterial(stripColor, isCrimsonCorridor ? 1.45 : 0.88);
@@ -247,9 +250,9 @@ export function createEnvironmentSet(
     bulkheadPoint.position.set(0, 2.2, -16);
     root.add(bulkheadPoint);
   } else if (environment === "tatooine_dunes") {
-    const sandMat = createMatteMaterial(TOON_PALETTE.sandstoneLight);
-    const duneMat = createMatteMaterial(TOON_PALETTE.sandstoneMid);
-    const darkRock = createMatteMaterial(TOON_PALETTE.sandstoneShadow);
+    const sandMat = createMatteMaterial(TOON_PALETTE.sandstoneLight, { textureKind: "sandRipple", repeat: [6, 6] });
+    const duneMat = createMatteMaterial(TOON_PALETTE.sandstoneMid, { textureKind: "sandRipple", repeat: [3, 3] });
+    const darkRock = createMatteMaterial(TOON_PALETTE.sandstoneShadow, { textureKind: "basaltRock", repeat: [2, 2] });
 
     // Warm vertical sunset sky-dome gradient (#f2c98a horizon -> #c77d48 -> #4c5870 zenith)
     const skyTex = makeVerticalSkyTexture([
@@ -329,9 +332,9 @@ export function createEnvironmentSet(
     fgVaporator.position.set(2.45, 1.45, 1.65);
     root.add(fgArch, fgVaporator);
   } else if (environment === "jedi_council") {
-    const floorMat = createMatteMaterial(TOON_PALETTE.parchmentCream);
-    const pillarMat = createMatteMaterial(TOON_PALETTE.sandstoneLight);
-    const chairMat = createMatteMaterial(TOON_PALETTE.robeDarkBrown);
+    const floorMat = createMatteMaterial(TOON_PALETTE.parchmentCream, { textureKind: "metalPanel", repeat: [4, 4] });
+    const pillarMat = createMatteMaterial(TOON_PALETTE.sandstoneLight, { textureKind: "sandRipple", repeat: [2, 3] });
+    const chairMat = createMatteMaterial(TOON_PALETTE.robeDarkBrown, { textureKind: "wovenCloth", repeat: [2, 2] });
 
     const floor = new THREE.Mesh(new THREE.CylinderGeometry(8.5, 8.5, 0.2, 32), floorMat);
     floor.position.set(0, -0.1, 0);
@@ -355,15 +358,51 @@ export function createEnvironmentSet(
     skyGlow.position.set(0, 2.6, -9.5);
     root.add(skyGlow);
 
+    // Pushed wide outward so chairs never occlude Anakin during orbit/track camera sweeps
     for (const side of [-1, 1] as const) {
-      const seatBack = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.55, 0.42), chairMat);
-      seatBack.position.set(side * 2.25, 0.78, 1.85);
-      seatBack.rotation.y = side * -0.45;
+      const seatBack = new THREE.Mesh(new THREE.BoxGeometry(0.46, 1.15, 0.36), chairMat);
+      seatBack.position.set(side * 3.05, 0.58, 1.05);
+      seatBack.rotation.y = side * -0.58;
       root.add(seatBack);
     }
+  } else if (environment === "chancellor_office") {
+    const floorMat = createArmorMaterial(0x1f212b, { roughness: 0.38, metalness: 0.42, textureKind: "metalPanel", repeat: [5, 5] });
+    const wallMat = createMatteMaterial(TOON_PALETTE.senatorCrimson, { textureKind: "wovenCloth", repeat: [4, 2] });
+    const frameMat = createArmorMaterial(0x2a2f3c, { roughness: 0.35, metalness: 0.52 });
+
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), floorMat);
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    root.add(floor);
+
+    const skyline = new THREE.Mesh(
+      new THREE.PlaneGeometry(18, 9),
+      new THREE.MeshBasicMaterial({
+        map: makeVerticalSkyTexture([[0.0, "#1c1830"], [0.45, "#4c2c38"], [0.85, "#b3543a"], [1.0, "#e6904c"]]),
+        depthWrite: false,
+        fog: false,
+      }),
+    );
+    skyline.position.set(0, 2.6, -7.2);
+    root.add(skyline);
+
+    const winRing = new THREE.Mesh(new THREE.TorusGeometry(3.2, 0.14, 10, 36), frameMat);
+    winRing.position.set(0, 2.1, -5.2);
+    root.add(winRing);
+    for (let i = 0; i < 6; i++) {
+      const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.06, 6.2, 0.06), frameMat);
+      spoke.position.set(0, 2.1, -5.2);
+      spoke.rotation.z = (i / 6) * Math.PI;
+      root.add(spoke);
+    }
+    const officeColL = new THREE.Mesh(new THREE.BoxGeometry(0.7, 5.2, 0.8), wallMat);
+    officeColL.position.set(-3.4, 2.5, -2.5);
+    const officeColR = new THREE.Mesh(new THREE.BoxGeometry(0.7, 5.2, 0.8), wallMat);
+    officeColR.position.set(3.4, 2.5, -2.5);
+    root.add(officeColL, officeColR);
   } else if (environment === "coruscant_opera") {
-    const velvetMat = createMatteMaterial(TOON_PALETTE.senatorCrimson);
-    const darkFloor = createMatteMaterial(0x1f1415);
+    const velvetMat = createMatteMaterial(TOON_PALETTE.senatorCrimson, { textureKind: "wovenCloth", repeat: [4, 2] });
+    const darkFloor = createMatteMaterial(0x1f1415, { textureKind: "metalPanel", repeat: [4, 4] });
     const brassMat = createArmorMaterial(TOON_PALETTE.amberGold, { roughness: 0.32, metalness: 0.52 });
 
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), darkFloor);
@@ -390,9 +429,9 @@ export function createEnvironmentSet(
     fgRail.position.set(0, 0.92, 1.75);
     root.add(fgColumn, fgRail);
   } else if (environment === "tusken_camp") {
-    const desertNight = createMatteMaterial(0x523b2c);
-    const rockMat = createMatteMaterial(0x3a2820);
-    const tentMat = createMatteMaterial(0x6b5340);
+    const desertNight = createMatteMaterial(0x523b2c, { textureKind: "sandRipple", repeat: [6, 6] });
+    const rockMat = createMatteMaterial(0x3a2820, { textureKind: "basaltRock", repeat: [2, 2] });
+    const tentMat = createMatteMaterial(0x6b5340, { textureKind: "wovenCloth", repeat: [2, 2] });
 
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(26, 26), desertNight);
     floor.rotation.x = -Math.PI / 2;
@@ -420,12 +459,14 @@ export function createEnvironmentSet(
   } else if (environment === "mustafar_ridge") {
     const obsidianMat = new THREE.MeshStandardMaterial({
       color: TOON_PALETTE.obsidianRock,
+      map: createMatteMaterial(TOON_PALETTE.obsidianRock, { textureKind: "basaltRock", repeat: [3, 3] }).map,
       roughness: 0.92,
       metalness: 0.08,
       flatShading: true,
     });
     const ashMat = new THREE.MeshStandardMaterial({
       color: TOON_PALETTE.charcoalAsh,
+      map: createMatteMaterial(TOON_PALETTE.charcoalAsh, { textureKind: "basaltRock", repeat: [2, 2] }).map,
       roughness: 0.90,
       metalness: 0.06,
       flatShading: true,
@@ -470,8 +511,8 @@ export function createEnvironmentSet(
     fgCrag.rotation.z = 0.2;
     root.add(fgCrag);
   } else if (environment === "med_bay_slab") {
-    const floorMat = createArmorMaterial(0x181c24, { roughness: 0.40, metalness: 0.40 });
-    const slabMat = createArmorMaterial(0x272d38, { roughness: 0.30, metalness: 0.46 });
+    const floorMat = createArmorMaterial(0x181c24, { roughness: 0.40, metalness: 0.40, textureKind: "metalPanel", repeat: [5, 5] });
+    const slabMat = createArmorMaterial(0x272d38, { roughness: 0.30, metalness: 0.46, textureKind: "metalPanel", repeat: [2, 3] });
     const metalMat = createArmorMaterial(TOON_PALETTE.chromeHilt, { roughness: 0.25, metalness: 0.55 });
 
     // Subtle lit charcoal radial backdrop (#202630 -> #0b0d12) so black boots/chest box silhouettes pop cleanly
@@ -506,8 +547,8 @@ export function createEnvironmentSet(
     }
   } else {
     // death_star_throne
-    const floorMat = createArmorMaterial(TOON_PALETTE.imperialFloor, { roughness: 0.36, metalness: 0.38 });
-    const trimMat = createArmorMaterial(TOON_PALETTE.imperialTrim, { roughness: 0.3, metalness: 0.45 });
+    const floorMat = createArmorMaterial(TOON_PALETTE.imperialFloor, { roughness: 0.36, metalness: 0.38, textureKind: "metalPanel", repeat: [4, 4] });
+    const trimMat = createArmorMaterial(TOON_PALETTE.imperialTrim, { roughness: 0.3, metalness: 0.45, textureKind: "metalPanel", repeat: [2, 2] });
     const glowMat = createEmissiveMaterial(TOON_PALETTE.amberGold, 1.1);
 
     const floor = new THREE.Mesh(new THREE.CylinderGeometry(6.5, 7.0, 0.3, 12), floorMat);
@@ -535,6 +576,18 @@ export function createEnvironmentSet(
     const catwalkRail = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.06, 0.08), trimMat);
     catwalkRail.position.set(-2.2, 1.28, 1.7);
     root.add(catwalkPost, catwalkRail);
+  }
+
+  // Layered soft atmospheric depth haze veil behind hero plane for clean depth separation
+  if (!isPitchDark) {
+    const hazeColor = environment === "tatooine_dunes" ? "#f2c98a" : environment === "mustafar_ridge" ? "#6e2214" : "#222c3c";
+    const hazeTex = makeRadialBackdropTexture(hazeColor, "rgba(0,0,0,0)");
+    const hazePlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(18, 9),
+      new THREE.MeshBasicMaterial({ map: hazeTex, transparent: true, opacity: 0.24, depthWrite: false }),
+    );
+    hazePlane.position.set(0, 2.1, -6.2);
+    root.add(hazePlane);
   }
 
   return { root, animatedParts };

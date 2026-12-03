@@ -20,7 +20,15 @@ export type CharacterPresetId =
   | "mace_windu"
   | "obi_wan"
   | "padme"
-  | "luke";
+  | "luke"
+  | "watto";
+
+export interface ExpressionBeat {
+  atSec: number;
+  expression: string;
+  eyeTarget?: [number, number];
+  headTilt?: number;
+}
 
 interface CharacterAppearance {
   skin: number;
@@ -33,7 +41,17 @@ interface CharacterAppearance {
   irisCss: string;
   baseScale: number;
   headRadius: number;
-  hairStyle: "tousled_blonde" | "messy_dark" | "bun_earth" | "hooded" | "yoda_ears" | "bald" | "obi_beard" | "padme_buns" | "luke_sleek";
+  hairStyle:
+    | "tousled_blonde"
+    | "messy_dark"
+    | "bun_earth"
+    | "hooded"
+    | "yoda_ears"
+    | "bald"
+    | "obi_beard"
+    | "padme_buns"
+    | "luke_sleek"
+    | "watto_snout";
   scarred?: boolean;
   hasCloak?: boolean;
 }
@@ -160,6 +178,19 @@ const PRESETS: Record<Exclude<CharacterPresetId, "vader">, CharacterAppearance> 
     headRadius: 0.32,
     hairStyle: "luke_sleek",
   },
+  watto: {
+    skin: TOON_PALETTE.skinWattoBlue,
+    skinCss: "#5c728a",
+    torsoColor: 0x3a2f2a,
+    robeTrimColor: TOON_PALETTE.sandstoneShadow,
+    legColor: 0x455568,
+    hairColor: 0x262930,
+    browCss: "#242c36",
+    irisCss: "#e09f3e",
+    baseScale: 0.72,
+    headRadius: 0.31,
+    hairStyle: "watto_snout",
+  },
 };
 
 export function normalizeCharacterPreset(raw?: string): CharacterPresetId {
@@ -174,7 +205,7 @@ export function normalizeCharacterPreset(raw?: string): CharacterPresetId {
   if (s.includes("obi") || s.includes("qui")) return "obi_wan";
   if (s.includes("padme")) return "padme";
   if (s.includes("luke")) return "luke";
-  if (s.includes("watto")) return "palpatine";
+  if (s.includes("watto")) return "watto";
   return "young_anakin";
 }
 
@@ -189,6 +220,7 @@ interface ModularActorHandle {
   rightArmPivot: THREE.Group;
   leftLegPivot: THREE.Group;
   rightLegPivot: THREE.Group;
+  wingPivots: THREE.Group[];
   face: CartoonFaceHandle;
 }
 
@@ -271,6 +303,14 @@ function attachHairAndAccents(
       bun.position.set(side * (r + 0.04), 0.02, -0.02);
       headGroup.add(bun);
     }
+  } else if (app.hairStyle === "watto_snout") {
+    const snoutMat = createMatteMaterial(app.skin);
+    const snout = new THREE.Mesh(new THREE.CapsuleGeometry(0.08, 0.16, 6, 10), snoutMat);
+    snout.rotation.x = Math.PI * 0.42;
+    snout.position.set(0, -0.09, r + 0.07);
+    const skullRidge = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.09, 0.24), hairMat);
+    skullRidge.position.set(0, r + 0.01, -0.04);
+    headGroup.add(snout, skullRidge);
   }
 }
 
@@ -289,8 +329,8 @@ export function createCartoonActor(rawChar: string): CartoonActorHandle {
   root.name = `actor_${preset}`;
 
   const skinMat = createMatteMaterial(app.skin);
-  const torsoMat = createMatteMaterial(app.torsoColor);
-  const trimMat = createMatteMaterial(app.robeTrimColor);
+  const torsoMat = createMatteMaterial(app.torsoColor, { textureKind: "wovenCloth", repeat: [2, 2] });
+  const trimMat = createMatteMaterial(app.robeTrimColor, { textureKind: "wovenCloth", repeat: [2, 2] });
   const legMat = createMatteMaterial(app.legColor);
 
   const torsoGroup = new THREE.Group();
@@ -299,9 +339,24 @@ export function createCartoonActor(rawChar: string): CartoonActorHandle {
 
   // Capsule torso + tunic collar + diagonal cloth sash + waist belt
   const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.25, 0.44, 8, 16), torsoMat);
-  torso.scale.set(1.06, 1.0, 0.78);
+  torso.scale.set(preset === "watto" ? 1.24 : 1.06, preset === "watto" ? 0.88 : 1.0, preset === "watto" ? 1.02 : 0.78);
   torso.castShadow = true;
   torsoGroup.add(torso);
+
+  const wingPivots: THREE.Group[] = [];
+  if (preset === "watto") {
+    const wingMat = createMatteMaterial(0xbec6cf, { side: THREE.DoubleSide, transparent: true, opacity: 0.76 });
+    for (const side of [-1, 1] as const) {
+      const wp = new THREE.Group();
+      wp.position.set(side * 0.22, 0.16, -0.22);
+      const wing = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 0.34), wingMat);
+      wing.position.set(side * 0.28, 0.05, -0.05);
+      wing.rotation.z = side * 0.22;
+      wp.add(wing);
+      torsoGroup.add(wp);
+      wingPivots.push(wp);
+    }
+  }
 
   const collarRing = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.032, 8, 18), trimMat);
   collarRing.rotation.x = Math.PI / 2 - 0.18;
@@ -389,12 +444,14 @@ export function createCartoonActor(rawChar: string): CartoonActorHandle {
     rightArmPivot,
     leftLegPivot,
     rightLegPivot,
+    wingPivots,
     face,
   };
 }
 
 /**
- * Update a CartoonActor3D deterministically per frame: breathing, blink, micro head tilt, and gesture arc.
+ * Update a CartoonActor3D deterministically per frame: word-synced expression beats,
+ * breathing, blinks, Watto hover wings, Force choke, and physical stance poses.
  */
 export function updateCartoonActor(
   actor: CartoonActorHandle,
@@ -409,6 +466,8 @@ export function updateCartoonActor(
     seed?: number;
     eyeTarget?: [number, number];
     shotDurationSec?: number;
+    expressionBeats?: ExpressionBeat[];
+    isSpeaking?: boolean;
   },
 ): void {
   const {
@@ -420,6 +479,8 @@ export function updateCartoonActor(
     seed = 0,
     eyeTarget = [0, 0],
     shotDurationSec = 4.0,
+    expressionBeats = [],
+    isSpeaking = false,
   } = options;
 
   if (actor.kind === "vader") {
@@ -430,31 +491,52 @@ export function updateCartoonActor(
     return;
   }
 
+  const t = frame / fps;
   const finalScale = scale * actor.app.baseScale;
-  actor.root.position.set(position[0], position[1], position[2]);
+  const hoverOffset = actor.preset === "watto" ? Math.sin(t * 4.5 + seed) * 0.10 : 0;
+  actor.root.position.set(position[0], position[1] + hoverOffset, position[2]);
   actor.root.rotation.y = rotationY;
   actor.root.scale.setScalar(finalScale);
 
-  const t = frame / fps;
+  // Resolve active mid-shot ExpressionBeat from localSec
+  let activeExpr = expression;
+  let activeEyeTarget: [number, number] = eyeTarget;
+  let beatTilt = 0;
+  for (const b of expressionBeats) {
+    if (t >= b.atSec) {
+      activeExpr = b.expression;
+      if (b.eyeTarget) activeEyeTarget = b.eyeTarget;
+      if (typeof b.headTilt === "number") beatTilt = b.headTilt;
+    }
+  }
+
   const phase = t * 2.3 + seed * 1.4;
   const breathe = Math.sin(phase);
 
-  // Chest breathing ±1.5% + continuous micro head tilt
+  // Chest breathing ±1.5% + continuous micro head tilt + beat emphasis tilt
   actor.torsoGroup.scale.set(1 + breathe * 0.015, 1 + breathe * 0.012, 1 + breathe * 0.015);
-  actor.headGroup.rotation.z = Math.sin(t * 1.45 + seed * 2.0) * 0.065;
+  actor.headGroup.rotation.z = Math.sin(t * 1.45 + seed * 2.0) * 0.055 + beatTilt;
   actor.headGroup.rotation.y = Math.cos(t * 1.1 + seed) * 0.08;
   actor.headGroup.rotation.x = breathe * 0.035;
 
-  // Expressive face texture update (handles blink every 95 frames + darting pupils)
+  // Flap Watto wings rapidly
+  if (actor.wingPivots.length === 2) {
+    const flap = Math.sin(t * 28.0) * 0.42;
+    actor.wingPivots[0].rotation.y = -0.35 + flap;
+    actor.wingPivots[1].rotation.y = 0.35 - flap;
+  }
+
+  // Expressive 14-state face texture update (eyelids, blinks, dilation, reactive mouth cadence)
   updateCartoonFacePlane(actor.face, {
     frame,
-    expression: normalizeExpression(expression),
-    eyeTarget,
+    expression: normalizeExpression(activeExpr),
+    eyeTarget: activeEyeTarget,
     seed,
     skinTone: actor.app.skinCss,
     browColor: actor.app.browCss,
     irisColor: actor.app.irisCss,
     scarred: actor.app.scarred,
+    isSpeaking,
   });
 
   // Gesture arc driven by story action
@@ -464,14 +546,62 @@ export function updateCartoonActor(
 
   actor.leftLegPivot.rotation.x = 0;
   actor.rightLegPivot.rotation.x = 0;
+  actor.torsoGroup.rotation.x = 0;
+  actor.torsoGroup.position.y = 1.02 + breathe * 0.012;
 
-  if (actLow.includes("reach") || actLow.includes("whisper") || actLow.includes("lean") || actLow.includes("lecture")) {
+  if (actLow.includes("force_choke")) {
+    // Anakin raising right hand stiffly ahead for Force choke
+    actor.rightArmPivot.rotation.x = -1.48 * eased;
+    actor.rightArmPivot.rotation.z = -0.06;
+    actor.leftArmPivot.rotation.x = 0.14;
+    actor.torsoGroup.rotation.x = 0.09 * eased;
+  } else if (actLow.includes("clutch") || actLow.includes("throat")) {
+    // Padme reeling backward clutching her throat
+    actor.leftArmPivot.rotation.x = -1.65 * eased;
+    actor.leftArmPivot.rotation.z = -0.44;
+    actor.rightArmPivot.rotation.x = -1.55 * eased;
+    actor.rightArmPivot.rotation.z = 0.44;
+    actor.headGroup.rotation.x = -0.22 * eased;
+    actor.torsoGroup.rotation.x = -0.14 * eased;
+  } else if (actLow.includes("slab_recline")) {
+    // Unmasked Anakin braced low / reclined back beneath descending Vader mask
+    actor.torsoGroup.position.y = 0.68;
+    actor.torsoGroup.rotation.x = -0.26 * eased;
+    actor.headGroup.rotation.x = -0.18;
+    actor.leftArmPivot.rotation.x = -0.25;
+    actor.rightArmPivot.rotation.x = -0.25;
+    actor.leftLegPivot.rotation.x = -0.55;
+    actor.rightLegPivot.rotation.x = -0.55;
+  } else if (actLow.includes("kneel_ash")) {
+    // Collapsed Mustafar riverbank pose looking up angrily
+    actor.torsoGroup.position.y = 0.48;
+    actor.torsoGroup.rotation.x = 0.24;
+    actor.headGroup.rotation.x = -0.32;
+    actor.leftLegPivot.rotation.x = -1.05;
+    actor.rightLegPivot.rotation.x = 0.72;
+    actor.leftArmPivot.rotation.x = 0.35;
+    actor.rightArmPivot.rotation.x = -0.25;
+  } else if (actLow.includes("raise_blue_anger") || actLow.includes("anger_slash")) {
+    const slash = Math.sin(t * 4.8) * 0.55;
+    actor.rightArmPivot.rotation.x = -1.45 * eased + slash;
+    actor.rightArmPivot.rotation.z = -0.22;
+    actor.leftArmPivot.rotation.x = -0.45 * eased;
+    actor.torsoGroup.rotation.x = 0.14;
+  } else if (actLow.includes("collapse") || actLow.includes("fading")) {
+    actor.torsoGroup.position.y = 0.62;
+    actor.torsoGroup.rotation.x = 0.18;
+    actor.headGroup.rotation.z = 0.22;
+    actor.headGroup.rotation.x = 0.26;
+    actor.leftLegPivot.rotation.x = -0.85;
+    actor.rightLegPivot.rotation.x = 0.55;
+    actor.leftArmPivot.rotation.x = 0.28;
+    actor.rightArmPivot.rotation.x = 0.28;
+  } else if (actLow.includes("reach") || actLow.includes("whisper") || actLow.includes("lean") || actLow.includes("lecture")) {
     actor.rightArmPivot.rotation.x = -0.95 * eased + Math.sin(t * 2.6 + seed) * 0.12;
     actor.rightArmPivot.rotation.z = -0.18;
     actor.leftArmPivot.rotation.x = 0.08 * breathe;
     actor.torsoGroup.rotation.x = 0.08 * eased;
   } else if (actLow.includes("whip_back") || actLow.includes("guarded")) {
-    // Tense Mustafar / trapped chest heaving + subtle agitated head/shoulder motion
     const tensePulse = Math.sin(t * 4.2 + seed);
     actor.torsoGroup.scale.set(1 + tensePulse * 0.024, 1 + tensePulse * 0.018, 1 + tensePulse * 0.026);
     actor.torsoGroup.rotation.x = -0.04 * eased + tensePulse * 0.025;
@@ -481,25 +611,21 @@ export function updateCartoonActor(
     actor.rightArmPivot.rotation.x = -0.35 * eased - tensePulse * 0.06;
     actor.leftArmPivot.rotation.z = 0.14;
     actor.rightArmPivot.rotation.z = -0.14;
-  } else if (actLow.includes("clutch") || actLow.includes("throat")) {
-    actor.leftArmPivot.rotation.x = -1.65 * eased;
-    actor.leftArmPivot.rotation.z = -0.42;
-    actor.rightArmPivot.rotation.x = -1.55 * eased;
-    actor.rightArmPivot.rotation.z = 0.42;
-    actor.headGroup.rotation.x = -0.18 * eased;
-  } else if (actLow.includes("raise") || actLow.includes("guard") || actLow.includes("toss") || actLow.includes("hover")) {
+  } else if (actLow.includes("raise") || actLow.includes("guard") || actLow.includes("hover")) {
     actor.rightArmPivot.rotation.x = -1.35 * eased + Math.sin(t * 3.1) * 0.08;
     actor.rightArmPivot.rotation.z = -0.10;
     actor.leftArmPivot.rotation.x = -0.35 * eased;
-  } else if (actLow.includes("kneel") || actLow.includes("collapse")) {
+  } else if (actLow.includes("toss")) {
+    actor.rightArmPivot.rotation.x = -1.05 * Math.max(0, 1 - t * 0.65);
+    actor.rightArmPivot.rotation.z = -0.22;
+    actor.leftArmPivot.rotation.x = -0.12;
+  } else if (actLow.includes("kneel")) {
     actor.torsoGroup.position.y = 0.78;
     actor.leftLegPivot.rotation.x = -0.85;
     actor.rightLegPivot.rotation.x = 0.55;
     actor.leftArmPivot.rotation.x = 0.15;
     actor.rightArmPivot.rotation.x = 0.15;
   } else {
-    actor.torsoGroup.position.y = 1.02 + breathe * 0.012;
-    actor.torsoGroup.rotation.x = 0;
     actor.leftArmPivot.rotation.x = 0.06 * breathe;
     actor.rightArmPivot.rotation.x = -0.06 * breathe;
     actor.leftArmPivot.rotation.z = 0.08;
@@ -519,6 +645,8 @@ export interface CartoonActor3DProps {
   eyeTarget?: [number, number];
   shotDurationSec?: number;
   localFrame?: number;
+  expressionBeats?: ExpressionBeat[];
+  isSpeaking?: boolean;
 }
 
 /**
@@ -536,6 +664,8 @@ export const CartoonActor3D: React.FC<CartoonActor3DProps> = ({
   eyeTarget = [0, 0],
   shotDurationSec = 4.0,
   localFrame,
+  expressionBeats = [],
+  isSpeaking = false,
 }) => {
   const globalFrame = useCurrentFrame();
   const frame = localFrame ?? globalFrame;
@@ -565,8 +695,10 @@ export const CartoonActor3D: React.FC<CartoonActor3DProps> = ({
       seed,
       eyeTarget,
       shotDurationSec,
+      expressionBeats,
+      isSpeaking,
     });
-  }, [frame, fps, position, rotationY, expression, action, scale, seed, eyeTarget, shotDurationSec]);
+  }, [frame, fps, position, rotationY, expression, action, scale, seed, eyeTarget, shotDurationSec, expressionBeats, isSpeaking]);
 
   return null;
 };

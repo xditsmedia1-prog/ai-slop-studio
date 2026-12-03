@@ -1,11 +1,11 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { AbsoluteFill, Audio, continueRender, delayRender, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
-import { CartoonActor3D } from "../toon3d/CartoonActor3D";
+import { CartoonActor3D, ExpressionBeat } from "../toon3d/CartoonActor3D";
 import { CameraRig3D, computeCameraPose, projectWorldPointToScreen } from "../toon3d/CameraRig3D";
 import { Environments3D } from "../toon3d/Environments3D";
 import { HeroPropRouter, MACRO_ONLY_HERO_PROPS } from "../toon3d/HeroProps3D";
-import { PointerCalloutHUD } from "../toon3d/PointerCalloutHUD";
+import { ExplanatoryHighlight, PointerCalloutHUD } from "../toon3d/PointerCalloutHUD";
 import { loadStudioFonts } from "../theme/palettes";
 
 export interface VaderActorSpec {
@@ -16,6 +16,7 @@ export interface VaderActorSpec {
   expression: string;
   action: string;
   scale: number;
+  expressionBeats?: ExpressionBeat[];
 }
 
 export interface VaderShotSpec {
@@ -34,6 +35,7 @@ export interface VaderShotSpec {
   calloutTarget3D: [number, number, number];
   emotion: string;
   spokenLine: string;
+  expressionBeats?: ExpressionBeat[];
 }
 
 export interface VaderPhraseSpec {
@@ -55,6 +57,7 @@ export interface VaderCartoonShortProps {
   showCaptions?: boolean;
   shots?: VaderShotSpec[];
   phrases?: VaderPhraseSpec[];
+  highlights?: ExplanatoryHighlight[];
 }
 
 interface ThreeStageRig {
@@ -71,6 +74,7 @@ export const VaderCartoonShort: React.FC<VaderCartoonShortProps> = ({
   showCaptions = false,
   shots = [],
   phrases = [],
+  highlights = [],
 }) => {
   const frame = useCurrentFrame();
   const { fps, width, height } = useVideoConfig();
@@ -173,8 +177,8 @@ export const VaderCartoonShort: React.FC<VaderCartoonShortProps> = ({
     };
   }, [shots, t, frame, fps]);
 
-  // Project calloutTarget3D at BOTH current frame and frame 0 (to lock calloutSide cleanly)
-  const { cameraPose, targetScreenPos, initialTargetScreenPos } = useMemo(() => {
+  // Project calloutTarget3D + active thoughtIcon anchors
+  const { cameraPose, targetScreenPos, initialTargetScreenPos, thoughtScreenPositions } = useMemo(() => {
     const pose = computeCameraPose({
       cameraMove: activeShot.cameraMove,
       heroProp: activeShot.heroProp,
@@ -192,12 +196,19 @@ export const VaderCartoonShort: React.FC<VaderCartoonShortProps> = ({
       shotDurationSec: activeShot.dur,
     });
     const target3D = activeShot.calloutTarget3D ?? [0, 1.2, 0.2];
+    const tPosMap: Record<number, { x: number; y: number }> = {};
+    highlights.forEach((hl, idx) => {
+      if (hl.kind === "thoughtIcon" && t >= hl.atSec - 0.1 && t <= hl.atSec + (hl.dur ?? 2.35) + 0.1) {
+        tPosMap[idx] = projectWorldPointToScreen(hl.target3D, pose, width, height);
+      }
+    });
     return {
       cameraPose: pose,
       targetScreenPos: projectWorldPointToScreen(target3D, pose, width, height),
       initialTargetScreenPos: projectWorldPointToScreen(target3D, pose0, width, height),
+      thoughtScreenPositions: tPosMap,
     };
-  }, [activeShot, localFrame, fps, width, height]);
+  }, [activeShot, localFrame, fps, width, height, highlights, t]);
 
   // Parent layout effect fires AFTER all child Three.js components have updated for this exact frame
   useLayoutEffect(() => {
@@ -206,9 +217,9 @@ export const VaderCartoonShort: React.FC<VaderCartoonShortProps> = ({
   }, [stage, frame, activeShot.id, cameraPose]);
 
   const hideFullBodyActors = MACRO_ONLY_HERO_PROPS.has(activeShot.heroProp);
-  const activePhrase = showCaptions
-    ? phrases.find((p) => t >= p.start && t <= p.end + 0.12)
-    : undefined;
+  const currentPhrase = phrases.find((p) => t >= p.start && t <= p.end + 0.12);
+  const isSpeaking = Boolean(currentPhrase?.words.some((w) => t >= w.start && t <= w.end + 0.06));
+  const activePhrase = showCaptions ? currentPhrase : undefined;
 
   return (
     <AbsoluteFill style={{ backgroundColor: "#111317" }}>
@@ -259,6 +270,8 @@ export const VaderCartoonShort: React.FC<VaderCartoonShortProps> = ({
                 seed={activeIdx * 7 + aIdx * 3}
                 shotDurationSec={activeShot.dur}
                 localFrame={localFrame}
+                expressionBeats={actor.expressionBeats ?? (aIdx === 0 ? activeShot.expressionBeats : undefined)}
+                isSpeaking={isSpeaking}
               />
             ))}
 
@@ -294,6 +307,8 @@ export const VaderCartoonShort: React.FC<VaderCartoonShortProps> = ({
         showCaptions={showCaptions}
         captionWords={activePhrase?.words}
         captionHeroIndex={activePhrase?.heroIndex}
+        highlights={highlights}
+        thoughtScreenPositions={thoughtScreenPositions}
       />
     </AbsoluteFill>
   );
