@@ -1,8 +1,6 @@
 import React from "react";
 import { Composition } from "remotion";
 import { MasterTalkingHead } from "./compositions/MasterTalkingHead";
-import { ArchivistDocumentary } from "./compositions/ArchivistDocumentary";
-import { VaderCartoonShort } from "./compositions/VaderCartoonShort";
 import { DoomCollectorEssay } from "./compositions/DoomCollectorEssay";
 import { StyleShowcase } from "./compositions/StyleShowcase";
 import { masterPropsSchema, type MasterProps } from "./types";
@@ -95,77 +93,6 @@ export const Root: React.FC = () => (
       height={1600}
       fps={30}
       durationInFrames={90}
-    />
-    <Composition
-      id="ArchivistDocumentary"
-      component={ArchivistDocumentary}
-      width={1920}
-      height={1080}
-      fps={30}
-      durationInFrames={900}
-      defaultProps={{
-        projectTitle: "CaseFile04",
-        fps: 30,
-        width: 1920,
-        height: 1080,
-        durationInSeconds: 30,
-        scenes: [
-          {
-            id: "sample_1",
-            t: 0,
-            dur: 30,
-            mode: "wireframe_3d",
-            chapter: "CASE FILE 04",
-            title: "3 TORTURE FLAWS",
-            subtitle: "Inside Darth Vader's Life-Support Suit",
-            pose: "dossier",
-            stamp: "CASE #04",
-            theme: "dark",
-          },
-        ],
-        phrases: [],
-      }}
-      calculateMetadata={({ props }: { props: any }) => {
-        const fps = props.fps || 30;
-        const durationInFrames = Math.max(30, Math.round((props.durationInSeconds || 30) * fps));
-        return {
-          fps,
-          durationInFrames,
-          width: props.width || 1920,
-          height: props.height || 1080,
-          props,
-        };
-      }}
-    />
-    <Composition
-      id="VaderCartoonShort"
-      component={VaderCartoonShort}
-      width={1920}
-      height={1080}
-      fps={30}
-      durationInFrames={1695}
-      defaultProps={{
-        projectTitle: "DarthVader_3DCartoonShort",
-        audioSrc: "projects/vader_case_study/vader_vo_master.wav",
-        fps: 30,
-        width: 1920,
-        height: 1080,
-        durationInSeconds: 56.5,
-        showCaptions: false,
-        shots: [],
-        phrases: [],
-      }}
-      calculateMetadata={({ props }: { props: any }) => {
-        const fps = props.fps || 30;
-        const durationInFrames = Math.max(30, Math.round((props.durationInSeconds || 56.5) * fps));
-        return {
-          fps,
-          durationInFrames,
-          width: props.width || 1920,
-          height: props.height || 1080,
-          props,
-        };
-      }}
     />
     <Composition
       id="DoomCollectorEssay"
