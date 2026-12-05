@@ -59,9 +59,9 @@ export function createVaderRig(): VaderRigHandle {
   const grilleSilverMat = createArmorMaterial(TOON_PALETTE.chromeHilt, { roughness: 0.25, metalness: 0.55 });
   const lensMat = createArmorMaterial(0x1f2530, { roughness: 0.14, metalness: 0.72 });
 
-  const redLedMat = createEmissiveMaterial(TOON_PALETTE.crimsonGlow, 1.35);
-  const cyanLedMat = createEmissiveMaterial(TOON_PALETTE.diagnosticCyan, 1.15);
-  const whiteLedMat = createEmissiveMaterial(TOON_PALETTE.diagnosticWhite, 1.0);
+  const redLedMat = createEmissiveMaterial(TOON_PALETTE.crimsonGlow, 2.6, { toneMapped: false });
+  const cyanLedMat = createEmissiveMaterial(TOON_PALETTE.diagnosticCyan, 2.6, { toneMapped: false });
+  const whiteLedMat = createEmissiveMaterial(TOON_PALETTE.diagnosticWhite, 2.4, { toneMapped: false });
 
   // Torso group (moves with subtle breathing & heavy march bob)
   const torsoGroup = new THREE.Group();
@@ -249,9 +249,9 @@ export function createVaderRig(): VaderRigHandle {
   saberBladePivot.scale.set(0.001, 0, 0.001);
   saberGroup.add(saberBladePivot);
 
-  const coreMat = new THREE.MeshBasicMaterial({ color: 0xfff5f5 });
-  const haloMat = new THREE.MeshBasicMaterial({
-    color: 0xff1a24,
+  const coreMat = createEmissiveMaterial(0xfff5f5, 2.8, { toneMapped: false });
+  const haloMat = createEmissiveMaterial(0xff1a24, 2.2, {
+    toneMapped: false,
     transparent: true,
     opacity: 0.62,
     blending: THREE.AdditiveBlending,
@@ -330,7 +330,7 @@ export function updateVaderRig(
   rig.chestLeds.forEach((led, idx) => {
     const mat = led.material as THREE.MeshStandardMaterial;
     const on = ((Math.floor(frame / 8) + idx) % 3) === 0;
-    mat.emissiveIntensity = on ? 1.7 : 0.35;
+    mat.emissiveIntensity = on ? 2.6 : 0.35;
   });
 
   // Gentle sinusoidal cape cloth sway along bottom hem

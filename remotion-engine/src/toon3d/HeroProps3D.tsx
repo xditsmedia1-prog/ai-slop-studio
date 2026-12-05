@@ -369,7 +369,7 @@ export function createBlinkingChestBoxMacro(): BlinkingChestBoxHandle {
   const leds: BlinkingChestBoxHandle["leds"] = [];
   for (let i = 0; i < 6; i++) {
     const col = ledColors[i];
-    const mat = createEmissiveMaterial(col, 0.2);
+    const mat = createEmissiveMaterial(col, 0.2, { toneMapped: false });
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.13, 0.05), mat);
     const row = Math.floor(i / 3);
     const colIdx = i % 3;
@@ -398,7 +398,7 @@ export function updateBlinkingChestBoxMacro(handle: BlinkingChestBoxHandle, fram
     const cyclePhase = (frame + idx * 4) % 33;
     const active = nearPip ? idx % 2 === 0 || idx < 3 : cyclePhase < 7;
     const mat = led.mesh.material as THREE.MeshStandardMaterial;
-    mat.emissiveIntensity = nearPip ? 2.4 : active ? 1.4 : 0.18;
+    mat.emissiveIntensity = nearPip ? 2.8 : active ? 2.2 : 0.18;
     if (led.light) {
       led.light.intensity = nearPip ? 2.2 : active ? 0.9 : 0.12;
     }
@@ -451,8 +451,8 @@ export function createBlasterBoltsFX(): BlasterBoltsHandle {
   const root = new THREE.Group();
   root.name = "blasterBoltsFX";
 
-  const boltMat = createEmissiveMaterial(TOON_PALETTE.crimsonGlow, 1.85);
-  const sparkMat = createEmissiveMaterial(TOON_PALETTE.sparkYellow, 2.2);
+  const boltMat = createEmissiveMaterial(TOON_PALETTE.crimsonGlow, 2.4, { toneMapped: false });
+  const sparkMat = createEmissiveMaterial(TOON_PALETTE.sparkYellow, 2.8, { toneMapped: false });
   const bolts: BoltSpec[] = [];
 
   const presets = [
@@ -570,8 +570,9 @@ export function createRedSaberIgnite(): RedSaberIgniteHandle {
 
   const chromeMat = createArmorMaterial(TOON_PALETTE.chromeHilt, { roughness: 0.22, metalness: 0.65 });
   const gripMat = createArmorMaterial(TOON_PALETTE.vaderArmor, { roughness: 0.35, metalness: 0.35 });
-  const coreMat = createEmissiveMaterial(0xfff0ed, 2.2);
-  const haloMat = createEmissiveMaterial(TOON_PALETTE.crimsonGlow, 1.5, {
+  const coreMat = createEmissiveMaterial(0xfff0ed, 2.8, { toneMapped: false });
+  const haloMat = createEmissiveMaterial(TOON_PALETTE.crimsonGlow, 2.2, {
+    toneMapped: false,
     transparent: true,
     opacity: 0.46,
     depthWrite: false,
@@ -981,8 +982,8 @@ function buildClosingIronBarsController(): GenericPropController {
 
 function buildMustafarEmbersController(): GenericPropController {
   const root = new THREE.Group();
-  const emberMat = createEmissiveMaterial(TOON_PALETTE.emberOrange, 1.7);
-  const sparkMat = createEmissiveMaterial(TOON_PALETTE.sparkYellow, 2.0);
+  const emberMat = createEmissiveMaterial(TOON_PALETTE.emberOrange, 2.3, { toneMapped: false });
+  const sparkMat = createEmissiveMaterial(TOON_PALETTE.sparkYellow, 2.6, { toneMapped: false });
   const ashMat = createMatteMaterial(TOON_PALETTE.charcoalAsh);
   const parts: Array<{ mesh: THREE.Mesh; bx: number; bz: number; speed: number; phase: number }> = [];
 
@@ -1021,8 +1022,8 @@ function buildMustafarEmbersController(): GenericPropController {
 function buildLightsaberBladeMesh(colorHex: number, hiltColorHex: number, length = 1.65): THREE.Group {
   const grp = new THREE.Group();
   const hiltMat = createArmorMaterial(hiltColorHex, { roughness: 0.25, metalness: 0.62 });
-  const coreMat = createEmissiveMaterial(0xf8fcff, 2.1);
-  const haloMat = createEmissiveMaterial(colorHex, 1.65, { transparent: true, opacity: 0.56, depthWrite: false });
+  const coreMat = createEmissiveMaterial(0xf8fcff, 2.8, { toneMapped: false });
+  const haloMat = createEmissiveMaterial(colorHex, 2.2, { toneMapped: false, transparent: true, opacity: 0.56, depthWrite: false });
 
   const hilt = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.048, 0.42, 12), hiltMat);
   const bladeCore = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, length, 10), coreMat);
@@ -1062,7 +1063,7 @@ function buildThematicFallbackController(heroProp: string): GenericPropControlle
   }
 
   if (heroProp === "perimeter_red_line") {
-    const beamMat = createEmissiveMaterial(TOON_PALETTE.crimsonGlow, 1.85);
+    const beamMat = createEmissiveMaterial(TOON_PALETTE.crimsonGlow, 2.4, { toneMapped: false });
     const pylonMat = createArmorMaterial(TOON_PALETTE.imperialFloor, { roughness: 0.4, metalness: 0.45 });
     const lineStrip = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.04, 0.09), beamMat);
     lineStrip.position.set(0.15, 0.03, 0.52);
@@ -1084,7 +1085,7 @@ function buildThematicFallbackController(heroProp: string): GenericPropControlle
     return {
       root,
       update: (frame) => {
-        const pulse = frame % 16 < 9 ? 2.1 : 0.6;
+        const pulse = frame % 16 < 9 ? 2.6 : 0.7;
         beamMat.emissiveIntensity = pulse;
         perimLight.intensity = pulse * 0.85;
         caps.forEach((c, i) => c.scale.setScalar(1 + 0.2 * Math.sin(frame * 0.35 + i)));
@@ -1164,8 +1165,8 @@ function buildThematicFallbackController(heroProp: string): GenericPropControlle
 
   if (heroProp === "tusken_camp_embers") {
     const tentMat = createMatteMaterial(TOON_PALETTE.robeDarkBrown);
-    const emberMat = createEmissiveMaterial(TOON_PALETTE.emberOrange, 1.8);
-    const sparkMat = createEmissiveMaterial(TOON_PALETTE.sparkYellow, 2.0);
+    const emberMat = createEmissiveMaterial(TOON_PALETTE.emberOrange, 2.4, { toneMapped: false });
+    const sparkMat = createEmissiveMaterial(TOON_PALETTE.sparkYellow, 2.7, { toneMapped: false });
     const tent = new THREE.Mesh(new THREE.ConeGeometry(1.15, 1.85, 5), tentMat);
     tent.position.set(-0.95, 0.92, -1.25);
     root.add(tent);
@@ -1237,8 +1238,8 @@ function buildThematicFallbackController(heroProp: string): GenericPropControlle
   }
 
   if (heroProp === "opera_luminous_orbs") {
-    const orbMat = createEmissiveMaterial(TOON_PALETTE.amberGold, 1.25, { transparent: true, opacity: 0.62 });
-    const innerMat = createEmissiveMaterial(TOON_PALETTE.warmIvory, 1.5, { transparent: true, opacity: 0.78 });
+    const orbMat = createEmissiveMaterial(TOON_PALETTE.amberGold, 1.8, { toneMapped: false, transparent: true, opacity: 0.62 });
+    const innerMat = createEmissiveMaterial(TOON_PALETTE.warmIvory, 2.4, { toneMapped: false, transparent: true, opacity: 0.78 });
     const orbs: Array<{ grp: THREE.Group; bx: number; by: number; bz: number; sp: number }> = [];
     for (let i = 0; i < 8; i++) {
       const grp = new THREE.Group();
@@ -1307,7 +1308,7 @@ function buildThematicFallbackController(heroProp: string): GenericPropControlle
     // Sweeping cyan-blue Jedi saber flash + surging orange embers for Tusken slaughter climax
     const saber = buildLightsaberBladeMesh(TOON_PALETTE.jediBlue, TOON_PALETTE.chromeHilt, 1.68);
     saber.position.set(0.32, 1.38, 0.42);
-    const emberMat = createEmissiveMaterial(TOON_PALETTE.emberOrange, 1.9);
+    const emberMat = createEmissiveMaterial(TOON_PALETTE.emberOrange, 2.4, { toneMapped: false });
     const sparks: Array<{ mesh: THREE.Mesh; ang: number; speed: number }> = [];
     for (let i = 0; i < 16; i++) {
       const m = new THREE.Mesh(new THREE.SphereGeometry(0.03, 6, 6), emberMat);
@@ -1333,18 +1334,42 @@ function buildThematicFallbackController(heroProp: string): GenericPropControlle
 
   if (heroProp === "march_501st_shadows") {
     const bodyMat = createMatteMaterial(TOON_PALETTE.vaderArmor);
-    const visorMat = createEmissiveMaterial(TOON_PALETTE.diagnosticCyan, 1.15);
+    const chestPlateMat = createArmorMaterial(0x232934, { roughness: 0.35, metalness: 0.45 });
+    const blueRimMat = createEmissiveMaterial(TOON_PALETTE.diagnosticCyan, 1.35, { toneMapped: false });
+    const visorMat = createEmissiveMaterial(TOON_PALETTE.diagnosticCyan, 2.4, { toneMapped: false });
+    const rifleMat = createArmorMaterial(0x14171c, { roughness: 0.42, metalness: 0.38 });
     const troopers: Array<{ grp: THREE.Group; baseX: number; baseZ: number; phase: number }> = [];
     const offsets: Array<[number, number]> = [[-1.35, -1.0], [1.15, -1.0], [-1.75, -2.2], [1.55, -2.2], [-1.15, -3.2], [0.95, -3.2]];
     offsets.forEach(([tx, tz], i) => {
       const tg = new THREE.Group();
-      const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 0.62, 6, 12), bodyMat);
-      torso.position.set(0, 0.95, 0);
-      const helm = new THREE.Mesh(new THREE.SphereGeometry(0.23, 12, 10), bodyMat);
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.62, 0.28), bodyMat);
+      torso.position.set(0, 1.04, 0);
+      const chestPlate = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.36, 0.31), chestPlateMat);
+      chestPlate.position.set(0, 1.15, 0.02);
+      const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.34, 0.32), blueRimMat);
+      stripe.position.set(0, 1.15, 0.02);
+      const legL = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.72, 0.17), bodyMat);
+      legL.position.set(-0.12, 0.36, 0);
+      const legR = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.72, 0.17), bodyMat);
+      legR.position.set(0.12, 0.36, 0);
+      const pauldronL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.14, 0.24), chestPlateMat);
+      pauldronL.position.set(-0.31, 1.32, 0);
+      pauldronL.rotation.z = 0.28;
+      const pauldronR = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.14, 0.24), chestPlateMat);
+      pauldronR.position.set(0.31, 1.32, 0);
+      pauldronR.rotation.z = -0.28;
+      const helm = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.34, 0.34), chestPlateMat);
       helm.position.set(0, 1.56, 0);
-      const visor = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.04, 0.08), visorMat);
-      visor.position.set(0, 1.55, 0.19);
-      tg.add(torso, helm, visor);
+      const crest = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.08, 0.32), blueRimMat);
+      crest.position.set(0, 1.75, -0.01);
+      const visor = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.045, 0.06), visorMat);
+      visor.position.set(0, 1.57, 0.16);
+      const tVisor = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.12, 0.06), visorMat);
+      tVisor.position.set(0, 1.5, 0.16);
+      const rifle = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.11, 0.68), rifleMat);
+      rifle.position.set(0.26, 0.98, 0.24);
+      rifle.rotation.x = -0.18;
+      tg.add(torso, chestPlate, stripe, legL, legR, pauldronL, pauldronR, helm, crest, visor, tVisor, rifle);
       tg.position.set(tx, 0, tz);
       root.add(tg);
       troopers.push({ grp: tg, baseX: tx, baseZ: tz, phase: i * 0.6 });
@@ -1390,8 +1415,8 @@ function buildThematicFallbackController(heroProp: string): GenericPropControlle
   if (heroProp === "conductive_armor_arcs" || heroProp === "force_lightning_arcs" || heroProp === "saber_clash_sparks") {
     const isLightning = heroProp === "conductive_armor_arcs" || heroProp === "force_lightning_arcs";
     const arcColor = isLightning ? 0x38bdf8 : TOON_PALETTE.sparkYellow;
-    const coreMat = createEmissiveMaterial(isLightning ? 0x8ceeff : TOON_PALETTE.sparkYellow, 2.5);
-    const haloMat = createEmissiveMaterial(arcColor, 1.9, { transparent: true, opacity: 0.48, depthWrite: false });
+    const coreMat = createEmissiveMaterial(isLightning ? 0x8ceeff : TOON_PALETTE.sparkYellow, 3.0, { toneMapped: false });
+    const haloMat = createEmissiveMaterial(arcColor, 2.3, { toneMapped: false, transparent: true, opacity: 0.48, depthWrite: false });
     const bolts: THREE.Group[] = [];
 
     if (isLightning) {
@@ -1510,8 +1535,8 @@ function buildThematicFallbackController(heroProp: string): GenericPropControlle
   }
 
   if (heroProp === "reactor_shaft_glow") {
-    const beamMat = createEmissiveMaterial(0x9ce9ff, 1.85, { transparent: true, opacity: 0.48, depthWrite: false });
-    const rimMat = createEmissiveMaterial(0xdbf7ff, 2.1);
+    const beamMat = createEmissiveMaterial(0x9ce9ff, 2.2, { toneMapped: false, transparent: true, opacity: 0.48, depthWrite: false });
+    const rimMat = createEmissiveMaterial(0xdbf7ff, 2.7, { toneMapped: false });
     const pitRim = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.075, 12, 36), rimMat);
     pitRim.rotation.x = Math.PI / 2;
     pitRim.position.set(0.38, 0.05, -0.2);

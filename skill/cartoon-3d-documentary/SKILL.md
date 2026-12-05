@@ -78,3 +78,27 @@ Keep 16:9 completely free of boxy slide decks, bullet paragraphs, and burned-in 
   3. `node remotion-engine/render_vader_3d.mjs --full-chunked` -> renders contiguous `act_01_raw.mp4 .. act_06_raw.mp4` (`--act <1..6>` supported individually; skips existing non-empty chunks unless `--force`), then stitches losslessly via FFmpeg concat into `vader_3d_FULL_raw.mp4`.
   4. `py -3.14 pipeline/audio_master.py --video ... --voice-source ... --cues ... --props ... --cinematic-score --out ...`
   5. `py -3.14 pipeline/quality_gate.py --video ...` -> confirm `verdict: "pass"`.
+
+---
+
+## 8. Cinema 3D Engine v2: Subtle Satin-Glossy Look, N8AO & PMREM (`Cinema3DStage.tsx`, `materials.ts`)
+
+1. **Reusable Composer Stack (`Cinema3DStage.tsx` / `useCinema3DStage`):**
+   - Configure `THREE.WebGLRenderer` with `toneMapping = THREE.NoToneMapping`, `PCFSoftShadowMap`, and a tight key-light shadow frustum (`±12` units, `2048x2048`, `shadow.normalBias = 0.035`).
+   - Run `pmndrs/postprocessing` `EffectComposer` (`THREE.HalfFloatType`, `multisampling: 0`) strictly in order:
+     1. `RenderPass`
+     2. `N8AOPostPass` (subtle soft contact shadows: `aoRadius: 1.6`, `distanceFalloff: 1.25`, `intensity: 2.2`, `gammaCorrection: false`)
+     3. `EffectPass` with `SMAAEffect` (`HIGH`), `BloomEffect` (`luminanceThreshold: 1.0`, `luminanceSmoothing: 0.08`, `intensity: 1.05`, `mipmapBlur: true`), `VignetteEffect` (subtle), `NoiseEffect` (`opacity: 0.03`), and `ToneMappingEffect` (`mode: ToneMappingMode.NEUTRAL`).
+2. **PMREM Reflections + Rim Catchlights:**
+   - Generate environment IBL via `PMREMGenerator` from `RoomEnvironment` (overridable via `RGBELoader` for local `public/env/*.hdr`) at `scene.environmentIntensity = 0.40`, paired with cool/warm directional rim lights so rounded surfaces catch crisp edge highlights.
+3. **Subtle Satin-Glossy PBR Materials (`materials.ts`):**
+   - **Characters, helmets, hero props (`createSubtleGlossMaterial`):** `MeshPhysicalMaterial` with `metalness: 0.15`, `roughness: 0.48`, `clearcoat: 0.42`, `clearcoatRoughness: 0.32`.
+   - **Sets & architecture (`createEnvironmentSatinMaterial`):** `MeshPhysicalMaterial` with `roughness: 0.62`, `clearcoat: 0.20`, `clearcoatRoughness: 0.45`, optional `1K` `staticFile()` normal/roughness maps (`normalScale: 0.18` so surfaces stay stylized and clean, never gritty) with graceful flat fallback.
+   - **Threshold Discipline (`luminanceThreshold: 1.0`):** `createEmissiveMaterial` stays strictly for HDR energy elements (`toneMapped: false`, `emissiveIntensity: 2.2–2.8`) so glossy clearcoat speculars never trigger bloom.
+
+---
+
+## 9. Reusable `<GLBProp>` + Imperative `attachGLBProp` & `ForensicCallout`
+
+- **Imperative Bridge (`remotion-engine/src/toon3d/GLBProp.tsx`):** Use `<GLBProp parentGroup={...} modelPath="assets/models/..." glossyOverride />` in React or call `attachGLBProp(parentGroup, { path, position, rotation, scale, tintHex, glossyOverride: true, fallback })` in imperative scene builders (`staticFile()`, `GLTFLoader`, `MeshoptDecoder`, `delayRender`/`continueRender`). With `glossyOverride = true`, loaded meshes convert automatically to the unified `createSubtleGlossMaterial` palette.
+- **Mobile-Readable HUD (`remotion-engine/src/components/ForensicCallout.tsx`):** Render callouts with dark obsidian pills (`rgba(9,10,13,0.84)`), a `3px` emerald (`#10B981`) or crimson (`#D92D20`) accent bar, animated SVG leader lines, and `30px` bold uppercase sans-serif typography readable on mobile viewports.

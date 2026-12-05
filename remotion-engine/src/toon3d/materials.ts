@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { continueRender, delayRender, staticFile } from "remotion";
 
 /**
  * Curated matte & armor palette for the 3D Cartoon Documentary look.
@@ -75,6 +76,46 @@ export const ENV_SHADOW_TINTS: Record<string, { groundHex: number; skyHex: numbe
 export type ProceduralTextureKind = "metalPanel" | "sandRipple" | "wovenCloth" | "basaltRock";
 
 const TEXTURE_CACHE = new Map<string, THREE.CanvasTexture>();
+const STATIC_TEXTURE_CACHE = new Map<string, Promise<THREE.Texture | null>>();
+const RESOLVED_STATIC_TEXTURES = new Set<THREE.Texture>();
+
+function loadStaticTextureCached(
+  assetPath: string,
+  repeat: [number, number] = [1, 1],
+): Promise<THREE.Texture | null> {
+  const clean = assetPath.replace(/^\/+/, "");
+  const key = `${clean}:${repeat[0]}:${repeat[1]}`;
+  let pending = STATIC_TEXTURE_CACHE.get(key);
+  if (!pending) {
+    const url =
+      clean.startsWith("http://") || clean.startsWith("https://")
+        ? clean
+        : staticFile(clean);
+    const loader = new THREE.TextureLoader();
+    const handle = delayRender(`Load texture: ${clean}`);
+    pending = new Promise<THREE.Texture | null>((resolve) => {
+      loader.load(
+        url,
+        (tex) => {
+          tex.colorSpace = THREE.NoColorSpace;
+          tex.wrapS = THREE.RepeatWrapping;
+          tex.wrapT = THREE.RepeatWrapping;
+          tex.repeat.set(repeat[0], repeat[1]);
+          RESOLVED_STATIC_TEXTURES.add(tex);
+          continueRender(handle);
+          resolve(tex);
+        },
+        undefined,
+        () => {
+          continueRender(handle);
+          resolve(null);
+        },
+      );
+    });
+    STATIC_TEXTURE_CACHE.set(key, pending);
+  }
+  return pending;
+}
 
 /**
  * Generate and cache lightweight deterministic 256x256 procedural surface textures.
@@ -225,12 +266,106 @@ export function createArmorMaterial(
 }
 
 /**
- * Controlled emissive glow material for LEDs, embers, blaster bolts, and lightsaber cores.
+ * Subtle Satin-Glossy PBR material for stylized characters, helmets, and hero props.
+ * Soft diffuse bounce + controlled clearcoat catchlights for edge rim highlights.
+ */
+export function createSubtleGlossMaterial(options: {
+  color: number | string | THREE.Color;
+  metalness?: number;
+  roughness?: number;
+  clearcoat?: number;
+  clearcoatRoughness?: number;
+  side?: THREE.Side;
+  transparent?: boolean;
+  opacity?: number;
+  map?: THREE.Texture | null;
+  textureKind?: ProceduralTextureKind;
+  repeat?: [number, number];
+}): THREE.MeshPhysicalMaterial {
+  const map =
+    options.map ??
+    (options.textureKind ? getProceduralTexture(options.textureKind, options.repeat) : null);
+  return new THREE.MeshPhysicalMaterial({
+    color: options.color,
+    map,
+    metalness: options.metalness ?? 0.15,
+    roughness: options.roughness ?? 0.48,
+    clearcoat: options.clearcoat ?? 0.42,
+    clearcoatRoughness: options.clearcoatRoughness ?? 0.32,
+    reflectivity: 0.48,
+    side: options.side ?? THREE.FrontSide,
+    transparent: options.transparent ?? false,
+    opacity: options.opacity ?? 1.0,
+  });
+}
+
+/**
+ * Clean satin architectural/environment material with optional 1K PBR maps (very subtle normalScale 0.18).
+ * Falls back gracefully to clean flat satin shading if optional maps are absent.
+ */
+export function createEnvironmentSatinMaterial(options: {
+  color: number | string | THREE.Color;
+  roughness?: number;
+  metalness?: number;
+  clearcoat?: number;
+  clearcoatRoughness?: number;
+  normalPath?: string;
+  roughnessPath?: string;
+  normalScale?: number;
+  repeat?: [number, number];
+  side?: THREE.Side;
+  textureKind?: ProceduralTextureKind;
+}): THREE.MeshPhysicalMaterial {
+  const repeat = options.repeat ?? [2, 2];
+  const map = options.textureKind ? getProceduralTexture(options.textureKind, repeat) : null;
+  const nScale = options.normalScale ?? 0.18;
+
+  const mat = new THREE.MeshPhysicalMaterial({
+    color: options.color,
+    map,
+    metalness: options.metalness ?? 0.08,
+    roughness: options.roughness ?? 0.62,
+    clearcoat: options.clearcoat ?? 0.2,
+    clearcoatRoughness: options.clearcoatRoughness ?? 0.45,
+    normalScale: new THREE.Vector2(nScale, nScale),
+    side: options.side ?? THREE.FrontSide,
+  });
+
+  if (options.normalPath) {
+    void loadStaticTextureCached(options.normalPath, repeat).then((tex) => {
+      if (tex) {
+        mat.normalMap = tex;
+        mat.needsUpdate = true;
+      }
+    });
+  }
+
+  if (options.roughnessPath) {
+    void loadStaticTextureCached(options.roughnessPath, repeat).then((tex) => {
+      if (tex) {
+        mat.roughnessMap = tex;
+        mat.needsUpdate = true;
+      }
+    });
+  }
+
+  return mat;
+}
+
+/**
+ * Controlled HDR emissive glow material strictly for energy elements (LEDs, embers, bolts, sabers).
+ * Default emissiveIntensity 2.4 + toneMapped false crosses Bloom threshold (1.0) without blooming specular clearcoat.
  */
 export function createEmissiveMaterial(
   color: number | string,
-  emissiveIntensity = 1.15,
-  options?: { transparent?: boolean; opacity?: number; depthWrite?: boolean },
+  emissiveIntensity = 2.4,
+  options?: {
+    transparent?: boolean;
+    opacity?: number;
+    depthWrite?: boolean;
+    toneMapped?: boolean;
+    blending?: THREE.Blending;
+  },
 ): THREE.MeshStandardMaterial {
   return new THREE.MeshStandardMaterial({
     color,
@@ -238,9 +373,11 @@ export function createEmissiveMaterial(
     emissiveIntensity,
     roughness: 0.35,
     metalness: 0.1,
+    toneMapped: options?.toneMapped ?? (emissiveIntensity >= 1.8 ? false : true),
     transparent: options?.transparent ?? false,
     opacity: options?.opacity ?? 1.0,
     depthWrite: options?.depthWrite ?? true,
+    blending: options?.blending ?? THREE.NormalBlending,
   });
 }
 
@@ -258,7 +395,7 @@ export function disposeObject3D(obj: THREE.Object3D): void {
         if (!m) continue;
         for (const key of textureKeys) {
           const tex = (m as unknown as Record<string, unknown>)[key];
-          if (tex instanceof THREE.Texture && !cachedSet.has(tex)) {
+          if (tex instanceof THREE.Texture && !cachedSet.has(tex) && !RESOLVED_STATIC_TEXTURES.has(tex)) {
             tex.dispose();
           }
         }

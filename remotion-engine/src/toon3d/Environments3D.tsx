@@ -293,7 +293,7 @@ export function createEnvironmentSet(
     const addSun = (x: number, y: number, z: number, r: number, col: number): THREE.Mesh => {
       const sun = new THREE.Mesh(
         new THREE.SphereGeometry(r, 22, 18),
-        new THREE.MeshBasicMaterial({ color: col, fog: false }),
+        new THREE.MeshBasicMaterial({ color: new THREE.Color(col).multiplyScalar(1.85), fog: false, toneMapped: false }),
       );
       sun.position.set(x, y, z);
       const halo = new THREE.Mesh(
@@ -446,7 +446,7 @@ export function createEnvironmentSet(
     moon.position.set(-2.5, 3.8, -11);
     root.add(tent, tent2, moon);
 
-    const fire = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.55, 7), createEmissiveMaterial(TOON_PALETTE.emberOrange, 1.65));
+    const fire = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.55, 7), createEmissiveMaterial(TOON_PALETTE.emberOrange, 2.4, { toneMapped: false }));
     fire.position.set(0.85, 0.25, -0.8);
     const fireLight = new THREE.PointLight(TOON_PALETTE.emberOrange, 1.8, 6.0);
     fireLight.position.set(0.85, 0.65, -0.8);
@@ -471,7 +471,7 @@ export function createEnvironmentSet(
       metalness: 0.06,
       flatShading: true,
     });
-    const lavaMat = createEmissiveMaterial(TOON_PALETTE.emberOrange, 1.75);
+    const lavaMat = createEmissiveMaterial(TOON_PALETTE.emberOrange, 2.35, { toneMapped: false });
 
     // Jagged volcanic ridge shelf + glowing lava cracks across platform
     const ledge = new THREE.Mesh(new THREE.CylinderGeometry(2.7, 3.3, 0.85, 11), obsidianMat);
@@ -598,7 +598,7 @@ export function updateEnvironmentSet(handle: EnvironmentHandle, frame: number, f
   for (const item of handle.animatedParts) {
     if (item.kind === "lava") {
       const m = item.obj as THREE.Mesh;
-      (m.material as THREE.MeshStandardMaterial).emissiveIntensity = 1.55 + 0.38 * Math.sin(t * 2.8);
+      (m.material as THREE.MeshStandardMaterial).emissiveIntensity = 2.25 + 0.55 * Math.sin(t * 2.8);
     } else if (item.kind === "sun") {
       const s = 1 + 0.025 * Math.sin(t * 1.9);
       item.obj.scale.setScalar(s);

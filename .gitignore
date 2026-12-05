@@ -16,3 +16,7 @@ pipeline/sfx/cinematic/_synth_*.wav
 assets/part *.mp3
 assets/vo_parts/
 repomix-output-*.xml
+remotion-engine/public/projects/
+assets/
+repo_review.txt
+skills_review.txt

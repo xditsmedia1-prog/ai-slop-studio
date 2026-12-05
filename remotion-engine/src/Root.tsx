@@ -3,8 +3,11 @@ import { Composition } from "remotion";
 import { MasterTalkingHead } from "./compositions/MasterTalkingHead";
 import { ArchivistDocumentary } from "./compositions/ArchivistDocumentary";
 import { VaderCartoonShort } from "./compositions/VaderCartoonShort";
+import { DoomCollectorEssay } from "./compositions/DoomCollectorEssay";
 import { StyleShowcase } from "./compositions/StyleShowcase";
 import { masterPropsSchema, type MasterProps } from "./types";
+import { Doom25DProof } from "./compositions/Doom25DProof";
+import { Doom25DEssay } from "./compositions/Doom25DEssay";
 
 const SAMPLE_PROPS: MasterProps = {
   projectTitle: "AntiSlopSample",
@@ -162,6 +165,53 @@ export const Root: React.FC = () => (
           height: props.height || 1080,
           props,
         };
+      }}
+    />
+    <Composition
+      id="DoomCollectorEssay"
+      component={DoomCollectorEssay}
+      width={1920}
+      height={1080}
+      fps={30}
+      durationInFrames={300}
+      defaultProps={{
+        audioSrc: "",
+        durationInSeconds: 10,
+        shots: [],
+      }}
+      calculateMetadata={({ props }: { props: any }) => {
+        const fps = 30;
+        const durationInFrames = Math.max(30, Math.round(((props?.durationInSeconds as number) || 10) * fps));
+        return {
+          fps,
+          durationInFrames,
+          width: 1920,
+          height: 1080,
+          props,
+        };
+      }}
+    />
+    <Composition
+        id="Doom25DProof"
+        component={Doom25DProof}
+        width={1920}
+        height={1080}
+        fps={30}
+        durationInFrames={450}
+        defaultProps={{
+          audioSrc: "projects/doom_collector/cold_open.wav",
+        }}
+      />
+    <Composition
+      id="Doom25DEssay"
+      component={Doom25DEssay}
+      width={1920}
+      height={1080}
+      fps={30}
+      durationInFrames={12468}
+      defaultProps={{
+        audioSrc: "projects/doom_collector/doom_25d_master.wav",
+        bgmSrc: "projects/doom_collector/doom_bgm_bed.wav",
       }}
     />
   </>
