@@ -1,3 +1,5 @@
+import { Doom25DEssayV2, DOOM_V2_TOTAL_FRAMES } from "./compositions/Doom25DEssayV2";
+import { DoomPoc10s, DOOM_POC_10S_FRAMES } from "./compositions/DoomPoc10s";
 import React from "react";
 import { Composition } from "remotion";
 import { MasterTalkingHead } from "./compositions/MasterTalkingHead";
@@ -141,5 +143,26 @@ export const Root: React.FC = () => (
         bgmSrc: "projects/doom_collector/doom_bgm_bed.wav",
       }}
     />
+      <Composition
+        id="Doom25DEssayV2"
+        component={Doom25DEssayV2}
+        durationInFrames={DOOM_V2_TOTAL_FRAMES}
+        fps={30}
+        width={1920}
+        height={1080}
+      />
+      <Composition
+        id="DoomPoc10s"
+        component={DoomPoc10s}
+        durationInFrames={DOOM_POC_10S_FRAMES}
+        fps={30}
+        width={1920}
+        height={1080}
+        defaultProps={{
+          audioSrc: "projects/doom_collector_v2/doom_v2_master.wav",
+          bgmSrc: "projects/doom_collector_v2/doom_v2_bgm.wav",
+          startFrom: 3707,
+        }}
+      />
   </>
 );
