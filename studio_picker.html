@@ -610,6 +610,7 @@
             <label for="sel-composition">Target Remotion Composition</label>
             <select id="sel-composition">
               <option value="MasterTalkingHead">MasterTalkingHead</option>
+              <option value="SecretWarsEssay">SecretWarsEssay</option>
               <option value="Doom25DEssayV2">Doom25DEssayV2</option>
               <option value="DoomPoc10s">DoomPoc10s</option>
               <option value="DoomCollectorEssay">DoomCollectorEssay</option>
@@ -1096,6 +1097,19 @@ const PRODUCTION_MODES = [
       aspect: '9:16', width: 1080, height: 1920, fps: 30,
       composition: 'MasterTalkingHead', editorialPreset: 'agency-paper', palette: 'agency-cream',
       proceduralEngine: 'blueprint', captionStyle: 'FOCAL_REC', targetLufs: -16, truePeakLimit: -4, voiceEngine: 'source_mic'
+    }
+  },
+  {
+    id: 'procedural-comic',
+    name: 'Pure-Code Procedural Comic',
+    badge: 'SECRET WARS V2',
+    dark: true,
+    tag: 'cinematic-motion-bg',
+    desc: '100% code-driven graphic-novel essay using Stage25DPro, @remotion/noise, @remotion/paths, multi-plane cel-shaded comic art, 3-5s kinetic cuts, and -14 LUFS audio.',
+    apply: {
+      aspect: '16:9', width: 1920, height: 1080, fps: 30,
+      composition: 'SecretWarsEssay', editorialPreset: 'aubergine-print', palette: 'huashu-ink',
+      proceduralEngine: 'scrapbook', captionStyle: 'MINIMAL', targetLufs: -14, truePeakLimit: -1, voiceEngine: 'indextts25'
     }
   },
   {

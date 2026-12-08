@@ -35,12 +35,12 @@ flowchart LR
         ANALYZE["analyze_talking_head.py\n(YuNet EMA + OpenShorts Split + Whisper)"]
         SEG["segment_speaker.py\n(GrabCut / SAM2 Alpha Matte)"]
         PREP["prep_voiceover.py + local_tts.py\n(viral-radar + IndexTTS-2.5)"]
-        VO3["prepare_doom_v3.py / cutout_doom_art.py\n(-14 LUFS Stitch + Flood Defringe)"]
+        VO3["prepare_episode.py / prepare_doom_v3.py\n(-14 LUFS Stitch + Whisper Align)"]
     end
 
     subgraph Render["3. Remotion 4.x Visual Engine"]
         EDIT["editorial/\n(Agency Paper, Cobalt, Tape, Aubergine, Focal REC)"]
-        E25D["explainer25d/\n(Stage25D + Vector Rigs + Parallax)"]
+        E25D["explainer25d/\n(Stage25DPro + ProceduralBackgrounds + Comic Rigs)"]
         T3D["toon3d/\n(Cinema3DStage + N8AO + PMREM + <GLBProp>)"]
         ANI["anidoodle/\n(Blueprint, Chalk, Halftone, Scrapbook)"]
     end
@@ -70,13 +70,13 @@ flowchart LR
 | `studio_picker.html` | 5-tab Interactive Workbench Portal UI for configuring stacks, auditioning BGM & categorized CC0/synth SFX, browsing skills/compositions, and generating PowerShell CLI recipes. |
 | `launch_picker.bat` | Windows one-click launcher that invokes `py -3.14 studio_server.py` (with `python` fallback). |
 | `pipeline_config.json` | Active pipeline & visual configuration file read by `pipeline/run_pipeline.py` and synced cleanly by `studio_picker.html`. |
-| `pipeline/` | Python & Node production scripts (`run_pipeline.py`, `analyze_talking_head.py`, `segment_speaker.py`, `audio_master.py`, `copy_style.mjs`, `prep_voiceover.py`, `local_tts.py`, `prepare_doom_25d.py`, `prepare_doom_v3.py`, `cutout_doom_art.py`, `review_video.py`, `quality_gate.py`). |
+| `pipeline/` | Python & Node production scripts (`run_pipeline.py`, `analyze_talking_head.py`, `segment_speaker.py`, `audio_master.py`, `copy_style.mjs`, `prep_voiceover.py`, `local_tts.py`, `prepare_episode.py`, `prepare_doom_v3.py`, `cutout_doom_art.py`, `review_video.py`, `quality_gate.py`). |
 | `pipeline/lib/` | Core reusable libraries: `yunet_face_detector.py`, `openshorts_split_layout.py`, `openshorts_active_speaker.py`, `huashu_film_gate.py`, `frame_sampler.py`, `gpu_decode.py`. |
 | `pipeline/models/` | Bundled ONNX model (`face_detection_yunet_2023mar.onnx`). |
 | `pipeline/sfx/` | Curated CC0 OGG Vorbis bank (`manifest.json`) + `kit/` + `cinematic/` WAV foley across 13 subfolders (`ambience`, `cinematic`, `click`, `ding`, `glitch`, `impact`, `kit`, `pop`, `riser`, `tick`, `transition`, `typing`, `ui-blip`, `whoosh`). |
-| `remotion-engine/` | Remotion 4.x workspace (`src/Root.tsx`, `render.mjs`, `render_anidoodle_bgm.mjs`, `render_nocturne.mjs`). |
-| `remotion-engine/src/` | Visual modules: `editorial/`, `explainer25d/`, `toon3d/`, `anidoodle/`, `components/`, `compositions/`, `hooks/`, `theme/`. |
-| `skill/` | Scoped agent skill definitions (`SKILL.md`) and technical craft/audio reference manuals. |
+| `remotion-engine/` | Remotion 4.x workspace (`src/Root.tsx`, `render.mjs`, `render_anidoodle_bgm.mjs`, `render_nocturne.mjs`, `@remotion/noise`, `@remotion/paths`, `@remotion/motion-blur`, `.agents/skills/`). |
+| `remotion-engine/src/` | Visual modules: `editorial/`, `explainer25d/` (`Stage25DPro.tsx`, `ProceduralBackgrounds.tsx`, `SecretWarsHUD.tsx`), `toon3d/`, `anidoodle/`, `components/`, `compositions/`, `hooks/`, `theme/`. |
+| `skill/` | Scoped agent skill definitions (`SKILL.md`, `cinematic-motion-bg/SKILL.md`, `visual-qa-director/SKILL.md`, etc.) and technical craft/audio reference manuals. |
 | `raw-footage/` | Input talking-head clips and camera sources. |
 | `brolls/` | B-roll video clips & cutaways. |
 | `assets/` | Logos, reference voice clips (`ref_voice.wav`), voiceover takes, and raw character/background illustration plates. |
@@ -88,15 +88,16 @@ flowchart LR
 
 ## Production Modes
 
-Anti-Slop Studio supports five primary production tracks, each selectable as a one-click preset inside Tab 1 of the Workbench UI:
+Anti-Slop Studio supports six primary production tracks, each selectable as a one-click preset inside Tab 1 of the Workbench UI:
 
 | Mode | Aspect & FPS | Audio Target | Core Visual Engine | Primary Composition / Pattern |
 |---|---|---|---|---|
 | **1. Talking-Head Editorial** | `9:16` (`1080x1920`) @ `30fps` | `-16.0 LUFS / <= -4 dBFS` | `editorial/` + `anidoodle/` + `segment_speaker.py` | `MasterTalkingHead` + `run_pipeline.py` |
-| **2. 16:9 2.5D Matte Essay** | `16:9` (`1920x1080`) @ `30fps` | `-14.0 LUFS / -1.0 dBTP` | `explainer25d/` (`Stage25D`, connected rigs, `#0D1015` outlines) | `Doom25DEssayV2` (`remotion-25d-video-essay`) |
-| **3. Hybrid Illustrated Parallax** | `16:9` (`1920x1080`) @ `30fps` | `-14.0 LUFS / -1.0 dBTP` | `cutout_doom_art.py` RGBA defringed PNG cutouts + `ParallaxStage25D` | `DoomPoc10s` |
-| **4. Cinema 3D / Toon Documentary** | `16:9` (`1920x1080`) @ `30fps` | `-14.0 LUFS / -1.0 dBTP` | `toon3d/` (`Cinema3DStage`, `N8AOPostPass`, `PMREM`, Bloom, `CartoonFacePlane`, `<GLBProp>`) | `DoomCollectorEssay` (`cartoon-3d-documentary`) |
-| **5. Zack D Curiosity Short** | `9:16` or `16:9` @ `30fps` | `-14.0 LUFS / -1.0 dBTP` | `toon3d/` (`zackd_impact_zoom`, `cutaway_cross_section`, subsurface rim lighting) | `zackd-curiosity-mode` (0 external APIs) |
+| **2. Pure-Code Procedural Comic** | `16:9` (`1920x1080`) @ `30fps` | `-14.0 LUFS / -1.0 dBTP` | `Stage25DPro` + `ProceduralBackgrounds` (`@remotion/noise`, `@remotion/paths`, multi-plane cel-shaded art, `FilmGrainAndLightLeak`) | `SecretWarsEssay` (`cinematic-motion-bg` + `visual-qa-director`) |
+| **3. 16:9 2.5D Matte Essay** | `16:9` (`1920x1080`) @ `30fps` | `-14.0 LUFS / -1.0 dBTP` | `explainer25d/` (`Stage25D`, connected rigs, `#0D1015` outlines) | `Doom25DEssayV2` (`remotion-25d-video-essay`) |
+| **4. Hybrid Illustrated Parallax** | `16:9` (`1920x1080`) @ `30fps` | `-14.0 LUFS / -1.0 dBTP` | `cutout_doom_art.py` RGBA defringed PNG cutouts + `ParallaxStage25D` | `DoomPoc10s` |
+| **5. Cinema 3D / Toon Documentary** | `16:9` (`1920x1080`) @ `30fps` | `-14.0 LUFS / -1.0 dBTP` | `toon3d/` (`Cinema3DStage`, `N8AOPostPass`, `PMREM`, Bloom, `CartoonFacePlane`, `<GLBProp>`) | `DoomCollectorEssay` (`cartoon-3d-documentary`) |
+| **6. Zack D Curiosity Short** | `9:16` or `16:9` @ `30fps` | `-14.0 LUFS / -1.0 dBTP` | `toon3d/` (`zackd_impact_zoom`, `cutaway_cross_section`, subsurface rim lighting) | `zackd-curiosity-mode` (0 external APIs) |
 
 ---
 
@@ -149,6 +150,10 @@ Each skill pack defines strict non-conflict boundaries so unrelated styles never
 | `story-script-director` | `skill/story-script-director/SKILL.md` | Viral topic discovery, hook scoring, humanization (`H:\viral radar`), visual cue tagging, and ElevenLabs / IndexTTS-2.5 narration prep. | — |
 | `sound-design-director` | `skill/sound-design-director/SKILL.md` | 4-stem cinema audio mixing architecture in `pipeline/audio_master.py` (75 Hz HPF, ambience crossfades, procedural/CC0 foley, SciPy STFT vocal-pocket EQ, EBU R128). | — |
 | `matte-25d-explainer` | `skill/matte-25d-explainer/SKILL.md` | Matte 2.5D SVG parallax cutout rules (`Camera25DStage`, `DepthLayer`, micro-life animation, IndexTTS-2.5 silence tightening). | — |
+| `cinematic-motion-bg` | `skill/cinematic-motion-bg/SKILL.md` | Pure-code 16:9 motion graphics & multi-plane cel-shaded comic art (`@remotion/noise`, `@remotion/paths`, `FilmGrainAndLightLeak`, chest-up/3/4 framing, banning black blobs & peg-dolls, 3–5s kinetic cuts). | — |
+| `visual-qa-director` | `skill/visual-qa-director/SKILL.md` | Mandatory Tier-A+ visual QA rules: connected anatomy, orbital clearance (`y >= 132 + badgeHeight + 24`), exact impact coordinates, zero static holds > 3.5s, 6–8 `remotion still` inspections before full renders. | — |
+
+*(Official Remotion Agent Skills are also synced into `remotion-engine/.agents/skills/remotion-best-practices/`.)*
 
 ---
 
@@ -158,6 +163,7 @@ Inspect or render any composition defined in `remotion-engine/src/Root.tsx`:
 
 | Composition ID | Resolution & FPS | Duration / Metadata | Description |
 |---|---|---|---|
+| `SecretWarsEssay` | `1920x1080` @ `30fps` | `41,472 frames` (`23m 02.4s`) | Pure-code procedural motion-graphics & cel-shaded graphic-novel documentary (`Stage25DPro`, `ProceduralBackgrounds`, `SecretWarsHUD`, Whisper-locked cuts, BGM silence drops). |
 | `MasterTalkingHead` | `1080x1920` @ `30fps` (dynamic via `calculateMetadata`) | Dynamic (`durationInSeconds * fps`) | Main talking-head reel & editorial typographic engine driven by `masterPropsSchema` (`remotion_props.json`). |
 | `StyleShowcase` | `1920x1600` @ `30fps` | `90 frames` (`3.0s`) | Composite style sheet showcasing all 5 custom typography systems and palettes. |
 | `DoomCollectorEssay` | `1920x1080` @ `30fps` | Dynamic (`durationInSeconds * 30`, default `300`) | Cinema 3D (`Cinema3DStage` + N8AO + PMREM + `<GLBProp>`) shot-driven documentary composition. |
@@ -213,17 +219,17 @@ Supported flags:
 - `--skip-render`: Emit `analysis_plan.json` and `remotion_props.json` without rendering video.
 - `--stills-only`: Render only `style_still.jpg` review frame without full MP4 encode.
 
-### Workflow B — 16:9 2.5D Matte Video Essay (`remotion-25d-video-essay`)
-1. Prepare and stitch act voiceover takes + extract Whisper word timestamps (`prepare_doom_v3.py` pattern: trims only leading/trailing silence, adds `0.40s` lead-in, `0.65s` act gaps, `4.00s` outro, normalizes to `-14.0 LUFS / -1.0 dBTP`):
+### Workflow B — 16:9 2.5D & Pure-Code Procedural Essay (`remotion-25d-video-essay` / `cinematic-motion-bg`)
+1. Prepare and stitch act voiceover takes + extract Whisper word timestamps (`prepare_episode.py` / `prepare_doom_v3.py` pattern: trims only leading/trailing silence, adds lead-in/act gaps/outro, normalizes to `-14.0 LUFS / -1.0 dBTP`):
    ```powershell
    py -3.14 pipeline/prepare_doom_v3.py
    ```
-2. Typecheck, inspect 4–6 targeted stills first, then encode full master inside `remotion-engine/`:
+2. Typecheck, inspect 6–8 targeted stills first (`visual-qa-director`), then encode full master inside `remotion-engine/`:
    ```powershell
    Push-Location remotion-engine
    npx.cmd tsc --noEmit
-   npx.cmd remotion still src/index.ts Doom25DEssayV2 "..\output\qa\f150.png" --frame=150
-   npx.cmd remotion render src/index.ts Doom25DEssayV2 "..\output\doom_collector_v2\doom_v2_full.mp4" --codec=h264 --concurrency=4
+   npx.cmd remotion still src/index.ts SecretWarsEssay "..\output\qa\f150.png" --frame=150
+   npx.cmd remotion render src/index.ts SecretWarsEssay "..\output\secret_wars\secret_wars_full.mp4" --codec=h264 --concurrency=4
    Pop-Location
    ```
 
@@ -414,4 +420,4 @@ Indexed via `pipeline/sfx/manifest.json` (`CC0 1.0` OGG Vorbis 48 kHz + procedur
 4. **Never Launch Long MP4 Renders Blind:**
    Always pass `npx.cmd tsc --noEmit` -> inspect 4–6 targeted stills via `remotion still` (or `--stills-only`) -> verify a short preview slice before full `--codec=h264 --concurrency=4` encodes.
 5. **Prevent GitHub 100 MB Push Rejections:**
-   `.gitignore` excludes `output/`, `assets/`, and large `.wav`/`.mp4` renders under `remotion-engine/public/projects/`. Always verify staged files stay source-only (`skill/`, `pipeline/`, `remotion-engine/src/`, `README.md`, `studio_server.py`, `studio_picker.html`).
+   `.gitignore` excludes `output/`, `assets/`, `remotion-engine/public/audio/`, `remotion-engine/public/projects/`, `.env*`, and large media binaries (`*.mp4`, `*.mov`, `*.wav`, `*.mp3`, `*.ogg`, `*.zip`). Always verify staged files stay source-only (`skill/`, `pipeline/`, `remotion-engine/src/`, `remotion-engine/.agents/skills/`, `README.md`, `studio_server.py`, `studio_picker.html`).
