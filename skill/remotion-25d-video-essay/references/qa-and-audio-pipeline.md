@@ -1,6 +1,6 @@
 # QA, Audio & Faster-Whisper Pipeline Reference
 
-Follow these verified pipeline conventions when producing a new 16:9 2.5D video essay (`pipeline/prepare_<project>.py` pattern).
+Follow these verified pipeline conventions when producing a new 16:9 2.5D video essay (using `pipeline/prepare_episode.py` as the current production standard).
 
 ---
 
@@ -33,7 +33,8 @@ Follow these verified pipeline conventions when producing a new 16:9 2.5D video 
 
 - **Port Conflict Avoidance:** If another app occupies port `3000`, pass `--port=3005` when launching Remotion Studio (`npx.cmd remotion studio src/index.ts --port=3005`), or render directly via CLI (`remotion still` / `remotion render`).
 - **Typecheck Gate:** Run `npx.cmd tsc --noEmit` inside `remotion-engine/` and confirm `TSC_EXIT:0` after every code edit before rendering stills or video.
-- **Mandatory 6-Scene Still QA Coverage:** Before running the full H.264 encode, render and visually inspect 4–6 targeted PNG stills covering:
+- **Motion Rhythm & Track Gate:** Confirm continuous micro-life at all times, zero static holds > `3.5s` (`105` frames), camera/cut resets every `3.5–5.0s` (`105–150` frames), hard cuts (`fadeInFrames = 0`) by default in `Stage25DPro` (`0.45x` backdrop / `0.75x` midground / `1.0x` characters / `1.30x` foreground), and zero external PNGs or flat-black blob silhouettes in pure-code comic tracks (`cinematic-motion-bg`; Hybrid Illustrated Parallax is strictly an opt-in Tier 2 track).
+- **Mandatory Still QA Coverage:** Before running the full H.264 encode, render and visually inspect **6–8 targeted PNG stills** for 16:9 long-form episodes (or **4 PNG stills** for 9:16 Reels) covering:
   1. Opening hook portrait & title typography
   2. Close-up transformation / emotional scar or memory beat
   3. Floor-grounded full-body scene with sigils/props

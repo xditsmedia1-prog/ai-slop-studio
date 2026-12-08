@@ -57,10 +57,11 @@ Apply every standard below when authoring `<Project>PrimaryRigs.tsx`, `<Project>
 
 ---
 
-## 7. Atmospheric Depth & Continuous Micro-Life
+## 7. Atmospheric Depth, Parallax & Continuous Micro-Life
 
-- **No Flat Solid Voids:** Give `Stage25D` unique `useId()` `<defs>` for a subtle top-center atmospheric spotlight and radial edge vignette on every scene, backed by subtle gothic columns, fractured skylines, stone arches, or glowing grids behind key beats.
-- **No Dead Static Holds (> 3–4s):** Combine sinusoidal breathing (`Math.sin(frame * 0.08) * 3.5`), pupil tracking, cape/hair wave, flickering lights, dynamic lightning paths, orbiting metal shards moving along magnetic curves, mid-shot badge state flips, and gentle continuous camera push/pan (`1.00 -> 1.05..1.08`).
+- **No Flat Solid Voids & Zero Flat-Black Blob Silhouettes:** Use `Stage25DPro` (`Stage25DPro.tsx`) with 4-plane parallax (`0.45x` backdrop / `0.75x` midground / `1.0x` characters / `1.30x` foreground), unique `useId()` `<defs>` for top-center atmospheric spotlights and radial edge vignettes, and `ProceduralBackgrounds.tsx` pure-code storm/fracture/architectural layers. In the pure-code comic track (`cinematic-motion-bg`), use **zero external PNGs** and never render flat-black blob silhouettes (`#05070B` / `#080A0E` cutouts without cel shading and armor/costume detail). (Hybrid Illustrated Parallax PNG cutouts belong strictly to the opt-in Tier 2 track.)
+- **Motion Rhythm (Zero Static Holds > `3.5s` / `105` frames):** Maintain continuous micro-life at all times (sinusoidal breathing bob, pupil tracking, cape/hair wave, flickering lights, dynamic lightning paths, particle drift, gentle camera push/pan), enforce camera/cut resets every `3.5–5.0s` (`105–150` frames at `30fps`), and default to **hard cuts (`fadeInFrames = 0`)** in `Stage25DPro`.
+- **Mandatory Still QA Count:** Inspect **6–8 targeted stills** for 16:9 long-form episodes (and **4 stills** for 9:16 Reels) before launching a full render.
 
 ---
 

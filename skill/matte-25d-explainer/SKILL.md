@@ -1,9 +1,13 @@
 ---
 name: matte-25d-explainer
-description: Matte 2.5D parallax cutout video essay engine in Remotion (Tony Explains style) with word-exact Faster-Whisper beat syncing, tightened IndexTTS-2.5 narration, subtle dark synth bed, and restrained SFX.
+description: "[DEPRECATED LEGACY STUB — USE remotion-25d-video-essay] Legacy Tony-Explains style notes superseded by skill/remotion-25d-video-essay/SKILL.md, skill/cinematic-motion-bg/SKILL.md, and skill/visual-qa-director/SKILL.md."
 ---
 
-# Matte 2.5D Parallax Explainer Engine (`anti-slop-studio`)
+> [!WARNING]
+> **[DEPRECATED LEGACY STUB — USE `remotion-25d-video-essay`]**
+> Do not use this legacy stub for new work. Use [`skill/remotion-25d-video-essay/SKILL.md`](../remotion-25d-video-essay/SKILL.md) (with `Stage25DPro.tsx`, `ProceduralBackgrounds.tsx`, `pipeline/prepare_episode.py`, `skill/cinematic-motion-bg/SKILL.md`, and `skill/visual-qa-director/SKILL.md`) instead.
+
+# [DEPRECATED LEGACY STUB — USE `remotion-25d-video-essay`] Matte 2.5D Parallax Explainer Engine (`anti-slop-studio`)
 
 ## Non-Negotiable Visual Rules
 1. **Zero Three.js / WebGL for characters or skits:** Never build characters or story props out of raw 3D boxes/spheres or glossy clearcoat materials. Use flat-shaded matte 2D SVG rigs placed inside `Camera25DStage` + `DepthLayer` (`z: -260` background, `z: 0` subject, `z: +80..+130` foreground/dust).
