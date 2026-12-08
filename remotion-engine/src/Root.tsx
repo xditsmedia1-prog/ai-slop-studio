@@ -1,5 +1,6 @@
 import { Doom25DEssayV2, DOOM_V2_TOTAL_FRAMES } from "./compositions/Doom25DEssayV2";
 import { DoomPoc10s, DOOM_POC_10S_FRAMES } from "./compositions/DoomPoc10s";
+import { SecretWarsEssay, SECRET_WARS_TOTAL_FRAMES } from "./compositions/SecretWarsEssay";
 import React from "react";
 import { Composition } from "remotion";
 import { MasterTalkingHead } from "./compositions/MasterTalkingHead";
@@ -163,6 +164,14 @@ export const Root: React.FC = () => (
           bgmSrc: "projects/doom_collector_v2/doom_v2_bgm.wav",
           startFrom: 3707,
         }}
+      />
+      <Composition
+        id="SecretWarsEssay"
+        component={SecretWarsEssay}
+        durationInFrames={SECRET_WARS_TOTAL_FRAMES}
+        fps={30}
+        width={1920}
+        height={1080}
       />
   </>
 );

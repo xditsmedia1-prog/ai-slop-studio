@@ -1,6 +1,7 @@
 node_modules/
 __pycache__/
 .env
+.env.*
 dist/
 build/
 .next/
@@ -9,10 +10,14 @@ brolls/
 output/
 final-output/
 remotion-engine/public/projects/vader_case_study/
+remotion-engine/public/audio/
 pipeline/sfx/cinematic/_synth_*.wav
 *.mp4
 *.mov
 *.wav
+*.mp3
+*.ogg
+*.zip
 assets/part *.mp3
 assets/vo_parts/
 repomix-output-*.xml
