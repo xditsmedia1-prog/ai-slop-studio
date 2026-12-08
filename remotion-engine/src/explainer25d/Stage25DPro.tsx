@@ -119,6 +119,7 @@ export const ACT_THEMES: Record<ActThemeId, ActTheme> = {
 export const Stage25DPro: React.FC<{
   themeId: ActThemeId;
   durationInFrames: number;
+  fadeInFrames?: number;
   panX?: [number, number];
   zoom?: [number, number];
   backdrop?: React.ReactNode;
@@ -130,6 +131,7 @@ export const Stage25DPro: React.FC<{
 }> = ({
   themeId,
   durationInFrames,
+  fadeInFrames = 0,
   panX = [-18, 18],
   zoom = [1.0, 1.055],
   backdrop,
@@ -147,7 +149,10 @@ export const Stage25DPro: React.FC<{
   const camX = interpolate(progress, [0, 1], panX);
   const camScale = interpolate(progress, [0, 1], zoom);
   const microBobY = Math.sin(frame * 0.045) * 2.2;
-  const fadeIn = interpolate(frame, [0, 10], [0, 1], {extrapolateRight: 'clamp'});
+  const fadeIn =
+    fadeInFrames > 0
+      ? interpolate(frame, [0, fadeInFrames], [0, 1], {extrapolateRight: 'clamp'})
+      : 1;
 
   return (
     <AbsoluteFill
@@ -233,6 +238,7 @@ export const EditorialBadgeHTML: React.FC<{
   const safeY = Math.max(132, y);
   const slideX = interpolate(frame, [0, 14], [-28, 0], {extrapolateRight: 'clamp'});
   const opacity = interpolate(frame, [0, 12], [0, 1], {extrapolateRight: 'clamp'});
+  const labelFontSize = label.length > 32 ? 20 : 24;
 
   return (
     <div
@@ -270,12 +276,14 @@ export const EditorialBadgeHTML: React.FC<{
       ) : null}
       <div
         style={{
-          fontSize: 24,
+          fontSize: labelFontSize,
           fontWeight: 900,
           letterSpacing: '0.06em',
+          lineHeight: 1.18,
           textTransform: 'uppercase',
           color: '#F8FAFC',
-          whiteSpace: 'nowrap',
+          whiteSpace: 'normal',
+          overflowWrap: 'break-word',
         }}
       >
         {label}
@@ -288,16 +296,21 @@ export const EightHourClockHUD: React.FC<{
   timeText: string;
   sublabel?: string;
   accent?: string;
-}> = ({timeText, sublabel = 'INCURSION WINDOW', accent = '#EF4444'}) => {
+  slotIndex?: number;
+  pulseTime?: boolean;
+}> = ({timeText, sublabel = 'INCURSION WINDOW', accent = '#EF4444', slotIndex = 0, pulseTime = false}) => {
   const frame = useCurrentFrame();
   const pulse = 0.72 + Math.sin(frame * 0.2) * 0.28;
+  const safeTop = Math.max(132, 140 + slotIndex * 88);
+  const timeOpacity = pulseTime ? 0.8 + Math.sin(frame * 0.26) * 0.2 : 1;
+  const timeScale = pulseTime ? 1 + Math.sin(frame * 0.26) * 0.025 : 1;
 
   return (
     <div
       style={{
         position: 'absolute',
         right: 72,
-        top: 140,
+        top: safeTop,
         width: 'fit-content',
         padding: '12px 22px',
         background: 'rgba(11, 15, 22, 0.88)',
@@ -310,7 +323,19 @@ export const EightHourClockHUD: React.FC<{
       <div style={{fontSize: 12, fontWeight: 700, letterSpacing: '0.18em', color: accent, opacity: pulse}}>
         ● {sublabel}
       </div>
-      <div style={{fontSize: 30, fontWeight: 900, letterSpacing: '0.08em', color: '#F8FAFC', marginTop: 2}}>
+      <div
+        style={{
+          fontSize: 30,
+          fontWeight: 900,
+          letterSpacing: '0.08em',
+          color: '#F8FAFC',
+          marginTop: 2,
+          opacity: timeOpacity,
+          transform: `scale(${timeScale.toFixed(4)})`,
+          transformOrigin: 'right center',
+          textShadow: pulseTime ? `0 0 16px ${accent}88` : undefined,
+        }}
+      >
         {timeText}
       </div>
     </div>

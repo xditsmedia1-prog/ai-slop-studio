@@ -10,9 +10,10 @@ export const UniverseCounterHUD: React.FC<{
   count: UniverseCountValue;
   accent?: string;
   y?: number;
-}> = ({count, accent = '#EF4444', y = 140}) => {
+  slotIndex?: number;
+}> = ({count, accent = '#EF4444', y = 140, slotIndex = 0}) => {
   const frame = useCurrentFrame();
-  const safeY = Math.max(132, y);
+  const safeY = Math.max(132, y + slotIndex * 88);
   const pulse = 0.78 + Math.sin(frame * 0.18) * 0.22;
 
   return (

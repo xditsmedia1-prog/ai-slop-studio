@@ -1,10 +1,11 @@
-import React from 'react';
+import React, {useId} from 'react';
 import {
   AbsoluteFill,
   Audio,
   Easing,
   Sequence,
   interpolate,
+  interpolateColors,
   staticFile,
   useCurrentFrame,
 } from 'remotion';
@@ -73,8 +74,10 @@ const SFX_CUES: readonly SfxCueSpec[] = [
   {from: 3286, durationInFrames: 60, file: 'audio/secret_wars/sfx/transition/fs-856168-cyberpunk-glitch-hologram-tran.ogg', volume: 0.30},
   {from: 5058, durationInFrames: 65, file: 'audio/secret_wars/sfx/cinematic/_synth_act_chime_warm.wav', volume: 0.30},
   {from: 5187, durationInFrames: 90, file: 'audio/secret_wars/sfx/impact/fs-222517-dramatic-hit.ogg', volume: 0.36},
+  {from: 6069, durationInFrames: 45, file: 'audio/secret_wars/sfx/transition/fs-683096-woosh.ogg', volume: 0.22},
   {from: 6260, durationInFrames: 55, file: 'audio/secret_wars/sfx/cinematic/_synth_force_lightning.wav', volume: 0.28},
   {from: 6719, durationInFrames: 60, file: 'audio/secret_wars/sfx/cinematic/_synth_act_swell_dark.wav', volume: 0.30},
+  {from: 7260, durationInFrames: 90, file: 'audio/secret_wars/sfx/whoosh/fs-264777-swoosh.ogg', volume: 0.22},
   {from: 7838, durationInFrames: 120, file: 'audio/secret_wars/sfx/riser/fs-464250-echo-chromatic-riser-wav.ogg', volume: 0.26},
   {from: 8564, durationInFrames: 45, file: 'audio/secret_wars/sfx/cinematic/_synth_heartbeat_thump.wav', volume: 0.34},
   {from: 9562, durationInFrames: 90, file: 'audio/secret_wars/sfx/impact/fs-347561-micheal-bay-hit.ogg', volume: 0.38},
@@ -92,6 +95,7 @@ const SFX_CUES: readonly SfxCueSpec[] = [
   {from: 22770, durationInFrames: 90, file: 'audio/secret_wars/sfx/impact/fs-222517-dramatic-hit.ogg', volume: 0.38},
   {from: 23772, durationInFrames: 75, file: 'audio/secret_wars/sfx/impact/kenney-sci-lowfrequency-explosion-000.ogg', volume: 0.36},
   {from: 24708, durationInFrames: 90, file: 'audio/secret_wars/sfx/whoosh/fs-264777-swoosh.ogg', volume: 0.28},
+  {from: 25250, durationInFrames: 45, file: 'audio/secret_wars/sfx/transition/fs-683096-woosh.ogg', volume: 0.22},
   {from: 26687, durationInFrames: 110, file: 'audio/secret_wars/sfx/impact/fs-347561-micheal-bay-hit.ogg', volume: 0.38},
   {from: 26989, durationInFrames: 65, file: 'audio/secret_wars/sfx/cinematic/_synth_force_lightning.wav', volume: 0.32},
   {from: 27726, durationInFrames: 50, file: 'audio/secret_wars/sfx/cinematic/_synth_mask_seal.wav', volume: 0.34},
@@ -130,6 +134,7 @@ const Shot01DoomMacro: React.FC<{durationInFrames: number}> = ({durationInFrames
     <Stage25DPro
       themeId="cold_open"
       durationInFrames={durationInFrames}
+      fadeInFrames={10}
       panX={[-8, 10]}
       zoom={[1.0, 1.02]}
       particleCount={14}
@@ -490,6 +495,7 @@ const Shot07BinarySplit: React.FC<{durationInFrames: number}> = ({durationInFram
 const ProceduralBeatShell: React.FC<{
   themeId: ActThemeId;
   durationInFrames: number;
+  fadeInFrames?: number;
   panX?: [number, number];
   zoom?: [number, number];
   cutLen?: number;
@@ -501,6 +507,7 @@ const ProceduralBeatShell: React.FC<{
 }> = ({
   themeId,
   durationInFrames,
+  fadeInFrames = 0,
   panX = [-14, 14],
   zoom = [1.0, 1.06],
   cutLen = 135,
@@ -524,6 +531,7 @@ const ProceduralBeatShell: React.FC<{
     <Stage25DPro
       themeId={themeId}
       durationInFrames={durationInFrames}
+      fadeInFrames={fadeInFrames}
       panX={panX}
       zoom={zoom}
       backdrop={
@@ -540,6 +548,28 @@ const ProceduralBeatShell: React.FC<{
         </>
       }
     />
+  );
+};
+
+const MacroRadialBackdrop: React.FC<{
+  innerColor: string;
+  midColor?: string;
+  outerColor?: string;
+  innerOpacity?: number;
+}> = ({innerColor, midColor = '#0B111C', outerColor = '#04060A', innerOpacity = 0.34}) => {
+  const uid = useId().replace(/:/g, '');
+  return (
+    <g>
+      <defs>
+        <radialGradient id={`macroBg-${uid}`} cx="50%" cy="46%" r="62%">
+          <stop offset="0%" stopColor={innerColor} stopOpacity={innerOpacity} />
+          <stop offset="52%" stopColor={midColor} stopOpacity={0.92} />
+          <stop offset="100%" stopColor={outerColor} stopOpacity={1} />
+        </radialGradient>
+      </defs>
+      <rect width={1920} height={1080} fill={outerColor} />
+      <rect width={1920} height={1080} fill={`url(#macroBg-${uid})`} />
+    </g>
   );
 };
 
@@ -576,54 +606,262 @@ const MakerClashLayer: React.FC<{
   progress?: number;
   burgerGlow?: boolean;
 }> = ({mode, progress = 0.5, burgerGlow = false}) => {
+  const uid = useId().replace(/:/g, '');
   const f = useCurrentFrame();
   const p = Math.max(0, Math.min(1, progress));
   const spin = f * 0.35;
+  const INK = '#07080D';
+  const breath = Math.sin(f * 0.06) * 4;
 
   if (mode === 'maker_dome') {
     return (
       <g>
+        <defs>
+          <linearGradient id={`makerHelmL-${uid}`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#F1F5F9" />
+            <stop offset="52%" stopColor="#94A3B8" />
+            <stop offset="100%" stopColor="#334155" />
+          </linearGradient>
+          <linearGradient id={`makerHelmR-${uid}`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#475569" />
+            <stop offset="65%" stopColor="#1E293B" />
+            <stop offset="100%" stopColor="#0F172A" />
+          </linearGradient>
+          <linearGradient id={`makerSuit-${uid}`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#334155" />
+            <stop offset="58%" stopColor="#1E293B" />
+            <stop offset="100%" stopColor="#090D16" />
+          </linearGradient>
+        </defs>
         <CrimsonStormCloudsBG intensity={1.1} tiltY={-25} />
-        {/* Incursion Orbital Beams Cleaving Clouds */}
         <polygon points="740,0 820,0 640,1080 510,1080" fill="rgba(245, 158, 11, 0.22)" />
         <polygon points="1180,0 1260,0 1410,1080 1280,1080" fill="rgba(56, 189, 248, 0.2)" />
-        {/* Silhouette of Elongated Helmeted Architect Facing Skyline */}
-        <g transform="translate(960, 790)">
+
+        {/* Cel-Shaded The Maker Chest-Up Portrait */}
+        <g transform={`translate(960, ${810 + breath})`}>
+          {/* Ribbed Dark Containment Suit Torso & Articulated Shoulders */}
           <path
-            d="M -62 290 L -54 -35 C -96 -65 -112 -145 -84 -205 L -52 -232 C -58 -335 -28 -415 0 -418 C 28 -415 58 -335 52 -232 L 84 -205 C 112 -145 96 -65 54 -35 L 62 290 Z"
-            fill="#06080E"
-            stroke="#F59E0B"
-            strokeWidth={3.5}
+            d="M -210 290 L -184 18 C -162 -68 -108 -108 -46 -122 L 46 -122 C 108 -108 162 -68 184 18 L 210 290 Z"
+            fill={`url(#makerSuit-${uid})`}
+            stroke={INK}
+            strokeWidth={7}
+            strokeLinejoin="round"
           />
-          <path d="M -34 -248 L 34 -248 L 24 -226 L -24 -226 Z" fill="#FDE047" opacity={0.82} />
+          <path d="M 8 -122 C 98 -106 162 -66 184 18 L 210 290 L 6 290 Z" fill="#0B111C" opacity={0.82} />
+          {/* Left Shoulder Amber Rim Catchlight */}
+          <path d="M -184 18 C -162 -68 -108 -108 -46 -122" fill="none" stroke="#F59E0B" strokeWidth={5} opacity={0.85} />
+          {/* Armored Ribbed Chest Harness & Glowing Amber Core Conduit */}
+          <polygon points="-86,-96 86,-96 68,136 -68,136" fill="#0F172A" stroke={INK} strokeWidth={5} />
+          {[-42, -8, 26, 60].map((ry) => (
+            <line key={ry} x1={-66} y1={ry} x2={66} y2={ry} stroke="#334155" strokeWidth={4.5} />
+          ))}
+          <polygon points="0,-68 24,-34 0,0 -24,-34" fill="#FDE047" stroke={INK} strokeWidth={4} />
+          {/* Articulated Forearms Framing Chest */}
+          <path d="M -178 44 L -124 210 L -56 196 L -102 36 Z" fill="#1E293B" stroke={INK} strokeWidth={5.5} />
+          <path d="M 178 44 L 124 210 L 56 196 L 102 36 Z" fill="#0F172A" stroke={INK} strokeWidth={5.5} />
+
+          {/* Connected Armored Neck & Collar Seal */}
+          <path
+            d="M -46 -110 L -40 -174 L 40 -174 L 46 -110 C 20 -92 -20 -92 -46 -110 Z"
+            fill="#1E293B"
+            stroke={INK}
+            strokeWidth={5.5}
+          />
+          <rect x={-56} y={-124} width={112} height={24} rx={8} fill="#475569" stroke={INK} strokeWidth={4.5} />
+
+          {/* Brushed Silver-Slate Elongated Dome Helmet + Curved Visor Glare */}
+          <g transform="translate(0, -172)">
+            <path
+              d="M -62 12 C -74 -58 -68 -148 -44 -208 C -26 -252 26 -252 44 -208 C 68 -148 74 -58 62 12 C 44 42 22 54 0 54 C -22 54 -44 42 -62 12 Z"
+              fill={`url(#makerHelmL-${uid})`}
+              stroke={INK}
+              strokeWidth={6.5}
+              strokeLinejoin="round"
+            />
+            {/* Deep Cel Shadow Plane Across Right Dome */}
+            <path
+              d="M 4 -244 C 24 -242 36 -226 44 -208 C 68 -148 74 -58 62 12 C 44 42 22 54 0 54 Z"
+              fill={`url(#makerHelmR-${uid})`}
+              opacity={0.88}
+            />
+            {/* Left Dome Amber Rim & Specular Highlight */}
+            <path d="M -58 -16 C -68 -78 -62 -148 -42 -204" fill="none" stroke="#F59E0B" strokeWidth={5} opacity={0.86} />
+            <path d="M -42 -170 C -34 -208 -16 -228 -4 -228 L -14 -120 L -48 -116 Z" fill="#FFFFFF" opacity={0.32} />
+            {/* Curved Luminous Golden Visor Band & Glare */}
+            <path
+              d="M -56 -56 Q 0 -32 56 -56 L 48 -18 Q 0 4 -48 -18 Z"
+              fill="#090D16"
+              stroke={INK}
+              strokeWidth={4.5}
+            />
+            <path
+              d="M -46 -48 Q 0 -28 46 -48 L 42 -28 Q 0 -10 -42 -28 Z"
+              fill="#FACC15"
+              opacity={0.86 + Math.sin(f * 0.14) * 0.12}
+            />
+            <path d="M -38 -42 Q -12 -32 10 -34" fill="none" stroke="#FEF9C3" strokeWidth={4} strokeLinecap="round" />
+            {/* Metallic Jaw Seam Lines */}
+            <path d="M -44 10 L -18 28 L 18 28 L 44 10" fill="none" stroke={INK} strokeWidth={4} />
+          </g>
         </g>
       </g>
     );
   }
 
   if (mode === 'steve_vs_tony') {
-    const clashShift = Math.sin(f * 0.14) * 28;
+    const clashShift = Math.sin(f * 0.14) * 24;
+    const capX = 680 + clashShift * 0.4;
+    const tonyX = 1240 - clashShift * 0.4;
+    const impactX = 960;
+    const impactY = 610;
+    const sparkPulse = 0.72 + Math.sin(f * 0.55) * 0.28;
+
     return (
       <g>
+        <defs>
+          <linearGradient id={`capBlue-${uid}`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#3B82F6" />
+            <stop offset="55%" stopColor="#1D4ED8" />
+            <stop offset="100%" stopColor="#0F172A" />
+          </linearGradient>
+          <linearGradient id={`ironRed-${uid}`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#EF4444" />
+            <stop offset="55%" stopColor="#B91C1C" />
+            <stop offset="100%" stopColor="#450A0A" />
+          </linearGradient>
+          <linearGradient id={`ironGold-${uid}`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#FEF08A" />
+            <stop offset="48%" stopColor="#F59E0B" />
+            <stop offset="100%" stopColor="#92400E" />
+          </linearGradient>
+          <linearGradient id={`capSkin-${uid}`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#F5D0B5" />
+            <stop offset="65%" stopColor="#C98F6D" />
+            <stop offset="100%" stopColor="#7C4D34" />
+          </linearGradient>
+        </defs>
+
         <CrimsonStormCloudsBG intensity={1.25} tiltY={-40} />
         <ProceduralCollidingEarth x={960} y={240} radius={260} descentProgress={0.88} theme="crimson" />
-        {/* Left: Backlit Soldier Silhouette Raising Vibranium Rim Shield */}
-        <g transform={`translate(${660 + clashShift * 0.5}, 810)`}>
-          <path d="M -90 270 L -75 -110 C -95 -195 -40 -230 0 -230 C 40 -230 90 -185 75 -110 L 90 270 Z" fill="#05070C" stroke="#38BDF8" strokeWidth={3} />
-          <g transform="translate(135, -130)">
-            <circle cx={0} cy={0} r={116} fill="#081226" stroke="#EF4444" strokeWidth={8} />
-            <circle cx={0} cy={0} r={78} fill="none" stroke="#F8FAFC" strokeWidth={6} />
-            <circle cx={0} cy={0} r={42} fill="none" stroke="#38BDF8" strokeWidth={6} />
+
+        {/* LEFT: CEL-SHADED CAPTAIN AMERICA (3/4 TORSO + STAR CREST + METALLIC VIBRANIUM SHIELD) */}
+        <g transform={`translate(${capX}, ${825 + breath * 0.7})`}>
+          {/* Cobalt Scale-Armor 3/4 Torso */}
+          <path
+            d="M -185 270 L -164 12 C -144 -72 -92 -112 -32 -124 L 46 -120 C 110 -104 156 -64 176 22 L 194 270 Z"
+            fill={`url(#capBlue-${uid})`}
+            stroke={INK}
+            strokeWidth={7}
+            strokeLinejoin="round"
+          />
+          <path d="M 18 -122 C 98 -106 154 -62 176 22 L 194 270 L 8 270 Z" fill="#0B1633" opacity={0.76} />
+          {/* Crimson & White Vertical Stripes */}
+          {[-72, -36, 0, 36].map((sx, idx) => (
+            <rect
+              key={sx}
+              x={sx}
+              y={34}
+              width={26}
+              height={170}
+              fill={idx % 2 === 0 ? '#DC2626' : '#F8FAFC'}
+              stroke={INK}
+              strokeWidth={3.5}
+            />
+          ))}
+          {/* White Star Chest Crest */}
+          <polygon
+            points="0,-88 12,-58 44,-58 18,-38 28,-8 0,-26 -28,-8 -18,-38 -44,-58 -12,-58"
+            fill="#F8FAFC"
+            stroke={INK}
+            strokeWidth={3.5}
+          />
+          {/* Connected Shaded Neck & Helmeted Jaw */}
+          <path d="M -30 -116 L -24 -168 L 28 -168 L 36 -116 Z" fill={`url(#capSkin-${uid})`} stroke={INK} strokeWidth={5} />
+          <g transform="translate(8, -214) rotate(4)">
+            <path
+              d="M -46 14 C -54 -36 -38 -78 4 -82 C 42 -84 62 -52 58 -8 C 54 32 34 60 4 62 C -24 62 -40 42 -46 14 Z"
+              fill={`url(#capBlue-${uid})`}
+              stroke={INK}
+              strokeWidth={6}
+            />
+            <path d="M -10 14 L 54 4 L 48 44 C 32 60 12 64 -10 52 Z" fill={`url(#capSkin-${uid})`} stroke={INK} strokeWidth={4.5} />
+            <polygon points="-24,-54 -14,-54 -6,-26 -14,-26 -19,-40 -24,-26 -32,-26" fill="#F8FAFC" />
+            <polygon points="10,-20 42,-26 38,-14 14,-10" fill="#F8FAFC" stroke={INK} strokeWidth={2} />
+            <path d="M -38 -24 L -56 -48 L -34 -38" fill="#F8FAFC" stroke={INK} strokeWidth={3} />
           </g>
+          {/* Articulated Forearm & Crimson Gauntlet Holding Vibranium Shield */}
+          <path d="M 88 -64 L 182 -128 L 204 -92 L 116 -18 Z" fill={`url(#capBlue-${uid})`} stroke={INK} strokeWidth={5.5} />
+          <path d="M 164 -116 L 214 -142 L 228 -102 L 180 -82 Z" fill="#B91C1C" stroke={INK} strokeWidth={5} />
         </g>
-        {/* Right: Backlit Armored Silhouette Charging Blazing Chest Core */}
-        <g transform={`translate(${1260 - clashShift * 0.5}, 810)`}>
-          <path d="M -90 270 L -85 -125 C -95 -205 -45 -242 0 -242 C 45 -242 95 -205 85 -125 L 90 270 Z" fill="#08060B" stroke="#F97316" strokeWidth={3.5} />
-          <polygon points="0,-162 24,-124 0,-94 -24,-124" fill="#E0F2FE" stroke="#38BDF8" strokeWidth={4} />
-          <circle cx={0} cy={-128} r={48} fill="#38BDF8" opacity={0.32} />
+
+        {/* METALLIC VIBRANIUM SHIELD AT IMPACT CONTACT */}
+        <g transform={`translate(${impactX - 72}, ${impactY}) scale(0.92, 1.06)`}>
+          <circle cx={0} cy={0} r={126} fill="#DC2626" stroke={INK} strokeWidth={7} />
+          <circle cx={0} cy={0} r={96} fill="#E2E8F0" stroke={INK} strokeWidth={5} />
+          <circle cx={0} cy={0} r={66} fill="#DC2626" stroke={INK} strokeWidth={5} />
+          <circle cx={0} cy={0} r={40} fill="#1D4ED8" stroke={INK} strokeWidth={4.5} />
+          <polygon
+            points="0,-32 9,-9 34,-9 14,6 21,30 0,15 -21,30 -14,6 -34,-9 -9,-9"
+            fill="#F8FAFC"
+            stroke={INK}
+            strokeWidth={2.5}
+          />
+          <path d="M -92 -64 A 110 110 0 0 1 68 -88" fill="none" stroke="#FFFFFF" strokeWidth={5} opacity={0.55} />
         </g>
-        {/* Mid-Frame Sparks Collision */}
-        <circle cx={960} cy={595} r={54 + p * 44} fill="#FEF08A" opacity={0.55 + Math.sin(f * 0.6) * 0.25} />
+
+        {/* RIGHT: CEL-SHADED IRON MAN (CRIMSON & GOLD ARMOR + ARC REACTOR + REPULSOR GAUNTLET) */}
+        <g transform={`translate(${tonyX}, ${825 - breath * 0.7})`}>
+          {/* Crimson & Gold Armor Torso */}
+          <path
+            d="M -182 270 L -162 20 C -144 -68 -96 -108 -38 -122 L 42 -124 C 102 -112 154 -68 174 20 L 194 270 Z"
+            fill={`url(#ironRed-${uid})`}
+            stroke={INK}
+            strokeWidth={7}
+            strokeLinejoin="round"
+          />
+          <path d="M -20 -122 L -182 270 L 8 270 L 12 -122 Z" fill="#450A0A" opacity={0.62} />
+          {/* Sculpted Gold Pauldrons & Chest Armor Plates */}
+          <path d="M -166 12 C -146 -68 -98 -108 -42 -122 L -36 -56 L -144 -14 Z" fill={`url(#ironGold-${uid})`} stroke={INK} strokeWidth={5.5} />
+          <path d="M 166 14 C 148 -66 102 -106 44 -120 L 38 -54 L 146 -12 Z" fill={`url(#ironGold-${uid})`} stroke={INK} strokeWidth={5.5} />
+          <polygon points="-74,36 74,36 58,154 -58,154" fill={`url(#ironGold-${uid})`} stroke={INK} strokeWidth={5} />
+          {/* Blazing Arc-Reactor Core */}
+          <polygon points="0,-78 36,-44 0,-10 -36,-44" fill="#E0F2FE" stroke="#38BDF8" strokeWidth={5} />
+          <polygon points="0,-64 20,-44 0,-24 -20,-44" fill="#FFFFFF" />
+          {/* Connected Armored Neck & Crimson-Gold Iron Man Helmet */}
+          <path d="M -34 -116 L -28 -166 L 28 -166 L 34 -116 Z" fill="#991B1B" stroke={INK} strokeWidth={5} />
+          <g transform="translate(-8, -214) rotate(-4)">
+            <path
+              d="M -54 10 C -58 -42 -42 -84 0 -86 C 42 -84 58 -42 54 10 C 42 48 22 64 0 64 C -22 64 -42 48 -54 10 Z"
+              fill={`url(#ironRed-${uid})`}
+              stroke={INK}
+              strokeWidth={6}
+            />
+            <polygon points="-46,-18 -24,-54 24,-54 44,-18 36,38 0,56 -36,38" fill={`url(#ironGold-${uid})`} stroke={INK} strokeWidth={4.5} />
+            <polygon points="-38,-14 -10,-6 -14,4 -36,-2" fill="#E0F2FE" stroke="#38BDF8" strokeWidth={2.5} />
+            <polygon points="28,-16 4,-6 8,4 26,-4" fill="#E0F2FE" stroke="#38BDF8" strokeWidth={2.5} />
+            <line x1={-22} y1={28} x2={18} y2={28} stroke={INK} strokeWidth={4} strokeLinecap="round" />
+          </g>
+          {/* Articulated Left Arm & Repulsor Gauntlet Firing Flush at Shield */}
+          <path d="M -92 -64 L -206 -196 L -184 -236 L -62 -106 Z" fill={`url(#ironRed-${uid})`} stroke={INK} strokeWidth={5.5} />
+          <path d="M -198 -226 L -246 -226 L -246 -184 L -186 -188 Z" fill={`url(#ironGold-${uid})`} stroke={INK} strokeWidth={5} />
+        </g>
+
+        {/* Directional Starburst Repulsor Impact at Exact Shield Contact Point */}
+        <g transform={`translate(${impactX + 26}, ${impactY})`} opacity={sparkPulse}>
+          <polygon
+            points="0,-108 18,-28 96,-64 34,-8 124,18 28,22 72,96 6,34 -26,104 -18,24 -94,46 -32,-2 -88,-56 -16,-24"
+            fill="#FFFFFF"
+            stroke="#38BDF8"
+            strokeWidth={4}
+          />
+          <polygon
+            points="0,-64 12,-16 56,-38 20,-4 72,10 16,14 42,56 4,20 -16,60 -10,14 -54,28 -18,-2 -52,-32 -10,-14"
+            fill="#FEF08A"
+          />
+          <line x1={0} y1={0} x2={tonyX - impactX - 240} y2={12} stroke="#BAE6FD" strokeWidth={12} strokeLinecap="round" opacity={0.88} />
+          <line x1={0} y1={0} x2={tonyX - impactX - 240} y2={12} stroke="#FFFFFF" strokeWidth={5} strokeLinecap="round" />
+        </g>
+
         <RealityFractureOverlay progress={0.4 + p * 0.5} color="#EF4444" coreColor="#FEF08A" />
       </g>
     );
@@ -635,7 +873,6 @@ const MakerClashLayer: React.FC<{
         <rect width={1920} height={1080} fill="#050911" />
         <BattleworldThroneSilhouette emeraldFlare={0.35} />
         <rect width={1920} height={1080} fill="rgba(5, 9, 17, 0.72)" />
-        {/* Rotating Patchwork Battleworld Sphere */}
         <g transform="translate(960, 520)">
           <circle cx={0} cy={0} r={285} fill="rgba(16, 185, 129, 0.14)" stroke="#F8FAFC" strokeWidth={4} />
           <g transform={`rotate(${spin})`}>
@@ -658,25 +895,117 @@ const MakerClashLayer: React.FC<{
     );
   }
 
+  // cellar_core: Cel-shaded hunched Owen Reece in tattered olive lab coat with glowing violet/emerald veins
+  const veinColor = burgerGlow ? '#FBBF24' : '#34D399';
+  const veinPulse = 0.78 + Math.sin(f * 0.18) * 0.22;
+
   return (
     <g>
+      <defs>
+        <linearGradient id={`cellarCoat-${uid}`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#3B6E57" />
+          <stop offset="55%" stopColor="#1E3F31" />
+          <stop offset="100%" stopColor="#0A1A14" />
+        </linearGradient>
+        <linearGradient id={`cellarSkin-${uid}`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#F1C7AB" />
+          <stop offset="65%" stopColor="#BD8867" />
+          <stop offset="100%" stopColor="#7C4E35" />
+        </linearGradient>
+        <radialGradient id={`cellarAura-${uid}`} cx="50%" cy="46%" r="55%">
+          <stop offset="0%" stopColor={burgerGlow ? '#FDE047' : '#34D399'} stopOpacity={burgerGlow ? 0.42 : 0.3} />
+          <stop offset="55%" stopColor={burgerGlow ? '#F59E0B' : '#7C3AED'} stopOpacity={0.14} />
+          <stop offset="100%" stopColor="#04070B" stopOpacity={0} />
+        </radialGradient>
+      </defs>
+
       <LibraryOfWorldsProceduralBG revealRabum={false} shardGlow={burgerGlow ? 0.55 : 0.95} />
-      {/* Warm Subterranean Battery Conduit Core */}
-      <g transform="translate(960, 625)">
-        <circle cx={0} cy={0} r={190} fill={burgerGlow ? '#F59E0B' : '#10B981'} opacity={0.2} />
-        <ellipse cx={0} cy={0} rx={210} ry={66} fill="none" stroke={burgerGlow ? '#FCD34D' : '#34D399'} strokeWidth={3} transform={`rotate(${spin * 0.5})`} />
-        <ellipse cx={0} cy={0} rx={210} ry={66} fill="none" stroke="#10B981" strokeWidth={2.5} transform={`rotate(${-spin * 0.4})`} />
-        {/* Backlit Cross-Legged Silhouette Conduit */}
+
+      <g transform={`translate(960, ${705 + breath * 0.6})`}>
+        {/* Soft Grounded Contact Shadow on Cellar Stone Floor */}
+        <ellipse cx={0} cy={175} rx={210} ry={28} fill="rgba(0,0,0,0.52)" />
+        <circle cx={0} cy={-30} r={250} fill={`url(#cellarAura-${uid})`} />
+
+        {/* Grounded Folded Knees & Boots */}
         <path
-          d="M 0 -132 C 32 -132 42 -92 24 -70 L 72 -32 L 96 68 L 138 118 L -138 118 L -96 68 L -72 -32 L -24 -70 C -42 -92 -32 -132 0 -132 Z"
-          fill="#05070B"
-          stroke={burgerGlow ? '#FBBF24' : '#34D399'}
-          strokeWidth={3.5}
+          d="M -146 168 L -98 86 L 98 86 L 146 168 Z"
+          fill="#1E293B"
+          stroke={INK}
+          strokeWidth={6}
+          strokeLinejoin="round"
         />
+        <polygon points="0,86 98,86 146,168 0,168" fill="#0F172A" opacity={0.78} />
+
+        {/* Hunched Tattered Olive Lab Coat Torso */}
+        <path
+          d="M -138 148 L -116 -64 C -98 -122 -52 -146 -18 -152 L 24 -152 C 58 -144 102 -118 118 -62 L 140 148 L 78 134 L 38 152 L 0 136 L -40 152 L -82 134 Z"
+          fill={`url(#cellarCoat-${uid})`}
+          stroke={INK}
+          strokeWidth={6}
+          strokeLinejoin="round"
+        />
+        <path d="M 10 -150 C 56 -142 100 -116 118 -62 L 140 148 L 12 148 Z" fill="#091612" opacity={0.78} />
+        {/* Lapels & Undershirt */}
+        <polygon points="-28,-146 28,-146 0,-28" fill="#0F172A" stroke={INK} strokeWidth={4.5} />
+        <polygon points="-50,-144 -18,-144 -4,-44 -64,-68" fill="#4D8B6F" stroke={INK} strokeWidth={4} />
+        <polygon points="50,-144 18,-144 4,-44 64,-68" fill="#173329" stroke={INK} strokeWidth={4} />
+
+        {/* Glowing Violet/Emerald (or Golden Burger) Power Veins */}
+        <g opacity={veinPulse}>
+          <path
+            d="M -94 -92 L -56 -58 L -74 -12 L -32 24 M 94 -92 L 56 -58 L 74 -12 L 32 24"
+            fill="none"
+            stroke={burgerGlow ? '#FCD34D' : '#C084FC'}
+            strokeWidth={4}
+            strokeLinecap="round"
+          />
+          <path
+            d="M -78 -36 L -44 -10 L -56 36 M 78 -36 L 44 -10 L 56 36"
+            fill="none"
+            stroke={veinColor}
+            strokeWidth={3}
+            strokeLinecap="round"
+          />
+        </g>
+
+        {/* Articulated Hunched Coat Sleeves & Hands Reaching Forward */}
+        <path d="M -112 -74 L -132 16 L -54 44 L -36 10 L -86 -20 Z" fill={`url(#cellarCoat-${uid})`} stroke={INK} strokeWidth={5.5} />
+        <path d="M 112 -74 L 132 16 L 54 44 L 36 10 L 86 -20 Z" fill="#0F261D" stroke={INK} strokeWidth={5.5} />
+        <polygon points="-58,12 -18,22 -24,54 -64,46" fill={`url(#cellarSkin-${uid})`} stroke={INK} strokeWidth={4} />
+        <polygon points="58,12 18,22 24,54 64,46" fill="#9A6648" stroke={INK} strokeWidth={4} />
+
+        {/* Connected Neck & Hunched Owen Reece Head */}
+        <path d="M -24 -140 L -22 -178 L 22 -178 L 26 -140 Z" fill={`url(#cellarSkin-${uid})`} stroke={INK} strokeWidth={4.5} />
+        <g transform="translate(0, -196)">
+          <path
+            d="M -38 8 L -34 -38 C -24 -56 24 -56 34 -38 L 38 8 L 20 40 L 0 48 L -20 40 Z"
+            fill={`url(#cellarSkin-${uid})`}
+            stroke={INK}
+            strokeWidth={5.5}
+            strokeLinejoin="round"
+          />
+          <path d="M 4 -52 L 34 -38 L 38 8 L 20 40 L 0 48 Z" fill="#7C4E35" opacity={0.58} />
+          <path
+            d="M -40 -18 L -50 -44 L -28 -50 L -36 -72 L -8 -58 L 10 -76 L 24 -54 L 48 -60 L 40 -16 L 26 -38 L 6 -50 L -16 -34 L -28 -44 Z"
+            fill="#291D18"
+            stroke={INK}
+            strokeWidth={4.5}
+          />
+          <path d="M -20 -28 L -6 -14 M 20 -28 L 6 -14" fill="none" stroke={burgerGlow ? '#FBBF24' : '#C084FC'} strokeWidth={2.5} />
+          <polygon points="-24,-15 -7,-10 -12,-4 -24,-8" fill={burgerGlow ? '#FEF08A' : '#A7F3D0'} stroke={INK} strokeWidth={1.8} />
+          <polygon points="24,-15 7,-10 12,-4 24,-8" fill={burgerGlow ? '#FEF08A' : '#A7F3D0'} stroke={INK} strokeWidth={1.8} />
+          <path d="M -14 26 Q 0 18 14 26" fill="none" stroke={INK} strokeWidth={3.5} strokeLinecap="round" />
+        </g>
+
+        {/* Warm Golden Cheeseburger Held in Hands When burgerGlow=true */}
         {burgerGlow && (
-          <g transform="translate(0, -10)">
-            <circle cx={0} cy={0} r={34} fill="#FEF08A" opacity={0.75} />
-            <polygon points="-24,8 24,8 16,-14 -16,-14" fill="#F59E0B" stroke="#FFFBEB" strokeWidth={2.5} />
+          <g transform="translate(0, 26)">
+            <circle cx={0} cy={0} r={48} fill="#FEF08A" opacity={0.62} />
+            <path d="M -26 2 C -26 -20 26 -20 26 2 Z" fill="#D97706" stroke={INK} strokeWidth={3.5} />
+            <path d="M -28 2 L 28 2 L 24 10 L -24 10 Z" fill="#22C55E" stroke={INK} strokeWidth={2.5} />
+            <polygon points="-24,6 24,6 10,18 -14,14" fill="#FACC15" stroke={INK} strokeWidth={2.5} />
+            <rect x={-26} y={10} width={52} height={10} rx={4} fill="#78350F" stroke={INK} strokeWidth={3} />
+            <rect x={-24} y={20} width={48} height={9} rx={4} fill="#F59E0B" stroke={INK} strokeWidth={3} />
           </g>
         )}
       </g>
@@ -689,6 +1018,7 @@ const MakerClashLayer: React.FC<{
 const Beat02TriggerChoice: React.FC<{durationInFrames: number}> = ({durationInFrames}) => {
   const f = useCurrentFrame();
   const press = interpolate(f, [145, 290], [0.22, 0.72], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+  const clockStr = formatCountdown(252, 240, f / durationInFrames);
   return (
     <ProceduralBeatShell
       themeId="cold_open"
@@ -717,7 +1047,7 @@ const Beat02TriggerChoice: React.FC<{durationInFrames: number}> = ({durationInFr
       hud={
         <>
           <EditorialBadgeHTML kicker="THE ONLY WAY OUT" label="ONE TRIGGER IN YOUR PALM" accent="#EF4444" />
-          <EightHourClockHUD timeText="04:12:00" sublabel="DETONATOR ARMED" accent="#EF4444" />
+          <EightHourClockHUD timeText={clockStr} sublabel="DETONATOR ARMED" accent="#EF4444" />
         </>
       }
     />
@@ -748,8 +1078,7 @@ const Beat03Flashforward: React.FC<{durationInFrames: number}> = ({durationInFra
           {sub === 3 && <BattleworldThroneSilhouette strangePresent={false} emeraldFlare={0.85} />}
           {sub === 4 && (
             <>
-              <BattleworldThroneSilhouette emeraldFlare={0.95} />
-              <rect width={1920} height={1080} fill="rgba(5, 8, 12, 0.55)" />
+              <MacroRadialBackdrop innerColor="#10B981" midColor="#06281E" outerColor="#04070B" innerOpacity={0.36} />
               <DoomMaskMacroRig eyeIgniteProgress={1} rimColor="#10B981" />
             </>
           )}
@@ -897,7 +1226,7 @@ const Beat06IlluminatiIncursion: React.FC<{durationInFrames: number}> = ({durati
       cutLen={138}
       leakColor="#EF4444"
       renderSvg={(subIdx) => {
-        const mod = subIdx % 3;
+        const mod = subIdx % 4;
         if (mod === 1) {
           return (
             <g transform="translate(960, 540) scale(1.62) translate(-960, -455)">
@@ -912,6 +1241,13 @@ const Beat06IlluminatiIncursion: React.FC<{durationInFrames: number}> = ({durati
               <ProceduralCollidingEarth x={960} y={495} radius={320} descentProgress={0.3 + p * 0.65} theme="crimson" />
               <RealityFractureOverlay progress={0.2 + p * 0.7} />
             </>
+          );
+        }
+        if (mod === 3) {
+          return (
+            <g transform="translate(960, 540) scale(1.52) translate(-420, -680)">
+              <WarRoomHologramEnv collisionProgress={0.32 + p * 0.65} showDetonator councilMode="illuminati" />
+            </g>
           );
         }
         return <WarRoomHologramEnv collisionProgress={0.18 + p * 0.78} showDetonator={false} councilMode="illuminati" />;
@@ -1036,22 +1372,65 @@ const Beat10GreatSociety: React.FC<{durationInFrames: number}> = ({durationInFra
       durationInFrames={durationInFrames}
       cutLen={145}
       leakColor={darkCast > 0.3 ? '#A855F7' : '#F59E0B'}
-      renderSvg={(subIdx) => (
-        <>
-          <CrimsonStormCloudsBG intensity={1.15} tiltY={subIdx % 2 === 0 ? 0 : -35} />
-          {darkCast > 0.25 ? (
+      renderSvg={(subIdx) => {
+        const mod = subIdx % 4;
+        if (darkCast > 0.25) {
+          if (mod === 0) {
+            return (
+              <>
+                <CrimsonStormCloudsBG intensity={1.15} />
+                <ArcaneMandalaLayer color="#C084FC" wipeProgress={darkCast} darkMagic />
+                <SilhouettedSkylineAndCliff rimColor="#A855F7" />
+              </>
+            );
+          }
+          if (mod === 1) {
+            return (
+              <g transform="translate(960, 540) scale(1.48) translate(-960, -520)">
+                <CrimsonStormCloudsBG intensity={1.2} />
+                <ArcaneMandalaLayer color="#E879F9" wipeProgress={darkCast} darkMagic />
+              </g>
+            );
+          }
+          if (mod === 2) {
+            return <WarRoomHologramEnv collisionProgress={0.86} showDetonator hologramTint="#A855F7" councilMode="illuminati" />;
+          }
+          return (
             <>
+              <CrimsonStormCloudsBG intensity={1.25} tiltY={-40} />
               <ArcaneMandalaLayer color="#C084FC" wipeProgress={darkCast} darkMagic />
-              {subIdx % 2 === 0 && <SilhouettedSkylineAndCliff rimColor="#A855F7" />}
+              <RealityFractureOverlay progress={0.78} color="#A855F7" coreColor="#F3E8FF" />
             </>
-          ) : (
+          );
+        }
+        if (mod === 1) {
+          return (
+            <g transform="translate(960, 540) scale(1.42) translate(-1120, -340)">
+              <CrimsonStormCloudsBG intensity={1.15} tiltY={-35} />
+              <ProceduralCollidingEarth x={1120} y={320} radius={275} descentProgress={0.62} />
+              <RealityFractureOverlay progress={0.45} color="#F59E0B" coreColor="#FEF08A" />
+            </g>
+          );
+        }
+        if (mod === 2) {
+          return <WarRoomHologramEnv collisionProgress={0.68} showDetonator hologramTint="#F59E0B" councilMode="illuminati" />;
+        }
+        if (mod === 3) {
+          return (
             <>
-              <ProceduralCollidingEarth x={1150} y={320} radius={260} descentProgress={0.55} />
-              <SilhouettedSkylineAndCliff rimColor="#F59E0B" />
+              <CrimsonStormCloudsBG intensity={1.2} tiltY={-25} />
+              <TactileTriggerMacro thumbPressProgress={0.25} tremorAmp={4.5} />
             </>
-          )}
-        </>
-      )}
+          );
+        }
+        return (
+          <>
+            <CrimsonStormCloudsBG intensity={1.15} />
+            <ProceduralCollidingEarth x={1150} y={320} radius={260} descentProgress={0.55} />
+            <SilhouettedSkylineAndCliff rimColor="#F59E0B" />
+          </>
+        );
+      }}
       hud={
         <EditorialBadgeHTML
           kicker="7 BILLION INNOCENTS"
@@ -1126,22 +1505,29 @@ const Beat13CabalReleased: React.FC<{durationInFrames: number}> = ({durationInFr
     cutLen={140}
     leakColor="#F59E0B"
     renderSvg={(subIdx) => {
-      if (subIdx === 0 || subIdx % 3 === 0) {
-        return <WarRoomHologramEnv collisionProgress={0.84} showDetonator hologramTint="#F59E0B" councilMode="cabal" />;
-      }
-      if (subIdx % 3 === 1) {
+      const mod = subIdx % 4;
+      if (mod === 1) {
         return (
           <g transform="translate(960, 540) scale(1.48) translate(-960, -455)">
-            <WarRoomHologramEnv collisionProgress={0.9} hologramTint="#F59E0B" councilMode="cabal" />
+            <WarRoomHologramEnv collisionProgress={0.9} showDetonator hologramTint="#F59E0B" councilMode="cabal" />
           </g>
         );
       }
-      return (
-        <>
-          <CrimsonStormCloudsBG intensity={1.25} />
-          <RealityFractureOverlay progress={0.75} color="#F59E0B" coreColor="#FEF08A" />
-        </>
-      );
+      if (mod === 2) {
+        return (
+          <g transform="translate(960, 540) scale(1.46) translate(-1380, -680)">
+            <WarRoomHologramEnv collisionProgress={0.88} showDetonator hologramTint="#F59E0B" councilMode="cabal" />
+          </g>
+        );
+      }
+      if (mod === 3) {
+        return (
+          <g transform="translate(960, 540) scale(1.46) translate(-460, -680)">
+            <WarRoomHologramEnv collisionProgress={0.92} showDetonator hologramTint="#F59E0B" councilMode="cabal" />
+          </g>
+        );
+      }
+      return <WarRoomHologramEnv collisionProgress={0.84} showDetonator hologramTint="#F59E0B" councilMode="cabal" />;
     }}
     hud={<EditorialBadgeHTML kicker="MONSTERS WITH THE KNIFE" label="NAMOR & THE CABAL" accent="#F59E0B" />}
   />
@@ -1224,7 +1610,7 @@ const Beat17BeyondersBomb: React.FC<{durationInFrames: number}> = ({durationInFr
     cutLen={134}
     leakColor="#7C3AED"
     renderSvg={(subIdx, subF) => {
-      const mod = subIdx % 3;
+      const mod = subIdx % 5;
       if (mod === 0) return <IvoryKingsMonolithRig shatterProgress={0.12 + (subF / 134) * 0.14} />;
       if (mod === 1) {
         return (
@@ -1233,12 +1619,22 @@ const Beat17BeyondersBomb: React.FC<{durationInFrames: number}> = ({durationInFr
           </g>
         );
       }
-      return (
-        <>
-          <IvoryKingsMonolithRig shatterProgress={0.35} />
-          <ArcaneMandalaLayer color="#A855F7" wipeProgress={0.75} darkMagic />
-        </>
-      );
+      if (mod === 2) {
+        return (
+          <>
+            <IvoryKingsMonolithRig shatterProgress={0.35} />
+            <ArcaneMandalaLayer color="#A855F7" wipeProgress={0.75} darkMagic />
+          </>
+        );
+      }
+      if (mod === 3) {
+        return (
+          <g transform="translate(960, 540) scale(1.62) translate(-960, -760)">
+            <IvoryKingsMonolithRig shatterProgress={0.42} />
+          </g>
+        );
+      }
+      return <MakerClashLayer mode="cellar_core" />;
     }}
     hud={<EditorialBadgeHTML kicker="OUTSIDE CREATION" label="THE BEYONDERS' DOOMSDAY BOMB" accent="#7C3AED" />}
   />
@@ -1254,7 +1650,7 @@ const Beat18RabumAlal22Worlds: React.FC<{durationInFrames: number}> = ({duration
       cutLen={145}
       leakColor={shrunk ? '#F59E0B' : '#10B981'}
       renderSvg={(subIdx) => {
-        const mod = subIdx % 3;
+        const mod = subIdx % 5;
         if (mod === 0) return <LibraryOfWorldsProceduralBG revealRabum shardGlow={0.92} />;
         if (mod === 1) {
           return (
@@ -1263,12 +1659,27 @@ const Beat18RabumAlal22Worlds: React.FC<{durationInFrames: number}> = ({duration
             </g>
           );
         }
+        if (mod === 2) {
+          return (
+            <>
+              <CrimsonStormCloudsBG intensity={shrunk ? 1.3 : 0.85} />
+              <ProceduralCollidingEarth x={960} y={480} radius={290} descentProgress={shrunk ? 0.82 : 0.45} />
+              <RealityFractureOverlay progress={shrunk ? 0.88 : 0.4} color="#10B981" coreColor="#A7F3D0" />
+            </>
+          );
+        }
+        if (mod === 3) {
+          return (
+            <>
+              <MacroRadialBackdrop innerColor={shrunk ? '#F59E0B' : '#10B981'} midColor="#071F17" outerColor="#04070B" innerOpacity={0.34} />
+              <DoomMaskMacroRig eyeIgniteProgress={0.92} rimColor={shrunk ? '#F59E0B' : '#10B981'} />
+            </>
+          );
+        }
         return (
-          <>
-            <CrimsonStormCloudsBG intensity={shrunk ? 1.3 : 0.85} />
-            <ProceduralCollidingEarth x={960} y={480} radius={290} descentProgress={shrunk ? 0.82 : 0.45} />
-            <RealityFractureOverlay progress={shrunk ? 0.88 : 0.4} color="#10B981" coreColor="#A7F3D0" />
-          </>
+          <g transform="translate(960, 540) scale(1.72) translate(-1165, -720)">
+            <LibraryOfWorldsProceduralBG revealRabum shardGlow={1} />
+          </g>
         );
       }}
       hud={
@@ -1356,17 +1767,26 @@ const Beat21TheMakerInvasion: React.FC<{durationInFrames: number}> = ({durationI
       durationInFrames={durationInFrames}
       cutLen={142}
       leakColor="#F59E0B"
-      renderSvg={(subIdx) => (
-        <>
-          {subIdx % 2 === 0 ? (
-            <MakerClashLayer mode="maker_dome" progress={p} />
-          ) : (
+      renderSvg={(subIdx) => {
+        const mod = subIdx % 3;
+        if (mod === 1) {
+          return (
             <g transform="translate(960, 540) scale(1.52) translate(-960, -420)">
               <MakerClashLayer mode="maker_dome" progress={p} />
             </g>
-          )}
-        </>
-      )}
+          );
+        }
+        if (mod === 2) {
+          return (
+            <>
+              <CrimsonStormCloudsBG intensity={1.25} />
+              <ProceduralCollidingEarth x={960} y={460} radius={320} descentProgress={0.6 + p * 0.35} theme="crimson" />
+              <RealityFractureOverlay progress={0.5 + p * 0.4} color="#F59E0B" coreColor="#FEF08A" />
+            </>
+          );
+        }
+        return <MakerClashLayer mode="maker_dome" progress={p} />;
+      }}
       hud={
         <>
           <EditorialBadgeHTML kicker="EARTH-1610 INVASION" label="THE MAKER" accent="#F59E0B" />
@@ -1387,17 +1807,24 @@ const Beat22SteveVsTony: React.FC<{durationInFrames: number}> = ({durationInFram
       cutLen={128}
       leakColor="#EF4444"
       shakeAmp={5}
-      renderSvg={(subIdx) => (
-        <>
-          {subIdx % 2 === 0 ? (
-            <MakerClashLayer mode="steve_vs_tony" progress={p} />
-          ) : (
+      renderSvg={(subIdx) => {
+        const mod = subIdx % 3;
+        if (mod === 1) {
+          return (
             <g transform="translate(960, 540) scale(1.48) translate(-960, -580)">
               <MakerClashLayer mode="steve_vs_tony" progress={p} />
             </g>
-          )}
-        </>
-      )}
+          );
+        }
+        if (mod === 2) {
+          return (
+            <g transform="translate(960, 540) scale(1.82) translate(-960, -610)">
+              <MakerClashLayer mode="steve_vs_tony" progress={p} />
+            </g>
+          );
+        }
+        return <MakerClashLayer mode="steve_vs_tony" progress={p} />;
+      }}
       hud={<EditorialBadgeHTML kicker="BENEATH FALLING SKY" label="STEVE ROGERS VS. TONY STARK" accent="#EF4444" />}
     />
   );
@@ -1566,7 +1993,7 @@ const Beat29ThreeMortalsVsBeyonders: React.FC<{durationInFrames: number}> = ({du
     cutLen={144}
     leakColor="#7C3AED"
     renderSvg={(subIdx) => {
-      const mod = subIdx % 3;
+      const mod = subIdx % 5;
       if (mod === 0) return <IvoryKingsMonolithRig shatterProgress={0} />;
       if (mod === 1) {
         return (
@@ -1575,10 +2002,27 @@ const Beat29ThreeMortalsVsBeyonders: React.FC<{durationInFrames: number}> = ({du
           </g>
         );
       }
+      if (mod === 2) {
+        return (
+          <g transform="translate(960, 540) scale(1.46) translate(-960, -760)">
+            <IvoryKingsMonolithRig shatterProgress={0.12} />
+          </g>
+        );
+      }
+      if (mod === 3) {
+        return (
+          <>
+            <MacroRadialBackdrop innerColor="#7C3AED" midColor="#1E1B4B" outerColor="#070512" innerOpacity={0.42} />
+            <DoomMaskMacroRig eyeIgniteProgress={0.92} rimColor="#A855F7" />
+          </>
+        );
+      }
       return (
-        <g transform="translate(960, 540) scale(1.46) translate(-960, -760)">
-          <IvoryKingsMonolithRig shatterProgress={0.12} />
-        </g>
+        <>
+          <IvoryKingsMonolithRig shatterProgress={0.22} />
+          <ArcaneMandalaLayer color="#A855F7" wipeProgress={0.78} darkMagic />
+          <RealityFractureOverlay progress={0.62} color="#A855F7" coreColor="#FFFFFF" />
+        </>
       );
     }}
     hud={<EditorialBadgeHTML kicker="ACT VI // THE IVORY VOID" label="THREE MORTALS VS. BEYONDERS" accent="#7C3AED" />}
@@ -1646,19 +2090,25 @@ const Beat32DoomClaimsGodhood: React.FC<{durationInFrames: number}> = ({duration
       durationInFrames={durationInFrames}
       cutLen={136}
       leakColor="#10B981"
-      renderSvg={(subIdx) => (
-        <>
-          {subIdx % 2 === 0 ? (
+      renderSvg={(subIdx) => {
+        const mod = subIdx % 3;
+        if (mod === 0) {
+          return (
             <>
-              <BattleworldThroneSilhouette emeraldFlare={0.9} />
-              <rect width={1920} height={1080} fill="rgba(5, 10, 14, 0.58)" />
+              <MacroRadialBackdrop innerColor="#10B981" midColor="#0A221B" outerColor="#05080D" innerOpacity={0.38} />
               <DoomMaskMacroRig eyeIgniteProgress={0.4 + p * 0.6} rimColor="#10B981" />
             </>
-          ) : (
+          );
+        }
+        if (mod === 1) {
+          return <BattleworldThroneSilhouette emeraldFlare={1} />;
+        }
+        return (
+          <g transform="translate(960, 540) scale(1.38) translate(-960, -560)">
             <BattleworldThroneSilhouette emeraldFlare={1} />
-          )}
-        </>
-      )}
+          </g>
+        );
+      }}
       hud={<EditorialBadgeHTML kicker="NO HESITATION" label="DOCTOR DOOM DOES NOT BLINK" accent="#10B981" />}
     />
   );
@@ -1696,18 +2146,30 @@ const Beat34ShieldWall: React.FC<{durationInFrames: number}> = ({durationInFrame
     durationInFrames={durationInFrames}
     cutLen={146}
     leakColor="#059669"
-    renderSvg={(subIdx) => (
-      <>
-        {subIdx % 2 === 0 ? (
+    renderSvg={(subIdx) => {
+      const mod = subIdx % 4;
+      if (mod === 0) {
+        return (
           <>
             <CrimsonStormCloudsBG intensity={0.85} />
             <SilhouettedSkylineAndCliff rimColor="#34D399" />
           </>
-        ) : (
-          <BattleworldThroneSilhouette emeraldFlare={0.75} />
-        )}
-      </>
-    )}
+        );
+      }
+      if (mod === 1) {
+        return <BattleworldThroneSilhouette strangePresent emeraldFlare={0.75} />;
+      }
+      if (mod === 2) {
+        return <MakerClashLayer mode="battleworld_globe" />;
+      }
+      return (
+        <g transform="translate(960, 540) scale(1.42) translate(-480, -680)">
+          <CrimsonStormCloudsBG intensity={0.95} />
+          <SilhouettedSkylineAndCliff rimColor="#10B981" />
+          <RealityFractureOverlay progress={0.65} color="#10B981" coreColor="#FEF08A" />
+        </g>
+      );
+    }}
     hud={<EditorialBadgeHTML kicker="THE SOUTHERN SHIELD" label="THOR CORPS & EXILES" accent="#059669" />}
   />
 );
@@ -1720,19 +2182,18 @@ const Beat35CastleDoomThrone: React.FC<{durationInFrames: number}> = ({durationI
     leakColor="#10B981"
     renderSvg={(subIdx) => {
       const mod = subIdx % 3;
-      if (mod === 0) return <BattleworldThroneSilhouette strangePresent emeraldFlare={0.78} />;
+      if (mod === 0) return <BattleworldThroneSilhouette strangePresent={true} emeraldFlare={0.78} />;
       if (mod === 1) {
         return (
           <>
-            <BattleworldThroneSilhouette emeraldFlare={0.88} />
-            <rect width={1920} height={1080} fill="rgba(6, 12, 18, 0.56)" />
+            <MacroRadialBackdrop innerColor="#34D399" midColor="#0A1F1A" outerColor="#05080C" innerOpacity={0.34} />
             <DoomMaskMacroRig eyeIgniteProgress={0.88} rimColor="#34D399" />
           </>
         );
       }
       return (
         <g transform="translate(960, 540) scale(1.38) translate(-960, -640)">
-          <BattleworldThroneSilhouette strangePresent={false} emeraldFlare={0.9} />
+          <BattleworldThroneSilhouette strangePresent={true} emeraldFlare={0.9} />
         </g>
       );
     }}
@@ -1746,11 +2207,31 @@ const Beat36SubterraneanCellar: React.FC<{durationInFrames: number}> = ({duratio
     durationInFrames={durationInFrames}
     cutLen={130}
     leakColor="#10B981"
-    renderSvg={(subIdx) => (
-      <g transform={subIdx % 2 === 1 ? 'translate(960, 540) scale(1.34) translate(-960, -610)' : undefined}>
-        <MakerClashLayer mode="cellar_core" />
-      </g>
-    )}
+    renderSvg={(subIdx) => {
+      const mod = subIdx % 4;
+      if (mod === 0) return <MakerClashLayer mode="cellar_core" />;
+      if (mod === 1) {
+        return (
+          <g transform="translate(960, 540) scale(1.42) translate(-960, -610)">
+            <MakerClashLayer mode="cellar_core" />
+          </g>
+        );
+      }
+      if (mod === 2) {
+        return (
+          <>
+            <LibraryOfWorldsProceduralBG revealRabum={false} shardGlow={0.95} />
+            <ArcaneMandalaLayer color="#10B981" wipeProgress={0.72} />
+          </>
+        );
+      }
+      return (
+        <>
+          <MacroRadialBackdrop innerColor="#10B981" midColor="#061E17" outerColor="#04070B" innerOpacity={0.36} />
+          <DoomMaskMacroRig eyeIgniteProgress={0.86} rimColor="#10B981" />
+        </>
+      );
+    }}
     hud={<EditorialBadgeHTML kicker="BENEATH THE MARBLE" label="THE LIVING BATTERY" accent="#10B981" />}
   />
 );
@@ -1763,18 +2244,22 @@ const Beat37LifeRaftOpens: React.FC<{durationInFrames: number}> = ({durationInFr
     durationInFrames={durationInFrames}
     cutLen={139}
     leakColor="#F97316"
-    renderSvg={(subIdx) => (
-      <>
-        {subIdx % 2 === 0 ? (
-          <LifeRaftHullSplitMacro splitProgress={0.96} reachProgress={0.9} />
-        ) : (
-          <>
-            <CrimsonStormCloudsBG intensity={1.1} />
-            <SilhouettedSkylineAndCliff rimColor="#F97316" />
-          </>
-        )}
-      </>
-    )}
+    renderSvg={(subIdx) => {
+      const mod = subIdx % 3;
+      if (mod === 0) return <LifeRaftHullSplitMacro splitProgress={0.96} reachProgress={0.9} />;
+      if (mod === 1) {
+        return (
+          <g transform="translate(960, 540) scale(1.46) translate(-1240, -535)">
+            <LifeRaftHullSplitMacro splitProgress={0.98} reachProgress={0.95} />
+          </g>
+        );
+      }
+      return (
+        <g transform="translate(960, 540) scale(1.38) translate(-660, -520)">
+          <LifeRaftHullSplitMacro splitProgress={0.94} reachProgress={0.92} />
+        </g>
+      );
+    }}
     hud={<EditorialBadgeHTML kicker="ACT VIII // SURVIVORS" label="THE LIFE RAFT OPENS" accent="#F97316" />}
   />
 );
@@ -1795,11 +2280,10 @@ const Beat38StrangeBetrayal: React.FC<{durationInFrames: number}> = ({durationIn
       shakeAmp={isBlast && ashP < 0.35 ? 10 : 2.5}
       renderSvg={(subIdx) => (
         <>
-          {!isBlast && subIdx % 2 === 0 && <BattleworldThroneSilhouette strangePresent emeraldFlare={0.82} />}
+          {!isBlast && subIdx % 2 === 0 && <BattleworldThroneSilhouette strangePresent={true} emeraldFlare={0.82} />}
           {!isBlast && subIdx % 2 === 1 && (
             <>
-              <BattleworldThroneSilhouette emeraldFlare={0.9} />
-              <rect width={1920} height={1080} fill="rgba(12, 8, 6, 0.55)" />
+              <MacroRadialBackdrop innerColor="#F97316" midColor="#241008" outerColor="#080506" innerOpacity={0.38} />
               <DoomMaskMacroRig eyeIgniteProgress={0.98} rimColor="#F97316" />
             </>
           )}
@@ -1846,6 +2330,7 @@ const Beat39DoomKillsThanos: React.FC<{durationInFrames: number}> = ({durationIn
 
 const Beat40BlackPantherGauntlet: React.FC<{durationInFrames: number}> = ({durationInFrames}) => {
   const f = useCurrentFrame();
+  const smoothRimColor = interpolateColors(0.5 + 0.5 * Math.sin(f * 0.08), [0, 1], ['#F97316', '#FACC15']);
   return (
     <ProceduralBeatShell
       themeId="rebellion_orange"
@@ -1862,7 +2347,7 @@ const Beat40BlackPantherGauntlet: React.FC<{durationInFrames: number}> = ({durat
           ) : (
             <>
               <CrimsonStormCloudsBG intensity={1.2} />
-              <SilhouettedSkylineAndCliff rimColor={f % 20 < 10 ? '#FACC15' : '#F97316'} />
+              <SilhouettedSkylineAndCliff rimColor={smoothRimColor} heroVariant="panther_gauntlet" />
             </>
           )}
         </>
@@ -1901,17 +2386,38 @@ const Beat42OmnipotenceStrippedAndConfession: React.FC<{durationInFrames: number
         if (isConfession) {
           return (
             <>
-              <LibraryOfWorldsProceduralBG revealRabum={false} shardGlow={0.25} />
-              <rect width={1920} height={1080} fill="rgba(4, 7, 12, 0.55)" />
+              <MacroRadialBackdrop innerColor="#64748B" midColor="#0B1018" outerColor="#04060A" innerOpacity={0.28} />
               <DoomMaskMacroRig eyeIgniteProgress={0.18} rimColor="#64748B" />
             </>
           );
         }
-        if (subIdx % 3 === 0) return <IvoryKingsMonolithRig shatterProgress={drainP} />;
-        if (subIdx % 3 === 1) return <MakerClashLayer mode="cellar_core" />;
+        const mod = subIdx % 3;
+        if (mod === 0) {
+          return (
+            <>
+              <MakerClashLayer mode="cellar_core" />
+              <RealityFractureOverlay
+                progress={0.25 + drainP * 0.7}
+                color="#E2E8F0"
+                coreColor="#FFFFFF"
+                crackPaths={[
+                  'M 340 240 L 620 420 L 960 660',
+                  'M 1580 260 L 1280 440 L 960 660',
+                ]}
+              />
+            </>
+          );
+        }
+        if (mod === 1) {
+          return (
+            <g transform="translate(960, 540) scale(1.42) translate(-960, -610)">
+              <MakerClashLayer mode="cellar_core" />
+            </g>
+          );
+        }
         return (
           <>
-            <CrimsonStormCloudsBG intensity={1.1} />
+            <MacroRadialBackdrop innerColor="#F97316" midColor="#1F1009" outerColor="#06070B" innerOpacity={0.34} />
             <DoomMaskMacroRig eyeIgniteProgress={Math.max(0.15, 0.9 - drainP * 0.6)} rimColor="#F97316" />
           </>
         );
@@ -1933,6 +2439,7 @@ const Beat43MultiverseReborn: React.FC<{durationInFrames: number}> = ({durationI
   <ProceduralBeatShell
     themeId="epilogue_dawn"
     durationInFrames={durationInFrames}
+    fadeInFrames={10}
     cutLen={134}
     leakColor="#10B981"
     renderSvg={(subIdx) => (
@@ -1962,11 +2469,24 @@ const Beat44HealedVictorBalcony: React.FC<{durationInFrames: number}> = ({durati
     durationInFrames={durationInFrames}
     cutLen={147}
     leakColor="#FDE68A"
-    renderSvg={(subIdx) => (
-      <g transform={subIdx % 2 === 1 ? 'translate(960, 540) scale(1.36) translate(-960, -680)' : undefined}>
-        <EpilogueDawnAndPillars mode="victor_balcony" />
-      </g>
-    )}
+    renderSvg={(subIdx) => {
+      const mod = subIdx % 3;
+      if (mod === 1) {
+        return (
+          <g transform="translate(960, 540) scale(1.36) translate(-960, -680)">
+            <EpilogueDawnAndPillars mode="victor_balcony" />
+          </g>
+        );
+      }
+      if (mod === 2) {
+        return (
+          <g transform="translate(960, 540) scale(1.75) translate(-960, -590)">
+            <EpilogueDawnAndPillars mode="victor_balcony" />
+          </g>
+        );
+      }
+      return <EpilogueDawnAndPillars mode="victor_balcony" />;
+    }}
     hud={<EditorialBadgeHTML kicker="LATVERIA // DAWN" label="THE SCARS ARE GONE" accent="#10B981" />}
   />
 );
@@ -2006,23 +2526,39 @@ const Beat46FullCircleVerdict: React.FC<{durationInFrames: number}> = ({duration
       durationInFrames={durationInFrames}
       cutLen={143}
       leakColor="#E63946"
-      renderSvg={(subIdx) => (
-        <>
-          <CrimsonStormCloudsBG intensity={1.15} strobeFrame={48} />
-          {subIdx % 2 === 0 ? (
+      renderSvg={(subIdx) => {
+        const mod = subIdx % 4;
+        if (mod === 0) {
+          return (
             <>
+              <CrimsonStormCloudsBG intensity={1.15} strobeFrame={48} />
               <ProceduralCollidingEarth x={1080} y={295} radius={260} descentProgress={0.42 + p * 0.35} />
               <SilhouettedSkylineAndCliff rimColor="#E63946" />
             </>
-          ) : (
-            <DoomMaskMacroRig eyeIgniteProgress={0.88} rimColor="#E63946" />
-          )}
-        </>
-      )}
+          );
+        }
+        if (mod === 1) {
+          return (
+            <>
+              <MacroRadialBackdrop innerColor="#E63946" midColor="#1C090D" outerColor="#05070B" innerOpacity={0.38} />
+              <DoomMaskMacroRig eyeIgniteProgress={0.88} rimColor="#E63946" />
+            </>
+          );
+        }
+        if (mod === 2) {
+          return (
+            <>
+              <CrimsonStormCloudsBG intensity={1.05} />
+              <TactileTriggerMacro thumbPressProgress={0.4 + p * 0.45} tremorAmp={4.2} />
+            </>
+          );
+        }
+        return <WarRoomHologramEnv collisionProgress={0.78 + p * 0.18} showDetonator hologramTint="#E63946" />;
+      }}
       hud={
         <>
           <EditorialBadgeHTML kicker="PICK AGAIN IN THE COMMENTS" label="VILLAIN OR ONLY MAN BRAVE ENOUGH?" accent="#E63946" />
-          <EightHourClockHUD timeText="00:00:01" sublabel="FINAL VERDICT" accent="#E63946" />
+          <EightHourClockHUD timeText="00:00:01" sublabel="FINAL VERDICT" accent="#E63946" pulseTime />
         </>
       }
     />
