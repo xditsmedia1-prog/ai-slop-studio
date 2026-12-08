@@ -1,6 +1,8 @@
 import { Doom25DEssayV2, DOOM_V2_TOTAL_FRAMES } from "./compositions/Doom25DEssayV2";
 import { DoomPoc10s, DOOM_POC_10S_FRAMES } from "./compositions/DoomPoc10s";
 import { SecretWarsEssay, SECRET_WARS_TOTAL_FRAMES } from "./compositions/SecretWarsEssay";
+import { SecretWarsPart1, SECRET_WARS_PART1_TOTAL_FRAMES } from "./compositions/SecretWarsPart1";
+import { SecretWarsPart2, SECRET_WARS_PART2_TOTAL_FRAMES } from "./compositions/SecretWarsPart2";
 import React from "react";
 import { Composition } from "remotion";
 import { MasterTalkingHead } from "./compositions/MasterTalkingHead";
@@ -169,6 +171,22 @@ export const Root: React.FC = () => (
         id="SecretWarsEssay"
         component={SecretWarsEssay}
         durationInFrames={SECRET_WARS_TOTAL_FRAMES}
+        fps={30}
+        width={1920}
+        height={1080}
+      />
+      <Composition
+        id="SecretWarsPart1"
+        component={SecretWarsPart1}
+        durationInFrames={SECRET_WARS_PART1_TOTAL_FRAMES}
+        fps={30}
+        width={1920}
+        height={1080}
+      />
+      <Composition
+        id="SecretWarsPart2"
+        component={SecretWarsPart2}
+        durationInFrames={SECRET_WARS_PART2_TOTAL_FRAMES}
         fps={30}
         width={1920}
         height={1080}
