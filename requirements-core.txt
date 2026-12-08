@@ -1,0 +1,7 @@
+# Core Python pipeline dependencies (CPU talking-head analysis, audio mastering, Film Gate QA)
+numpy>=2.0
+scipy>=1.14
+opencv-python>=4.10
+matplotlib>=3.9
+pillow>=10.0
+faster-whisper>=1.1

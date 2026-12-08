@@ -1,0 +1,6 @@
+# Optional GPU / matte segmentation & background removal dependencies
+-r requirements-core.txt
+torch>=2.4
+onnxruntime>=1.19
+rembg>=2.0
+mediapipe>=0.10

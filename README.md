@@ -66,14 +66,14 @@ flowchart LR
 
 | Path | Role |
 |---|---|
-| `studio_server.py` | Local Python HTTP Workbench server (`127.0.0.1:8788`) serving UI, SFX audio, workspace inventory APIs, live BGM preview synthesis, and safe preflight checks (`tsc --noEmit`, `copy_style.mjs check`). |
-| `studio_picker.html` | 5-tab Interactive Workbench Portal UI for configuring stacks, auditioning BGM & categorized CC0/synth SFX, browsing skills/compositions, and generating PowerShell CLI recipes. |
+| `studio_server.py` | Loopback-hardened local HTTP Workbench server (`127.0.0.1:8788`) enforcing `Host`/same-origin `Origin`/`Sec-Fetch-Site` checks, `application/json` `Content-Type`, 256 KB body cap, strict config schema validation, atomic writes, and 60s–90s subprocess timeouts. |
+| `studio_picker.html` | 5-tab Interactive Workbench Portal UI for configuring the 6 production tracks, palettes, Film Gate thresholds, delivery presets, auditioning BGM & SFX, browsing skills/compositions, and generating PowerShell CLI recipes. |
 | `launch_picker.bat` | Windows one-click launcher that invokes `py -3.14 studio_server.py` (with `python` fallback). |
-| `pipeline_config.json` | Active pipeline & visual configuration file read by `pipeline/run_pipeline.py` and synced cleanly by `studio_picker.html`. |
-| `pipeline/` | Python & Node production scripts (`run_pipeline.py`, `analyze_talking_head.py`, `segment_speaker.py`, `audio_master.py`, `copy_style.mjs`, `prep_voiceover.py`, `local_tts.py`, `prepare_episode.py`, `prepare_doom_v3.py`, `cutout_doom_art.py`, `review_video.py`, `quality_gate.py`). |
+| `pipeline_config.json` | Active pipeline & visual configuration file read by `pipeline/run_pipeline.py` and validated atomically by `studio_server.py`. |
+| `pipeline/` | Python & Node production scripts (`run_pipeline.py`, `analyze_talking_head.py`, `segment_speaker.py`, `audio_master.py`, `copy_style.mjs`, `prep_voiceover.py`, `local_tts.py`, `prepare_episode.py`, `prepare_doom_v3.py`, `split_secret_wars_parts.py`, `cutout_doom_art.py`, `review_video.py`, `quality_gate.py`). |
 | `pipeline/lib/` | Core reusable libraries: `yunet_face_detector.py`, `openshorts_split_layout.py`, `openshorts_active_speaker.py`, `huashu_film_gate.py`, `frame_sampler.py`, `gpu_decode.py`. |
 | `pipeline/models/` | Bundled ONNX model (`face_detection_yunet_2023mar.onnx`). |
-| `pipeline/sfx/` | Curated CC0 OGG Vorbis bank (`manifest.json`) + `kit/` + `cinematic/` WAV foley across 13 subfolders (`ambience`, `cinematic`, `click`, `ding`, `glitch`, `impact`, `kit`, `pop`, `riser`, `tick`, `transition`, `typing`, `ui-blip`, `whoosh`). |
+| `pipeline/sfx/` | Curated CC0 OGG Vorbis bank (`manifest.json`) + `kit/` + `cinematic/` WAV foley across 14 subfolders (`ambience`, `cinematic`, `click`, `ding`, `glitch`, `impact`, `kit`, `pop`, `riser`, `tick`, `transition`, `typing`, `ui-blip`, `whoosh`). |
 | `remotion-engine/` | Remotion 4.x workspace (`src/Root.tsx`, `render.mjs`, `render_anidoodle_bgm.mjs`, `render_nocturne.mjs`, `@remotion/noise`, `@remotion/paths`, `@remotion/motion-blur`, `.agents/skills/`). |
 | `remotion-engine/src/` | Visual modules: `editorial/`, `explainer25d/` (`Stage25DPro.tsx`, `ProceduralBackgrounds.tsx`, `SecretWarsHUD.tsx`), `toon3d/`, `anidoodle/`, `components/`, `compositions/`, `hooks/`, `theme/`. |
 | `skill/` | Scoped agent skill definitions (`SKILL.md`, `cinematic-motion-bg/SKILL.md`, `visual-qa-director/SKILL.md`, etc.) and technical craft/audio reference manuals. |
@@ -92,8 +92,8 @@ Anti-Slop Studio supports six primary production tracks, each selectable as a on
 
 | Mode | Aspect & FPS | Audio Target | Core Visual Engine | Primary Composition / Pattern |
 |---|---|---|---|---|
-| **1. Talking-Head Editorial** | `9:16` (`1080x1920`) @ `30fps` | `-16.0 LUFS / <= -4 dBFS` | `editorial/` + `anidoodle/` + `segment_speaker.py` | `MasterTalkingHead` + `run_pipeline.py` |
-| **2. Pure-Code Procedural Comic** | `16:9` (`1920x1080`) @ `30fps` | `-14.0 LUFS / -1.0 dBTP` | `Stage25DPro` + `ProceduralBackgrounds` (`@remotion/noise`, `@remotion/paths`, multi-plane cel-shaded art, `FilmGrainAndLightLeak`) | `SecretWarsEssay` (`cinematic-motion-bg` + `visual-qa-director`) |
+| **1. Talking-Head Editorial** | `9:16` (`1080x1920`) @ `30fps` | `reels_shortform` (`-14.0 LUFS / -1.0 dBTP`) | `editorial/` + `anidoodle/` + `segment_speaker.py` (GrabCut) | `MasterTalkingHead` + `run_pipeline.py` |
+| **2. Pure-Code Procedural Comic** | `16:9` (`1920x1080`) @ `30fps` | `youtube_longform` (`-14.0 LUFS / -1.0 dBTP`) | `Stage25DPro` + `ProceduralBackgrounds` (`@remotion/noise`, `@remotion/paths`, multi-plane cel-shaded art, `FilmGrainAndLightLeak`) | `SecretWarsPart1`, `SecretWarsPart2` & `SecretWarsEssay` (`split_secret_wars_parts.py` + `cinematic-motion-bg` + `visual-qa-director`) |
 | **3. 16:9 2.5D Matte Essay** | `16:9` (`1920x1080`) @ `30fps` | `-14.0 LUFS / -1.0 dBTP` | `explainer25d/` (`Stage25D`, connected rigs, `#0D1015` outlines) | `Doom25DEssayV2` (`remotion-25d-video-essay`) |
 | **4. Hybrid Illustrated Parallax** | `16:9` (`1920x1080`) @ `30fps` | `-14.0 LUFS / -1.0 dBTP` | `cutout_doom_art.py` RGBA defringed PNG cutouts + `ParallaxStage25D` | `DoomPoc10s` |
 | **5. Cinema 3D / Toon Documentary** | `16:9` (`1920x1080`) @ `30fps` | `-14.0 LUFS / -1.0 dBTP` | `toon3d/` (`Cinema3DStage`, `N8AOPostPass`, `PMREM`, Bloom, `CartoonFacePlane`, `<GLBProp>`) | `DoomCollectorEssay` (`cartoon-3d-documentary`) |
@@ -112,27 +112,29 @@ py -3.14 studio_server.py
 ```
 
 ### Workbench Tabs (`studio_picker.html`)
-1. **Tab 1 — `01 · Modes & Stacks`:** Switch between all 5 production modes, choose `9:16` / `16:9` / `1:1` + `24/30/60 fps`, configure `MasterTalkingHead` vs `Doom25DEssayV2` target compositions, dial YuNet EMA smoothing / GrabCut vs SAM2 2.5D depth cutout / Faster-Whisper model (`tiny.en`, `base.en`, `small.en`), and configure IndexTTS-2.5 vs external TTS / mic sources.
-2. **Tab 2 — `02 · Visual Stack & Palettes`:** Visually select from the 5 custom reference typography systems, 8 Huashu-compliant matte palettes with a live hex swatch inspector, 6 Anidoodle procedural canvases, 4 caption styles, and Film Gate thresholds (`minFastMotionRatio`, `maxSlopBluePurpleShare`).
+1. **Tab 1 — `01 · Modes & Stacks`:** Switch between all 6 production tracks, choose `9:16` / `16:9` / `1:1` + `24/30/60 fps`, select target Remotion compositions (`MasterTalkingHead`, `SecretWarsPart1`, `SecretWarsPart2`, `SecretWarsEssay`, `Doom25DEssayV2`, `DoomPoc10s`, `DoomCollectorEssay`, `StyleShowcase`) for the CLI Builder, dial YuNet EMA smoothing / GrabCut 2.5D behind-speaker cutout (`depthCutout`) / Faster-Whisper model (`tiny.en`, `base.en`, `small.en`).
+2. **Tab 2 — `02 · Visual Stack & Palettes`:** Visually select from the 5 custom reference typography systems, 8 Huashu-compliant matte palettes with a live hex swatch inspector, 6 Anidoodle procedural canvases, 4 caption styles, and all 3 Film Gate thresholds (`minFastMotionRatio`, `maxBlankRunSec`, `maxSlopBluePurpleShare`).
 3. **Tab 3 — `03 · Audio, SFX & BGM`:**
    - **Offline Anidoodle BGM Synthesizer:** Choose `cinematic`, `orchestral`, `ambient`, or `chiptune`, adjust seed and preview duration (`10–60s`), and click **Synthesize & Audition WAV** to render and play a real 48 kHz stereo preview directly inside the browser.
-   - **4-Stem Cinema Mastering Controls:** Toggle LUFS target presets (`-14.0 LUFS / -1.0 dBTP` YouTube vs `-16.0 LUFS / -4.0 dBFS` Mobile), music ducking, SFX cue placement, beat sync, and `--cinematic-score` felt-piano fallback.
-   - **Categorized SFX Soundboard:** Dynamically filter, search, and audition every bundled `.ogg` / `.wav` asset across all `pipeline/sfx/` folders (`kit`, `cinematic`, `impact`, `riser`, `transition`, `pop`, `click`, `ding`, `glitch`, `typing`, `ui-blip`, `whoosh`, `ambience`).
+   - **4-Stem Cinema Mastering Controls:** Select `audio.deliveryPreset` (`reels_shortform`, `youtube_longform`, `broadcast_safe`, or custom `null`), SFX kit (`audio.sfxKit`), music ducking, SFX cue placement, and beat sync.
+   - **Categorized SFX Soundboard:** Dynamically filter, search, and audition every bundled `.ogg` / `.wav` asset across all `pipeline/sfx/` folders (`ambience`, `cinematic`, `click`, `ding`, `glitch`, `impact`, `kit`, `pop`, `riser`, `tick`, `transition`, `typing`, `ui-blip`, `whoosh`).
 4. **Tab 4 — `04 · Compositions & Skills`:** Live inspector reading `remotion-engine/src/Root.tsx` and `skill/**/SKILL.md` so you can set active Remotion targets, copy per-composition render commands, and check every skill's exact trigger boundary.
-5. **Tab 5 — `05 · Preflight & CLI Builder`:** Live probe of Python, Node, FFmpeg/FFprobe, `node_modules`, and optional external tools (`D:\tools\index-tts`, `H:\viral radar`); safe buttons to run `tsc --noEmit` and `copy_style.mjs check`; and a live hydrated 7-workflow PowerShell CLI generator.
+5. **Tab 5 — `05 · Preflight & CLI Builder`:** Live probe of Python, Node, FFmpeg/FFprobe, `node_modules`, and optional external tools (`D:\tools\index-tts`, `H:\viral radar`); safe buttons to run `tsc --noEmit` and `copy_style.mjs check`; and a live hydrated 7-workflow PowerShell CLI generator (including `split_secret_wars_parts.py` and `local_tts.py`).
 6. **Sticky Bottom Dock + JSON Drawer:** Displays the live active stack summary, **Reset Default**, **Inspect JSON** (slide-up live `pipeline_config.json` viewer), **Copy Active CLI**, and **Save `pipeline_config.json`**.
 
-### Server HTTP API Endpoints (`studio_server.py`)
+### Server HTTP API Endpoints & Loopback Security (`studio_server.py`)
+
+`studio_server.py` binds exclusively to `127.0.0.1` (default port `8788`). Every request validates `Host` (`127.0.0.1:<port>` or `localhost:<port>`), and every `POST` route enforces `Sec-Fetch-Site` (rejecting `cross-site`), exact same-origin `Origin`, `Content-Type: application/json`, a `262,144`-byte (`256 KB`) `Content-Length` cap, atomic temp-file + `os.replace()` writes, and explicit `60s`–`90s` subprocess timeouts with clean JSON errors (`400`/`403`/`413`/`415`/`504`) and zero stack-trace leakage.
 
 | Method & Route | Purpose |
 |---|---|
 | `GET /api/config` | Returns current `pipeline_config.json` contents. |
-| `POST /api/config` | Persists edited configuration back to `pipeline_config.json`. |
+| `POST /api/config` | Validates payload against strict config schema and atomically persists `pipeline_config.json`. |
 | `GET /api/workspace-info` | Dynamically scans `skill/**/SKILL.md`, `remotion-engine/src/Root.tsx`, `pipeline/sfx/` + `manifest.json`, `output/studio_bgm_previews/*.wav`, and environment binaries. |
 | `GET /api/showcase-still` | Serves `output/showcase_preview/styleshowcase_still.jpg` when rendered. |
-| `POST /api/bgm/preview` | Runs `node render_anidoodle_bgm.mjs` (`10–60s`, seedable) into `output/studio_bgm_previews/` and returns the playable WAV path. |
-| `POST /api/preflight/tsc` | Runs `npx.cmd tsc --noEmit` inside `remotion-engine/` and returns exit code + stdout/stderr (no video renders). |
-| `POST /api/preflight/tools` | Runs `node pipeline/copy_style.mjs check` and returns toolchain readiness output. |
+| `POST /api/bgm/preview` | Runs `node render_anidoodle_bgm.mjs` (`10–60s`, seedable, 60s timeout, atomic WAV replace) into `output/studio_bgm_previews/` and returns the playable WAV path. |
+| `POST /api/preflight/tsc` | Runs `npx.cmd tsc --noEmit` inside `remotion-engine/` (90s timeout) and returns exit code + stdout/stderr (no video renders). |
+| `POST /api/preflight/tools` | Runs `node pipeline/copy_style.mjs check` (60s timeout) and returns toolchain readiness output. |
 
 ---
 
@@ -163,7 +165,9 @@ Inspect or render any composition defined in `remotion-engine/src/Root.tsx`:
 
 | Composition ID | Resolution & FPS | Duration / Metadata | Description |
 |---|---|---|---|
-| `SecretWarsEssay` | `1920x1080` @ `30fps` | `41,472 frames` (`23m 02.4s`) | Pure-code procedural motion-graphics & cel-shaded graphic-novel documentary (`Stage25DPro`, `ProceduralBackgrounds`, `SecretWarsHUD`, Whisper-locked cuts, BGM silence drops). |
+| `SecretWarsPart1` | `1920x1080` @ `30fps` | `23,360 frames` (`12m 58.7s`) | Secret Wars Part 1 split composition (`split_secret_wars_parts.py` sample-exact VO/BGM split). |
+| `SecretWarsPart2` | `1920x1080` @ `30fps` | `17,760 frames` (`9m 52.0s`) | Secret Wars Part 2 split composition (`split_secret_wars_parts.py` sample-exact VO/BGM split). |
+| `SecretWarsEssay` | `1920x1080` @ `30fps` | `41,472 frames` (`23m 02.4s`) | Full pure-code procedural motion-graphics & cel-shaded graphic-novel documentary (`Stage25DPro`, `ProceduralBackgrounds`, `SecretWarsHUD`, Whisper-locked cuts, BGM silence drops). |
 | `MasterTalkingHead` | `1080x1920` @ `30fps` (dynamic via `calculateMetadata`) | Dynamic (`durationInSeconds * fps`) | Main talking-head reel & editorial typographic engine driven by `masterPropsSchema` (`remotion_props.json`). |
 | `StyleShowcase` | `1920x1600` @ `30fps` | `90 frames` (`3.0s`) | Composite style sheet showcasing all 5 custom typography systems and palettes. |
 | `DoomCollectorEssay` | `1920x1080` @ `30fps` | Dynamic (`durationInSeconds * 30`, default `300`) | Cinema 3D (`Cinema3DStage` + N8AO + PMREM + `<GLBProp>`) shot-driven documentary composition. |
@@ -177,13 +181,15 @@ Inspect or render any composition defined in `remotion-engine/src/Root.tsx`:
 ## Prerequisites & Environment Setup
 
 ### Core Requirements
-- **Python 3.14** (invoked via `py -3.14` on Windows) with:
-  - `opencv-python`, `numpy`, `scipy`, `matplotlib`, `pillow`, `faster-whisper`
-- **Node.js 20+** and **npm**
-- **FFmpeg & FFprobe** on `PATH` (e.g., `winget install --id Gyan.FFmpeg`)
+- **Python 3.14** (invoked via `py -3.14` on Windows)
+  - **Core (`requirements-core.txt`):** `numpy>=2.0`, `scipy>=1.14`, `opencv-python>=4.10`, `matplotlib>=3.9`, `pillow>=10.0`, `faster-whisper>=1.1`
+  - **Dev / QA (`requirements-dev.txt`):** `pytest>=8.0`, `pytest-cov>=5.0`, `ruff>=0.6` *(standard-library `unittest` runs with zero extra packages)*
+- **Node.js 20+** and **npm** (Remotion 4.x workspace, `pipeline/copy_style.mjs`, `remotion-engine/render_anidoodle_bgm.mjs`)
+- **FFmpeg & FFprobe** on `PATH` (e.g., `winget install --id Gyan.FFmpeg` — required for 48 kHz PCM decode/mux, EBU R128 loudness probing, contact sheets, and ProRes 4444 alpha encoding)
 
-Install Remotion & Three.js packages:
+Install Python core requirements and Remotion packages:
 ```powershell
+py -3.14 -m pip install -r requirements-core.txt
 cd "D:\Github repo audits\anti-slop-studio\remotion-engine"
 npm.cmd install
 ```
@@ -194,10 +200,33 @@ node pipeline/copy_style.mjs check
 cd remotion-engine && npx.cmd tsc --noEmit
 ```
 
-### Optional Local Extensions
+### Optional Local Extensions & Dependency Profiles
+- **Optional GPU / Matte (`requirements-gpu.txt`):** `torch>=2.4`, `onnxruntime>=1.19`, `rembg>=2.0`, `mediapipe>=0.10`
+- **Optional TTS Drivers (`requirements-tts.txt`):** `edge-tts>=7.0`, `sounddevice>=0.5`, `mutagen>=1.47`
 - **`D:\tools\index-tts` (env `INDEX_TTS_DIR`):** Isolated `uv` environment for local unlimited emotional voice cloning with `IndexTTS-2.5`.
 - **`H:\viral radar` (env `VIRAL_RADAR_DIR`):** Topic gap discovery (`last30days.py`), hook scoring (`hookscore.py`), and slop humanizer (`humanize.py` / `detect.py`).
-- **GPU SAM 2.1 (`cutoutBackend: "sam2"`):** Optional high-precision talking-head alpha matte backend (falls back seamlessly to zero-download YuNet-seeded GrabCut).
+
+### Feature Status: Wired vs. Optional
+
+| Feature / Subsystem | Status | Wiring Details |
+|---|---|---|
+| YuNet EMA face tracking & quiet-quadrant cue layout | **Wired** | `run_pipeline.py` -> `analyze_talking_head.py` (`talkingHead.smoothEma`, `talkingHead.whisperModel`, `visualSystem.editorialPreset`, `motionAndArt.proceduralEngine`) |
+| OpenShorts dual-speaker split layout | **Wired (Automatic)** | Auto-engaged by `analyze_talking_head.py` when two active speakers are confirmed |
+| 2.5D behind-speaker alpha matte (`speaker_alpha.mov`) | **Wired (GrabCut)** | Enabled via `talkingHead.depthCutout: true` in `run_pipeline.py` -> `segment_speaker.py` (YuNet-seeded GrabCut) |
+| 4-stem cinema audio mastering & EBU R128 loop | **Wired** | `run_pipeline.py` forwards `audio.deliveryPreset` (`youtube_longform`, `reels_shortform`, `broadcast_safe`), `targetLufs`, `truePeakLimit`, `musicDuckDb`, `sfxKit`, `beatSync`, `enableSfx`, `musicPath`, and validated timeline `--props` to `audio_master.py` |
+| Huashu Anti-Slop Film Gate QA | **Wired** | `run_pipeline.py` -> `quality_gate.py` forwards `minFastMotionRatio`, `maxBlankRunSec`, `maxSlopBluePurpleShare` and records `qualityGateVerdict` in `pipeline_status.json` |
+| Workbench live BGM audition & preflight checks | **Wired** | `studio_server.py` `/api/bgm/preview`, `/api/preflight/tsc`, `/api/preflight/tools`, `/api/config` |
+| Felt-piano procedural fallback (`--cinematic-score`) | **Optional CLI Flag** | Pass `--cinematic-score` directly to `pipeline/audio_master.py` when no `--music` stem is supplied |
+| GPU SAM 2.1 / `rembg` / `IndexTTS-2.5` / `viral-radar` | **Optional Extension** | Standalone scripts (`local_tts.py`, `prep_voiceover.py`) and optional `requirements-gpu.txt` / `requirements-tts.txt` |
+
+### Audio Delivery Presets (`pipeline_config.json` & `audio_master.py`)
+
+| Preset Name | Target Integrated Loudness | True Peak Ceiling | Typical Target |
+|---|---|---|---|
+| `reels_shortform` *(default)* | `-14.0 LUFS` | `-1.0 dBTP` | Vertical 9:16 Reels & Shorts |
+| `youtube_longform` | `-14.0 LUFS` | `-1.0 dBTP` | 16:9 Essays & Documentaries |
+| `broadcast_safe` | `-16.0 LUFS` | `-2.0 dBTP` | Conservative / Broadcast-safe headroom |
+| `null` (Custom) | Uses `audio.targetLufs` | Uses `audio.truePeakLimit` | Custom loudness override |
 
 ---
 
@@ -345,11 +374,12 @@ Indexed via `pipeline/sfx/manifest.json` (`CC0 1.0` OGG Vorbis 48 kHz + procedur
 
 ## `pipeline_config.json` Schema Reference
 
+Validated strictly by `studio_server.py` on `POST /api/config`:
+
 ```json
 {
-  "name": "Editorial Anti-Slop Custom Pick",
+  "name": "Editorial Anti-Slop Default",
   "project": { "aspect": "9:16", "width": 1080, "height": 1920, "fps": 30 },
-  "workflow": { "mode": "talking-head", "composition": "MasterTalkingHead" },
   "talkingHead": {
     "reframeMode": "single_track",
     "smoothEma": 0.18,
@@ -380,11 +410,14 @@ Indexed via `pipeline/sfx/manifest.json` (`CC0 1.0` OGG Vorbis 48 kHz + procedur
     "enableSfx": true,
     "sfxKit": "kit",
     "beatSync": true,
-    "cinematicScore": false,
-    "bgmStyle": "cinematic",
-    "bgmSeed": 42,
-    "targetLufs": -16,
-    "truePeakLimit": -4,
+    "deliveryPreset": "reels_shortform",
+    "deliveryPresets": {
+      "youtube_longform": { "targetLufs": -14.0, "truePeakLimit": -1.0 },
+      "reels_shortform": { "targetLufs": -14.0, "truePeakLimit": -1.0 },
+      "broadcast_safe": { "targetLufs": -16.0, "truePeakLimit": -2.0 }
+    },
+    "targetLufs": -14.0,
+    "truePeakLimit": -1.0,
     "musicDuckDb": -14,
     "musicPath": null
   },
@@ -393,15 +426,9 @@ Indexed via `pipeline/sfx/manifest.json` (`CC0 1.0` OGG Vorbis 48 kHz + procedur
     "minFastMotionRatio": 0.035,
     "maxBlankRunSec": 0.3,
     "maxSlopBluePurpleShare": 0.3
-  },
-  "voiceover": {
-    "engine": "indextts25",
-    "refVoicePath": "assets/ref_voice.wav"
   }
 }
 ```
-
-*(Note: `workflow` and extra `audio.bgmStyle` / `audio.bgmSeed` / `audio.cinematicScore` fields are backward compatible with `pipeline/run_pipeline.py` and `MasterTalkingHead`.)*
 
 ---
 

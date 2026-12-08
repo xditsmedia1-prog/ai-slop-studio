@@ -36,8 +36,23 @@
     "enableSfx": true,
     "sfxKit": "kit",
     "beatSync": true,
-    "targetLufs": -16,
-    "truePeakLimit": -4,
+    "deliveryPreset": "reels_shortform",
+    "deliveryPresets": {
+      "youtube_longform": {
+        "targetLufs": -14.0,
+        "truePeakLimit": -1.0
+      },
+      "reels_shortform": {
+        "targetLufs": -14.0,
+        "truePeakLimit": -1.0
+      },
+      "broadcast_safe": {
+        "targetLufs": -16.0,
+        "truePeakLimit": -2.0
+      }
+    },
+    "targetLufs": -14.0,
+    "truePeakLimit": -1.0,
     "musicDuckDb": -14,
     "musicPath": null
   },

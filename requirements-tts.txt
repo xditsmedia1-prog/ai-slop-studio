@@ -1,0 +1,5 @@
+# Voiceover & TTS driver dependencies (Edge TTS + local audio inspection; IndexTTS-2.5 via INDEX_TTS_DIR)
+-r requirements-core.txt
+edge-tts>=7.0
+sounddevice>=0.5
+mutagen>=1.47

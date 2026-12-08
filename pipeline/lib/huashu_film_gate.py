@@ -143,8 +143,34 @@ def to3(M):
     return np.vstack([M, [0, 0, 1]]) if M is not None else np.eye(3)
 
 
+def detect_cuts(F16, d, loc, cross_min_thresh=5.5, persist_frames=6, min_spacing=5):
+    """Detect cut_like frames and deduplicated cut boundaries with 6-frame cross-boundary persistence."""
+    n = len(F16)
+    cut_like = np.zeros(n - 1, bool)
+    for i in range(n - 1):
+        lo, hi = max(0, i - 6), min(n - 1, i + 7)
+        nb = np.concatenate([d[lo:i], d[i + 1:hi]])
+        med = np.median(nb) if len(nb) else 0
+        if d[i] >= max(8.0, 3 * med + 2) and loc[i] >= 0.6 * d[i]:
+            # 6-frame cross-boundary temporal persistence guard: reject brief flashes/strobes
+            pre_idxs = range(max(0, i - (persist_frames - 1)), i + 1)
+            post_idxs = range(i + 1, min(n, i + 1 + persist_frames))
+            cross_min = min(float(np.abs(F16[p] - F16[q]).mean()) for p in pre_idxs for q in post_idxs)
+            if cross_min >= cross_min_thresh:
+                cut_like[i] = True
+    cut = cut_like & ~np.concatenate([[False], cut_like[:-1]])
+    # Enforce minimum spacing between consecutive cuts
+    last_cut = -min_spacing - 5
+    for idx in np.where(cut)[0]:
+        if idx - last_cut < min_spacing:
+            cut[idx] = False
+        else:
+            last_cut = int(idx)
+    return cut_like, cut
+
+
 # ---------------------------------------------------------------- 主分析
-def analyze(path, sub_band=None, vertical="auto", template=None, verbose=False):
+def analyze(path, sub_band=None, vertical="auto", template=None, verbose=False, max_blank_run=0.3):
     F, (W0, H0, dur) = decode_gray(path)
     is_vert = (H0 > W0) if vertical == "auto" else (vertical == "yes")
     if sub_band is None:
@@ -197,26 +223,7 @@ def analyze(path, sub_band=None, vertical="auto", template=None, verbose=False):
     # --- 硬切
     # cut_like：所有「整帧突变、且不能用相机运动解释」的帧（含多帧的瓦片/像素/甩切转场）——统计运动时全部排除
     # cut：连续的 cut_like 只取第一帧，用来数切点、分镜头
-    cut_like = np.zeros(n - 1, bool)
-    for i in range(n - 1):
-        lo, hi = max(0, i - 6), min(n - 1, i + 7)
-        nb = np.concatenate([d[lo:i], d[i + 1:hi]])
-        med = np.median(nb) if len(nb) else 0
-        if d[i] >= max(8.0, 3 * med + 2) and loc[i] >= 0.6 * d[i]:
-            # Cross-Boundary Temporal Persistence: reject blinking LEDs / single-frame flashes
-            pre_idxs = range(max(0, i - 2), i + 1)
-            post_idxs = range(i + 1, min(n, i + 7))
-            min_cross = min(float(np.abs(F16[p] - F16[q]).mean()) for p in pre_idxs for q in post_idxs)
-            if min_cross >= 5.5:
-                cut_like[i] = True
-    cut = cut_like & ~np.concatenate([[False], cut_like[:-1]])
-    # Enforce minimum 5-frame spacing between consecutive cuts
-    last_cut = -10
-    for idx in np.where(cut)[0]:
-        if idx - last_cut < 5:
-            cut[idx] = False
-        else:
-            last_cut = int(idx)
+    cut_like, cut = detect_cuts(F16, d, loc)
 
     # --- 交叉淡化：端点差异大、中间每帧变化都温和、中间帧是两端的线性混合
     diss = []                               # (a, b, center)
@@ -274,7 +281,7 @@ def analyze(path, sub_band=None, vertical="auto", template=None, verbose=False):
         shots = [(0, n)]
     trans = cut_like | in_diss
     n_cut, n_diss = int(cut.sum()), len(diss)
-    blank_runs = blank_frames(F, cut_like, in_diss)
+    blank_runs = blank_frames(F, cut_like, in_diss, min_s=min(BLANK_MIN_S, max_blank_run))
 
     # --- 运动分布（排除转场帧）
     mv = np.where(trans, np.nan, d)
@@ -509,8 +516,8 @@ BLANK_GRAD, BLANK_FRAC = 24.0, 0.002   # 空帧：梯度 > 24 的像素不到 0.
 BLANK_EDGE_S, BLANK_MIN_S = 0.5, 0.3   # 去掉首尾各 0.5 秒；连续 ≥0.3 秒才算
 
 
-def blank_frames(F, cut_like, in_diss):
-    """中段近乎纯色的空画面：[(起, 止) 秒]，只列 ≥ BLANK_MIN_S 的段。
+def blank_frames(F, cut_like, in_diss, min_s=BLANK_MIN_S):
+    """中段近乎纯色的空画面：[(起, 止) 秒]，只列 ≥ min_s 的段。
     按边缘判（整帧几乎没有梯度），不按颜色判；切点两侧的帧和交叉淡化窗口不算，跨过它们的段断开算。"""
     n = len(F)
     blank = np.zeros(n, bool)
@@ -525,7 +532,7 @@ def blank_frames(F, cut_like, in_diss):
     for i, v in enumerate(list(blank & ok) + [False]):
         if v and s0 is None: s0 = i
         elif not v and s0 is not None:
-            if (i - s0) / FPS >= BLANK_MIN_S - 1e-9: runs.append((round(s0 / FPS, 2), round(i / FPS, 2)))
+            if (i - s0) / FPS >= min_s - 1e-9: runs.append((round(s0 / FPS, 2), round(i / FPS, 2)))
             s0 = None
     return runs
 TEX_GRAD = 14.0     # 高于它算「有纹理」
@@ -623,15 +630,21 @@ SHORT_S = float(os.environ.get("FILM_GATE_MIN_S", 20))  # 标定集都是 45 秒
 FACT_GATES = {"blank_run_s", "blue_purple_share"}   # 片长再短也照样红灯（配色不随片长变）
 
 
-def grade(res):
+def grade(res, min_fast_motion=0.035, max_blank_run=0.3, max_blue_purple=0.30):
+    overrides = {
+        "fast_ratio": min_fast_motion,
+        "blank_run_s": max_blank_run,
+        "blue_purple_share": max_blue_purple,
+    }
     rows, red = [], False
     short = (res.get("duration_s") or 0) < SHORT_S
     for k, (name, direc, y, r, gate, unit) in METRICS.items():
         v = res.get(k)
         if v is None or direc == "info":
             rows.append((k, name, v, "--", gate, unit)); continue
+        r_thresh = overrides.get(k, r)
         bad = (lambda t: v >= t) if direc == "high_bad" else (lambda t: v <= t)
-        lv = "red" if (gate and r is not None and bad(r)) else "yellow" if (y is not None and bad(y)) else "green"
+        lv = "red" if (gate and r_thresh is not None and bad(r_thresh)) else "yellow" if (y is not None and bad(y)) else "green"
         if lv == "red" and k == "blue_purple_share" and res.get("allow_blue_purple"):
             lv = "yellow"
         if lv == "red" and short and k not in FACT_GATES:
@@ -719,16 +732,35 @@ def explain(res):
     return {"summary": head, "why": why, "fix": fix, "look": look, "worst_window": ww, "blank_runs": res["blank_runs_s"]}
 
 
-def measure(path, sub_band=None, vertical="auto", template=DEFAULT_TEMPLATE, allow_blue_purple=None):
+def measure(
+    path,
+    sub_band=None,
+    vertical="auto",
+    template=DEFAULT_TEMPLATE,
+    allow_blue_purple=None,
+    min_fast_motion=0.035,
+    max_blank_run=0.3,
+    max_blue_purple=0.30,
+):
     """量一支成片，返回带 lights / gate_light / verdict / explain 的结果。deliver.py 也调它。
     allow_blue_purple：题材本身要蓝紫时的理由（非空字符串），蓝紫门禁降为黄灯，理由进结果。"""
     tpl = template if template and os.path.exists(template) else None
     cv2.setNumThreads(max(1, (os.cpu_count() or 2) // 2))
-    res = analyze(path, sub_band=sub_band, vertical=vertical, template=tpl)
+    res = analyze(path, sub_band=sub_band, vertical=vertical, template=tpl, max_blank_run=max_blank_run)
     res["blue_purple_share"], res["blue_purple_spans_s"] = blue_purple(path)
     if allow_blue_purple and allow_blue_purple.strip():
         res["allow_blue_purple"] = allow_blue_purple.strip()
-    rows, red = grade(res)
+    rows, red = grade(
+        res,
+        min_fast_motion=min_fast_motion,
+        max_blank_run=max_blank_run,
+        max_blue_purple=max_blue_purple,
+    )
+    res["thresholds"] = {
+        "min_fast_motion": min_fast_motion,
+        "max_blank_run": max_blank_run,
+        "max_blue_purple": max_blue_purple,
+    }
     res["lights"] = {k: lv for k, _, _, lv, _, _ in rows}
     res["gate_metrics"] = [k for k, _, _, _, gate, _ in rows if gate]
     gl = [res["lights"][k] for k in res["gate_metrics"]]
@@ -774,12 +806,26 @@ def main():
     ap.add_argument("--no-template", action="store_true")
     ap.add_argument("--allow-blue-purple", metavar="理由", default=None,
                     help="题材本身要蓝紫（用户点名的赛博朋克紫、梵高星月夜）时写理由，蓝紫门禁降为黄灯")
+    ap.add_argument("--min-fast-motion", type=float, default=0.035,
+                    help="Minimum fast motion frame ratio red-gate threshold (default: 0.035)")
+    ap.add_argument("--max-blank-run", type=float, default=0.3,
+                    help="Maximum mid-video blank run seconds red-gate threshold (default: 0.3)")
+    ap.add_argument("--max-blue-purple", type=float, default=0.30,
+                    help="Maximum blue-purple frame share red-gate threshold (default: 0.30)")
     a = ap.parse_args()
     if not shutil.which("ffmpeg") or not shutil.which("ffprobe"):
         print("需要 ffmpeg/ffprobe", file=sys.stderr); sys.exit(1)
     try:
-        res, rows = measure(a.mp4, sub_band=a.sub_band, vertical=a.vertical, template=None if a.no_template else a.template,
-                            allow_blue_purple=a.allow_blue_purple)
+        res, rows = measure(
+            a.mp4,
+            sub_band=a.sub_band,
+            vertical=a.vertical,
+            template=None if a.no_template else a.template,
+            allow_blue_purple=a.allow_blue_purple,
+            min_fast_motion=a.min_fast_motion,
+            max_blank_run=a.max_blank_run,
+            max_blue_purple=a.max_blue_purple,
+        )
     except (subprocess.CalledProcessError, KeyError, IndexError, RuntimeError, ValueError) as e:
         print(f"读不了这支片：{a.mp4}（{e}）", file=sys.stderr); sys.exit(1)
     red = res["verdict"] == "red"

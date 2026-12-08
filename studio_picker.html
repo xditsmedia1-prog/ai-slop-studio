@@ -534,7 +534,7 @@
     </div>
     <h1>Anti-Slop Studio Workbench</h1>
     <p class="subtitle">
-      Unified local control center for Talking-Head Editorial Reels, 16:9 2.5D Matte Video Essays, Hybrid Illustrated Cutouts, Cinema 3D Documentaries, Zack D Curiosity Shorts, Offline Anidoodle BGM Synthesis, and 4-Stem -14/-16 LUFS Audio Mastering.
+      Unified local control center for all 6 studio tracks: Talking-Head Editorial Reels, Pure-Code Procedural Comic (SecretWarsPart1 &amp; Part2), 16:9 2.5D Matte Video Essays, Hybrid Illustrated Cutouts, Cinema 3D Documentaries, Zack D Curiosity Shorts, Offline Anidoodle BGM Synthesis, and 4-Stem Audio Mastering.
     </p>
   </div>
   <div class="header-pills" id="header-pills">
@@ -561,16 +561,16 @@
   <section class="tab-panel active" id="tab-modes">
     <div>
       <div class="section-head">
-        <h2>1. Production Mode &amp; Target Composition</h2>
-        <span>Selecting a mode applies aligned aspect ratio, LUFS ceiling, editorial look &amp; active Remotion target</span>
+        <h2>1. Production Track &amp; Target Composition</h2>
+        <span>Selecting any of the 6 tracks aligns aspect ratio, LUFS preset, editorial look &amp; CLI composition target</span>
       </div>
-      <div class="grid-5" id="grid-modes"></div>
+      <div class="grid-3" id="grid-modes"></div>
     </div>
 
     <div>
       <div class="section-head">
         <h2>2. Aspect Ratio, Frame Rate &amp; Composition Target</h2>
-        <span>Syncs directly into config.project + workflow metadata in pipeline_config.json</span>
+        <span>Project geometry syncs into pipeline_config.json · Composition target drives the CLI Builder</span>
       </div>
       <div class="grid-3" style="margin-bottom:14px;">
         <div class="card" data-group="aspect" data-val="9:16">
@@ -582,7 +582,7 @@
         <div class="card" data-group="aspect" data-val="16:9">
           <div class="meta">
             <div class="meta-top"><span>16:9 Widescreen Documentary</span><span class="tag">1920x1080</span></div>
-            <div class="desc">Long-form 2.5D matte graphic-novel essays &amp; Cinema 3D case studies.</div>
+            <div class="desc">Long-form 2.5D matte graphic-novel essays, Secret Wars Part 1/2 &amp; Cinema 3D case studies.</div>
           </div>
         </div>
         <div class="card" data-group="aspect" data-val="1:1">
@@ -596,7 +596,7 @@
         <div class="control-row">
           <div class="field">
             <label for="inp-config-name">Stack Profile Name</label>
-            <input type="text" id="inp-config-name" value="Editorial Anti-Slop Custom Pick" />
+            <input type="text" id="inp-config-name" value="Editorial Anti-Slop Default" />
           </div>
           <div class="field" style="max-width:160px;">
             <label for="sel-fps">Frame Rate (FPS)</label>
@@ -607,9 +607,11 @@
             </select>
           </div>
           <div class="field">
-            <label for="sel-composition">Target Remotion Composition</label>
+            <label for="sel-composition">Target Remotion Composition (CLI Builder)</label>
             <select id="sel-composition">
               <option value="MasterTalkingHead">MasterTalkingHead</option>
+              <option value="SecretWarsPart1">SecretWarsPart1</option>
+              <option value="SecretWarsPart2">SecretWarsPart2</option>
               <option value="SecretWarsEssay">SecretWarsEssay</option>
               <option value="Doom25DEssayV2">Doom25DEssayV2</option>
               <option value="DoomPoc10s">DoomPoc10s</option>
@@ -623,38 +625,23 @@
 
     <div>
       <div class="section-head">
-        <h2>3. Talking-Head Analysis &amp; 2.5D Cutout Layering</h2>
-        <span>YuNet tracker + OpenShorts speaker split + GrabCut / SAM2 behind-speaker matte</span>
+        <h2>3. Talking-Head Analysis &amp; 2.5D GrabCut Matte (Wired)</h2>
+        <span>YuNet EMA tracking + automatic OpenShorts speaker split + optional YuNet-seeded GrabCut behind-speaker alpha</span>
       </div>
-      <div class="grid-3" style="margin-bottom:14px;">
-        <div class="card" data-group="reframeMode" data-val="single_track">
+      <div class="grid-2" style="margin-bottom:14px;">
+        <div class="card static-card">
           <div class="preview" style="background:#F7F5F0;">
             <svg width="240" height="140" viewBox="0 0 240 150">
               <rect x="8" y="10" width="224" height="130" rx="8" fill="#E4E1D8" stroke="#121212" stroke-width="2"/>
               <rect x="78" y="16" width="84" height="118" rx="6" fill="none" stroke="#003EE5" stroke-width="2.5" stroke-dasharray="5 3"/>
               <circle cx="120" cy="54" r="18" fill="#121212"/>
               <path d="M90 120 C90 88, 150 88, 150 120" fill="#121212"/>
-              <text x="80" y="144" font-family="monospace" font-size="10" fill="#003EE5">YUNET EMA TRACK</text>
+              <text x="80" y="144" font-family="monospace" font-size="10" fill="#003EE5">YUNET EMA + AUTO SPLIT</text>
             </svg>
           </div>
           <div class="meta">
-            <div class="meta-top"><span>Single Speaker EMA Track</span><span class="tag">Default</span></div>
-            <div class="desc">Deadband-smoothed face crop + quiet-quadrant mapping so overlays never block eyes.</div>
-          </div>
-        </div>
-
-        <div class="card" data-group="reframeMode" data-val="split_dual">
-          <div class="preview" style="background:#F7F5F0;">
-            <svg width="240" height="140" viewBox="0 0 240 150">
-              <rect x="70" y="10" width="100" height="62" rx="6" fill="#E4E1D8" stroke="#121212" stroke-width="2"/>
-              <rect x="70" y="78" width="100" height="62" rx="6" fill="#D8D4CA" stroke="#121212" stroke-width="2"/>
-              <circle cx="120" cy="36" r="14" fill="#121212"/>
-              <circle cx="120" cy="104" r="14" fill="#D92D20"/>
-            </svg>
-          </div>
-          <div class="meta">
-            <div class="meta-top"><span>Dual-Speaker Active Split</span><span class="tag">OpenShorts</span></div>
-            <div class="desc">Stacks two active speakers 9:16 vertically when mouth-movement + RMS confirm dialogue.</div>
+            <div class="meta-top"><span>YuNet EMA + Auto Dual-Split</span><span class="tag emerald">Automatic</span></div>
+            <div class="desc">Deadband-smoothed face tracking + quiet-quadrant mapping. OpenShorts automatically selects dual split when two active speakers are detected.</div>
           </div>
         </div>
 
@@ -668,70 +655,28 @@
             </svg>
           </div>
           <div class="meta">
-            <div class="meta-top"><span>2.5D Behind-Speaker Cutout</span><span class="tag">Toggle</span></div>
-            <div class="desc">Generates ProRes 4444 alpha matte (`speaker_alpha.mov`) so charts animate behind shoulders.</div>
+            <div class="meta-top"><span>2.5D Behind-Speaker Cutout</span><span class="tag">Toggle (GrabCut)</span></div>
+            <div class="desc">Runs `segment_speaker.py` (YuNet-seeded GrabCut -> ProRes 4444 `speaker_alpha.mov`) so overlays animate behind shoulders.</div>
           </div>
         </div>
       </div>
       <div class="panel-box">
         <div class="control-row">
           <div class="field">
-            <label for="sel-whisper">Faster-Whisper Model (CPU int8 safe)</label>
+            <label for="sel-whisper">Faster-Whisper Model (CPU int8)</label>
             <select id="sel-whisper">
               <option value="base.en">base.en (Fast Documentary Alignment)</option>
               <option value="small.en">small.en (Higher Accuracy)</option>
               <option value="tiny.en">tiny.en (Ultra-Fast Draft)</option>
             </select>
           </div>
-          <div class="field" style="max-width:170px;">
+          <div class="field" style="max-width:190px;">
             <label for="inp-ema">EMA Smoothing Alpha</label>
             <input type="number" id="inp-ema" step="0.02" min="0.05" max="0.60" value="0.18" />
           </div>
           <div class="field">
-            <label for="sel-cutout-backend">2.5D Cutout Backend</label>
-            <select id="sel-cutout-backend">
-              <option value="grabcut">grabcut (Zero-Download YuNet Seeded)</option>
-              <option value="sam2">sam2 (GPU SAM 2.1 Env)</option>
-            </select>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div>
-      <div class="section-head">
-        <h2>4. Narration &amp; Voiceover Synthesis Engine</h2>
-        <span>Local IndexTTS-2.5 (D:\tools\index-tts) · Multi-Take Stitcher (prepare_doom_v3.py) · ElevenLabs · Source Mic</span>
-      </div>
-      <div class="grid-3" style="margin-bottom:14px;">
-        <div class="card" data-group="voiceEngine" data-val="indextts25">
-          <div class="meta">
-            <div class="meta-top"><span>IndexTTS-2.5 Local (Unlimited)</span><span class="tag">8D Emotion Vectors</span></div>
-            <div class="desc">Zero-cost local cloning from `assets/ref_voice.wav` with `[serious]`, `[somber]`, `[tense]`, `[intense]`, `[warm]` tags.</div>
-          </div>
-        </div>
-        <div class="card" data-group="voiceEngine" data-val="elevenlabs">
-          <div class="meta">
-            <div class="meta-top"><span>External TTS / Multi-Act Stitch</span><span class="tag">AI Studio / ElevenLabs</span></div>
-            <div class="desc">Edge-trim &amp; stitch act WAVs (`prepare_doom_v3.py` pattern: 0.4s lead-in, 0.65s act gap, 4.0s outro).</div>
-          </div>
-        </div>
-        <div class="card" data-group="voiceEngine" data-val="source_mic">
-          <div class="meta">
-            <div class="meta-top"><span>Source Video Mic Audio</span><span class="tag">Talking-Head</span></div>
-            <div class="desc">Uses native camera/mic track from `raw-footage/` with 75 Hz Butterworth HPF &amp; EBU R128 mastering.</div>
-          </div>
-        </div>
-      </div>
-      <div class="panel-box">
-        <div class="control-row">
-          <div class="field">
-            <label for="inp-ref-voice">Reference Voice Path</label>
-            <input type="text" id="inp-ref-voice" value="assets/ref_voice.wav" />
-          </div>
-          <div class="field">
-            <label>Supported IndexTTS-2.5 Tags (`pipeline/local_tts.py`)</label>
-            <div class="desc mono" style="padding-top:6px;">[neutral] [serious] [mysterious] [somber] [quiet] [warm] [tense] [intense] [dark] [pause] [sigh]</div>
+            <label>Cutout Backend Status</label>
+            <div class="desc mono" style="padding-top:8px;">grabcut (YuNet-seeded GrabCut wired in pipeline/segment_speaker.py)</div>
           </div>
         </div>
       </div>
@@ -878,6 +823,10 @@
             <input type="number" id="inp-gate-motion" step="0.005" min="0.01" max="0.25" value="0.035" />
           </div>
           <div class="field" style="max-width:170px;">
+            <label for="inp-gate-blank">Max Blank Run (s)</label>
+            <input type="number" id="inp-gate-blank" step="0.05" min="0.10" max="5.00" value="0.30" />
+          </div>
+          <div class="field" style="max-width:170px;">
             <label for="inp-gate-slop">Max Purple Slop Share</label>
             <input type="number" id="inp-gate-slop" step="0.05" min="0.05" max="0.80" value="0.30" />
           </div>
@@ -928,31 +877,43 @@
       <div class="toggle-row" style="margin-bottom:12px;">
         <label><input type="checkbox" id="chk-sfx" checked /> Auto-Place CC0 / Cinematic SFX on Cues</label>
         <label><input type="checkbox" id="chk-beat" checked /> SciPy Sub-120 Hz Kick Beat Alignment</label>
-        <label><input type="checkbox" id="chk-cinematic-score" /> Fallback Procedural Felt-Piano Score (--cinematic-score)</label>
       </div>
       <div class="panel-box">
         <div class="control-row">
           <div class="field">
-            <label for="sel-lufs-preset">Mastering Spec Preset</label>
+            <label for="sel-lufs-preset">Delivery Preset (`audio.deliveryPreset`)</label>
             <select id="sel-lufs-preset">
-              <option value="youtube">-14.0 LUFS / -1.0 dBTP (YouTube Long-Form &amp; 2.5D Essays)</option>
-              <option value="mobile">-16.0 LUFS / -4.0 dBFS (Vertical Talking-Head &amp; Reels)</option>
-              <option value="custom">Custom Loudness Targets</option>
+              <option value="reels_shortform">reels_shortform (-14.0 LUFS / -1.0 dBTP · Reels &amp; Shorts)</option>
+              <option value="youtube_longform">youtube_longform (-14.0 LUFS / -1.0 dBTP · YouTube Long-Form)</option>
+              <option value="broadcast_safe">broadcast_safe (-16.0 LUFS / -2.0 dBTP · Broadcast Safe)</option>
+              <option value="custom">Custom Loudness Targets (deliveryPreset: null)</option>
+            </select>
+          </div>
+          <div class="field" style="max-width:160px;">
+            <label for="sel-sfx-kit">SFX Kit (`audio.sfxKit`)</label>
+            <select id="sel-sfx-kit">
+              <option value="kit">kit</option>
+              <option value="bundled">bundled</option>
+              <option value="cinematic">cinematic</option>
+              <option value="impact">impact</option>
+              <option value="transition">transition</option>
+              <option value="ui-blip">ui-blip</option>
             </select>
           </div>
           <div class="field" style="max-width:150px;">
             <label for="inp-target-lufs">Target LUFS</label>
-            <input type="number" id="inp-target-lufs" step="0.5" min="-24" max="-9" value="-16" />
+            <input type="number" id="inp-target-lufs" step="0.5" min="-24" max="-9" value="-14" />
           </div>
           <div class="field" style="max-width:150px;">
             <label for="inp-true-peak">True Peak Limit (dBTP)</label>
-            <input type="number" id="inp-true-peak" step="0.5" min="-6" max="0" value="-4" />
+            <input type="number" id="inp-true-peak" step="0.5" min="-6" max="0" value="-1" />
           </div>
           <div class="field" style="max-width:150px;">
             <label for="inp-music-duck">Music Duck (dB)</label>
             <input type="number" id="inp-music-duck" step="1" min="-30" max="0" value="-14" />
           </div>
         </div>
+        <div class="desc mono">Optional CLI flag: pass <code>--cinematic-score</code> directly to <code>pipeline/audio_master.py</code> for felt-piano fallback when no <code>--music</code> track is provided.</div>
       </div>
     </div>
 
@@ -1048,6 +1009,10 @@
             <label for="inp-cli-refurl">Reference Video / URL (Style Study)</label>
             <input type="text" id="inp-cli-refurl" value="https://www.youtube.com/watch?v=..." />
           </div>
+          <div class="field">
+            <label for="inp-ref-voice">Reference Voice Path (IndexTTS-2.5)</label>
+            <input type="text" id="inp-ref-voice" value="assets/ref_voice.wav" />
+          </div>
         </div>
         <div class="filter-bar" id="cli-workflow-pills" style="margin-bottom:4px;"></div>
         <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
@@ -1092,24 +1057,24 @@ const PRODUCTION_MODES = [
     badge: '9:16 REEL / SHORT',
     dark: false,
     tag: 'MasterTalkingHead',
-    desc: 'YuNet EMA face tracking, quiet-quadrant typography callouts, GrabCut/SAM2 behind-speaker depth, and -16 LUFS audio.',
+    desc: 'YuNet EMA face tracking, quiet-quadrant typography callouts, GrabCut behind-speaker depth, and -14.0 LUFS / -1.0 dBTP reels audio.',
     apply: {
       aspect: '9:16', width: 1080, height: 1920, fps: 30,
       composition: 'MasterTalkingHead', editorialPreset: 'agency-paper', palette: 'agency-cream',
-      proceduralEngine: 'blueprint', captionStyle: 'FOCAL_REC', targetLufs: -16, truePeakLimit: -4, voiceEngine: 'source_mic'
+      proceduralEngine: 'blueprint', captionStyle: 'FOCAL_REC', deliveryPreset: 'reels_shortform'
     }
   },
   {
     id: 'procedural-comic',
     name: 'Pure-Code Procedural Comic',
-    badge: 'SECRET WARS V2',
+    badge: 'SECRET WARS PART 1 & 2',
     dark: true,
-    tag: 'cinematic-motion-bg',
-    desc: '100% code-driven graphic-novel essay using Stage25DPro, @remotion/noise, @remotion/paths, multi-plane cel-shaded comic art, 3-5s kinetic cuts, and -14 LUFS audio.',
+    tag: 'SecretWarsPart1 / Part2',
+    desc: '100% code-driven graphic-novel essay using Stage25DPro, @remotion/noise, @remotion/paths, multi-plane cel-shaded comic art, 3-5s kinetic cuts, and SecretWarsPart1 / SecretWarsPart2.',
     apply: {
       aspect: '16:9', width: 1920, height: 1080, fps: 30,
-      composition: 'SecretWarsEssay', editorialPreset: 'aubergine-print', palette: 'huashu-ink',
-      proceduralEngine: 'scrapbook', captionStyle: 'MINIMAL', targetLufs: -14, truePeakLimit: -1, voiceEngine: 'indextts25'
+      composition: 'SecretWarsPart1', editorialPreset: 'aubergine-print', palette: 'huashu-ink',
+      proceduralEngine: 'scrapbook', captionStyle: 'MINIMAL', deliveryPreset: 'youtube_longform'
     }
   },
   {
@@ -1118,11 +1083,11 @@ const PRODUCTION_MODES = [
     badge: 'DOOM V2 BENCHMARK',
     dark: true,
     tag: 'remotion-25d-video-essay',
-    desc: 'Long-form flat-shaded graphic-novel documentary with Stage25D spotlights, connected rigs, Whisper word lock, and -14 LUFS audio.',
+    desc: 'Long-form flat-shaded graphic-novel documentary with Stage25D spotlights, connected rigs, Whisper word lock, and -14.0 LUFS audio.',
     apply: {
       aspect: '16:9', width: 1920, height: 1080, fps: 30,
       composition: 'Doom25DEssayV2', editorialPreset: 'aubergine-print', palette: 'huashu-ink',
-      proceduralEngine: 'scrapbook', captionStyle: 'MINIMAL', targetLufs: -14, truePeakLimit: -1, voiceEngine: 'elevenlabs'
+      proceduralEngine: 'scrapbook', captionStyle: 'MINIMAL', deliveryPreset: 'youtube_longform'
     }
   },
   {
@@ -1135,7 +1100,7 @@ const PRODUCTION_MODES = [
     apply: {
       aspect: '16:9', width: 1920, height: 1080, fps: 30,
       composition: 'DoomPoc10s', editorialPreset: 'aubergine-print', palette: 'huashu-ink',
-      proceduralEngine: 'halftone', captionStyle: 'MINIMAL', targetLufs: -14, truePeakLimit: -1, voiceEngine: 'elevenlabs'
+      proceduralEngine: 'halftone', captionStyle: 'MINIMAL', deliveryPreset: 'youtube_longform'
     }
   },
   {
@@ -1148,7 +1113,7 @@ const PRODUCTION_MODES = [
     apply: {
       aspect: '16:9', width: 1920, height: 1080, fps: 30,
       composition: 'DoomCollectorEssay', editorialPreset: 'cobalt-handle', palette: 'huashu-ink',
-      proceduralEngine: 'blueprint', captionStyle: 'MINIMAL', targetLufs: -14, truePeakLimit: -1, voiceEngine: 'indextts25'
+      proceduralEngine: 'blueprint', captionStyle: 'MINIMAL', deliveryPreset: 'youtube_longform'
     }
   },
   {
@@ -1161,7 +1126,7 @@ const PRODUCTION_MODES = [
     apply: {
       aspect: '9:16', width: 1080, height: 1920, fps: 30,
       composition: 'MasterTalkingHead', editorialPreset: 'focal-rec', palette: 'huashu-poster',
-      proceduralEngine: 'pocketWatch', captionStyle: 'HORMOZI', targetLufs: -14, truePeakLimit: -1, voiceEngine: 'indextts25'
+      proceduralEngine: 'pocketWatch', captionStyle: 'HORMOZI', deliveryPreset: 'reels_shortform'
     }
   }
 ];
@@ -1223,18 +1188,31 @@ function defaultConfig() {
   return {
     name: "Editorial Anti-Slop Default",
     project: { aspect: "9:16", width: 1080, height: 1920, fps: 30 },
-    workflow: { mode: "talking-head", composition: "MasterTalkingHead" },
     talkingHead: { reframeMode: "single_track", smoothEma: 0.18, depthCutout: false, cutoutBackend: "grabcut", analyzeEmptySpace: true, whisperModel: "base.en" },
     visualSystem: { editorialPreset: "agency-paper", palette: "agency-cream", antiSlopGuard: true, useFilmGrain: true },
     motionAndArt: { proceduralEngine: "blueprint", explainerGrammar: "vox-collage", enableGsapScrub: true, brollInsertDensity: "smart-beats" },
     captions: { style: "FOCAL_REC", position: "lower-third", showRecDot: true, accentColor: "#DDFB52" },
-    audio: { enableSfx: true, sfxKit: "kit", beatSync: true, cinematicScore: false, bgmStyle: "cinematic", bgmSeed: 42, targetLufs: -16, truePeakLimit: -4, musicDuckDb: -14, musicPath: null },
-    qualityGate: { enabled: true, minFastMotionRatio: 0.035, maxBlankRunSec: 0.3, maxSlopBluePurpleShare: 0.30 },
-    voiceover: { engine: "indextts25", refVoicePath: "assets/ref_voice.wav" }
+    audio: {
+      enableSfx: true,
+      sfxKit: "kit",
+      beatSync: true,
+      deliveryPreset: "reels_shortform",
+      deliveryPresets: {
+        youtube_longform: { targetLufs: -14.0, truePeakLimit: -1.0 },
+        reels_shortform: { targetLufs: -14.0, truePeakLimit: -1.0 },
+        broadcast_safe: { targetLufs: -16.0, truePeakLimit: -2.0 }
+      },
+      targetLufs: -14.0,
+      truePeakLimit: -1.0,
+      musicDuckDb: -14,
+      musicPath: null
+    },
+    qualityGate: { enabled: true, minFastMotionRatio: 0.035, maxBlankRunSec: 0.3, maxSlopBluePurpleShare: 0.30 }
   };
 }
 
 let config = defaultConfig();
+let uiState = { mode: 'talking-head', composition: 'MasterTalkingHead', bgmStyle: 'cinematic', bgmSeed: 42 };
 let workspaceInfo = { skills: [], compositions: [], sfx: { total: 6, categories: { kit: 6 }, items: FALLBACK_SFX }, bgmPreviews: [], environment: null };
 let activeSfxCategory = 'all';
 let activeAudio = null;
@@ -1430,14 +1408,14 @@ function renderCompositionsAndSkills() {
   const comps = workspaceInfo.compositions || [];
   const compSel = document.getElementById('sel-composition');
   if (comps.length && compSel) {
-    const curVal = config.workflow?.composition || compSel.value;
+    const curVal = uiState.composition || compSel.value;
     compSel.innerHTML = comps.map(c => `<option value="${esc(c.id)}">${esc(c.id)} (${esc(c.width)}x${esc(c.height)})</option>`).join('');
     if ([...compSel.options].some(o => o.value === curVal)) compSel.value = curVal;
   }
   const tbody = document.getElementById('comps-tbody');
   if (comps.length) {
     tbody.innerHTML = comps.map(c => {
-      const isSelected = (config.workflow?.composition || '') === c.id;
+      const isSelected = uiState.composition === c.id;
       const runtime = c.durationSeconds != null ? `${Math.floor(c.durationSeconds / 60)}m ${Math.round(c.durationSeconds % 60)}s` : 'dynamic';
       return `
         <tr>
@@ -1507,13 +1485,15 @@ function buildRecipeCommand(recipeId) {
   const vid = (document.getElementById('inp-cli-video').value || 'raw-footage/talking_head.mp4').trim();
   const scr = (document.getElementById('inp-cli-script').value || 'script/episode_draft.md').trim();
   const refUrl = (document.getElementById('inp-cli-refurl').value || 'https://www.youtube.com/watch?v=...').trim();
-  const comp = config.workflow?.composition || 'MasterTalkingHead';
-  const bgmStyle = config.audio?.bgmStyle || 'cinematic';
-  const bgmSeed = config.audio?.bgmSeed ?? 42;
+  const refVoice = (document.getElementById('inp-ref-voice').value || 'assets/ref_voice.wav').trim();
+  const comp = uiState.composition || 'MasterTalkingHead';
+  const bgmStyle = uiState.bgmStyle || 'cinematic';
+  const bgmSeed = uiState.bgmSeed ?? 42;
   const fullDur = Number(document.getElementById('inp-bgm-full-dur').value || 320);
-  const lufs = config.audio?.targetLufs ?? -16;
-  const tp = config.audio?.truePeakLimit ?? -4;
-  const refVoice = config.voiceover?.refVoicePath || 'assets/ref_voice.wav';
+  const presetKey = config.audio?.deliveryPreset;
+  const presetObj = presetKey && config.audio?.deliveryPresets?.[presetKey];
+  const lufs = presetObj ? presetObj.targetLufs : (config.audio?.targetLufs ?? -14);
+  const tp = presetObj ? presetObj.truePeakLimit : (config.audio?.truePeakLimit ?? -1);
 
   if (recipeId === 'talking-head') {
     return {
@@ -1522,9 +1502,12 @@ function buildRecipeCommand(recipeId) {
     };
   }
   if (recipeId === 'essay-25d') {
+    const preStep = (comp === 'SecretWarsPart1' || comp === 'SecretWarsPart2')
+      ? `py -3.14 pipeline/split_secret_wars_parts.py\n`
+      : '';
     return {
-      title: `16:9 2.5D Essay Typecheck, Still QA & Final Encode (${comp})`,
-      cmd: `Push-Location remotion-engine\nnpx.cmd tsc --noEmit\nnpx.cmd remotion still src/index.ts ${comp} "..\\output\\${proj}\\qa_f150.png" --frame=150\nnpx.cmd remotion render src/index.ts ${comp} "..\\output\\${proj}\\${proj}_full.mp4" --codec=h264 --concurrency=4\nPop-Location`
+      title: `16:9 Essay / Procedural Comic Typecheck, Still QA & Final Encode (${comp})`,
+      cmd: `${preStep}Push-Location remotion-engine\nnpx.cmd tsc --noEmit\nnpx.cmd remotion still src/index.ts ${comp} "..\\output\\${proj}\\qa_f150.png" --frame=150\nnpx.cmd remotion render src/index.ts ${comp} "..\\output\\${proj}\\${proj}_full.mp4" --codec=h264 --concurrency=4\nPop-Location`
     };
   }
   if (recipeId === 'hybrid-cutout') {
@@ -1534,9 +1517,10 @@ function buildRecipeCommand(recipeId) {
     };
   }
   if (recipeId === 'bgm-audio') {
+    const presetArg = presetKey ? ` --delivery-preset ${presetKey}` : ` --target-lufs ${lufs} --true-peak ${tp}`;
     return {
       title: `Offline Anidoodle BGM (${bgmStyle}) + 4-Stem Cinema Audio Mastering (${lufs} LUFS)`,
-      cmd: `node remotion-engine/render_anidoodle_bgm.mjs --style ${bgmStyle} --duration ${fullDur} --seed ${bgmSeed} --out output/${proj}/bgm.wav\npy -3.14 pipeline/audio_master.py --video output/${proj}/video_remotion_raw.mp4 --music output/${proj}/bgm.wav --out output/${proj}/${proj}_MASTER.mp4 --target-lufs ${lufs} --true-peak ${tp}`
+      cmd: `node remotion-engine/render_anidoodle_bgm.mjs --style ${bgmStyle} --duration ${fullDur} --seed ${bgmSeed} --out output/${proj}/bgm.wav\npy -3.14 pipeline/audio_master.py --video output/${proj}/video_remotion_raw.mp4 --music output/${proj}/bgm.wav --out output/${proj}/${proj}_MASTER.mp4${presetArg}`
     };
   }
   if (recipeId === 'tts-voiceover') {
@@ -1567,9 +1551,9 @@ function renderCliBuilder() {
 }
 
 function syncUI() {
-  const modeId = config.workflow?.mode || 'talking-head';
-  const compId = config.workflow?.composition || 'MasterTalkingHead';
-  const bgmStyle = config.audio?.bgmStyle || 'cinematic';
+  const modeId = uiState.mode || 'talking-head';
+  const compId = uiState.composition || 'MasterTalkingHead';
+  const bgmStyle = uiState.bgmStyle || 'cinematic';
 
   document.querySelectorAll('.card[data-group]').forEach(el => {
     const g = el.dataset.group, v = el.dataset.val;
@@ -1579,10 +1563,8 @@ function syncUI() {
     if (g === 'palette') active = config.visualSystem.palette === v;
     if (g === 'proceduralEngine') active = config.motionAndArt.proceduralEngine === v;
     if (g === 'captionStyle') active = config.captions.style === v;
-    if (g === 'reframeMode') active = config.talkingHead.reframeMode === v;
     if (g === 'depthToggle') active = config.talkingHead.depthCutout === true;
     if (g === 'aspect') active = (config.project?.aspect || '9:16') === v;
-    if (g === 'voiceEngine') active = (config.voiceover?.engine || 'indextts25') === v;
     if (g === 'bgmStyle') active = bgmStyle === v;
     el.classList.toggle('selected', active);
   });
@@ -1592,8 +1574,6 @@ function syncUI() {
   document.getElementById('sel-composition').value = compId;
   document.getElementById('sel-whisper').value = config.talkingHead?.whisperModel || 'base.en';
   document.getElementById('inp-ema').value = config.talkingHead?.smoothEma ?? 0.18;
-  document.getElementById('sel-cutout-backend').value = config.talkingHead?.cutoutBackend || 'grabcut';
-  document.getElementById('inp-ref-voice').value = config.voiceover?.refVoicePath || 'assets/ref_voice.wav';
 
   document.getElementById('chk-gsap').checked = !!config.motionAndArt?.enableGsapScrub;
   document.getElementById('chk-grain').checked = !!config.visualSystem?.useFilmGrain;
@@ -1602,26 +1582,27 @@ function syncUI() {
   document.getElementById('sel-cap-pos').value = config.captions?.position || 'lower-third';
   document.getElementById('inp-cap-accent').value = config.captions?.accentColor || '#DDFB52';
   document.getElementById('inp-gate-motion').value = config.qualityGate?.minFastMotionRatio ?? 0.035;
+  document.getElementById('inp-gate-blank').value = config.qualityGate?.maxBlankRunSec ?? 0.30;
   document.getElementById('inp-gate-slop').value = config.qualityGate?.maxSlopBluePurpleShare ?? 0.30;
 
   document.getElementById('chk-sfx').checked = !!config.audio?.enableSfx;
   document.getElementById('chk-beat').checked = !!config.audio?.beatSync;
-  document.getElementById('chk-cinematic-score').checked = !!config.audio?.cinematicScore;
-  document.getElementById('inp-bgm-seed').value = config.audio?.bgmSeed ?? 42;
-  document.getElementById('inp-target-lufs').value = config.audio?.targetLufs ?? -16;
-  document.getElementById('inp-true-peak').value = config.audio?.truePeakLimit ?? -4;
+  document.getElementById('sel-sfx-kit').value = config.audio?.sfxKit || 'kit';
+  document.getElementById('inp-bgm-seed').value = uiState.bgmSeed ?? 42;
+  document.getElementById('inp-target-lufs').value = config.audio?.targetLufs ?? -14;
+  document.getElementById('inp-true-peak').value = config.audio?.truePeakLimit ?? -1;
   document.getElementById('inp-music-duck').value = config.audio?.musicDuckDb ?? -14;
 
-  const lufs = Number(config.audio?.targetLufs ?? -16);
-  const tp = Number(config.audio?.truePeakLimit ?? -4);
+  const presetVal = config.audio?.deliveryPreset;
   document.getElementById('sel-lufs-preset').value =
-    (lufs === -14 && tp === -1) ? 'youtube' : (lufs === -16 && tp === -4) ? 'mobile' : 'custom';
+    (presetVal && config.audio?.deliveryPresets?.[presetVal]) ? presetVal : 'custom';
 
+  const lufs = Number(config.audio?.targetLufs ?? -14);
   document.getElementById('nav-active-mode').textContent = `Target: ${compId} (${config.project.aspect} @ ${config.project.fps}fps)`;
   document.getElementById('dock-summary').textContent =
     `${modeId.toUpperCase()} · ${config.project.aspect} (${config.project.width}x${config.project.height}) · ` +
     `${config.visualSystem.editorialPreset} + ${config.visualSystem.palette} · ` +
-    `art[${config.motionAndArt.proceduralEngine}] · bgm[${bgmStyle}] · ${lufs} LUFS`;
+    `art[${config.motionAndArt.proceduralEngine}] · preset[${presetVal || 'custom'}] (${lufs} LUFS)`;
 
   document.getElementById('json-drawer-pre').textContent = JSON.stringify(config, null, 2);
   renderPaletteInspector();
@@ -1648,16 +1629,20 @@ document.addEventListener('click', (e) => {
       const m = PRODUCTION_MODES.find(x => x.id === v);
       if (m) {
         const a = m.apply;
-        config.workflow = { mode: m.id, composition: a.composition };
+        uiState.mode = m.id;
+        uiState.composition = a.composition;
         config.project = { aspect: a.aspect, width: a.width, height: a.height, fps: a.fps };
         config.visualSystem.editorialPreset = a.editorialPreset;
         config.visualSystem.palette = a.palette;
         config.motionAndArt.proceduralEngine = a.proceduralEngine;
         config.captions.style = a.captionStyle;
-        config.audio.targetLufs = a.targetLufs;
-        config.audio.truePeakLimit = a.truePeakLimit;
-        config.voiceover.engine = a.voiceEngine;
-        if (m.id === 'essay-25d') activeCliRecipe = 'essay-25d';
+        config.audio.deliveryPreset = a.deliveryPreset;
+        const pVals = config.audio.deliveryPresets?.[a.deliveryPreset];
+        if (pVals) {
+          config.audio.targetLufs = pVals.targetLufs;
+          config.audio.truePeakLimit = pVals.truePeakLimit;
+        }
+        if (m.id === 'essay-25d' || m.id === 'procedural-comic') activeCliRecipe = 'essay-25d';
         else if (m.id === 'hybrid-parallax') activeCliRecipe = 'hybrid-cutout';
         else if (m.id === 'talking-head') activeCliRecipe = 'talking-head';
         else activeCliRecipe = 'bgm-audio';
@@ -1668,14 +1653,12 @@ document.addEventListener('click', (e) => {
     if (g === 'palette') config.visualSystem.palette = v;
     if (g === 'proceduralEngine') config.motionAndArt.proceduralEngine = v;
     if (g === 'captionStyle') config.captions.style = v;
-    if (g === 'reframeMode') config.talkingHead.reframeMode = v;
     if (g === 'depthToggle') config.talkingHead.depthCutout = !config.talkingHead.depthCutout;
     if (g === 'aspect') {
       const dims = v === '16:9' ? [1920, 1080] : v === '1:1' ? [1080, 1080] : [1080, 1920];
       config.project = { ...(config.project || {}), aspect: v, width: dims[0], height: dims[1] };
     }
-    if (g === 'voiceEngine') config.voiceover.engine = v;
-    if (g === 'bgmStyle') config.audio.bgmStyle = v;
+    if (g === 'bgmStyle') uiState.bgmStyle = v;
     syncUI();
     return;
   }
@@ -1695,9 +1678,9 @@ document.addEventListener('click', (e) => {
 
   const useCompBtn = e.target.closest('[data-use-comp]');
   if (useCompBtn) {
-    config.workflow = { ...(config.workflow || {}), composition: useCompBtn.dataset.useComp };
+    uiState.composition = useCompBtn.dataset.useComp;
     syncUI();
-    showToast(`Selected composition: ${useCompBtn.dataset.useComp}`);
+    showToast(`Selected composition: ${uiState.composition}`);
     return;
   }
 
@@ -1721,11 +1704,9 @@ document.addEventListener('click', (e) => {
 const bindChange = (id, fn) => document.getElementById(id).addEventListener('change', (e) => { fn(e.target); syncUI(); });
 bindChange('inp-config-name', el => { config.name = el.value; });
 bindChange('sel-fps', el => { config.project.fps = Number(el.value); });
-bindChange('sel-composition', el => { config.workflow = { ...(config.workflow || {}), composition: el.value }; });
+bindChange('sel-composition', el => { uiState.composition = el.value; });
 bindChange('sel-whisper', el => { config.talkingHead.whisperModel = el.value; });
 bindChange('inp-ema', el => { config.talkingHead.smoothEma = Number(el.value); });
-bindChange('sel-cutout-backend', el => { config.talkingHead.cutoutBackend = el.value; });
-bindChange('inp-ref-voice', el => { config.voiceover.refVoicePath = el.value; });
 bindChange('chk-gsap', el => { config.motionAndArt.enableGsapScrub = el.checked; });
 bindChange('chk-grain', el => { config.visualSystem.useFilmGrain = el.checked; });
 bindChange('chk-antislop', el => { config.visualSystem.antiSlopGuard = el.checked; });
@@ -1733,21 +1714,27 @@ bindChange('chk-gate', el => { config.qualityGate.enabled = el.checked; });
 bindChange('sel-cap-pos', el => { config.captions.position = el.value; });
 bindChange('inp-cap-accent', el => { config.captions.accentColor = el.value; });
 bindChange('inp-gate-motion', el => { config.qualityGate.minFastMotionRatio = Number(el.value); });
+bindChange('inp-gate-blank', el => { config.qualityGate.maxBlankRunSec = Number(el.value); });
 bindChange('inp-gate-slop', el => { config.qualityGate.maxSlopBluePurpleShare = Number(el.value); });
 bindChange('chk-sfx', el => { config.audio.enableSfx = el.checked; });
 bindChange('chk-beat', el => { config.audio.beatSync = el.checked; });
-bindChange('chk-cinematic-score', el => { config.audio.cinematicScore = el.checked; });
-bindChange('inp-bgm-seed', el => { config.audio.bgmSeed = Number(el.value); });
+bindChange('sel-sfx-kit', el => { config.audio.sfxKit = el.value; });
+bindChange('inp-bgm-seed', el => { uiState.bgmSeed = Number(el.value); });
 bindChange('sel-lufs-preset', el => {
-  if (el.value === 'youtube') { config.audio.targetLufs = -14; config.audio.truePeakLimit = -1; }
-  else if (el.value === 'mobile') { config.audio.targetLufs = -16; config.audio.truePeakLimit = -4; }
+  if (el.value === 'custom') {
+    config.audio.deliveryPreset = null;
+  } else if (config.audio.deliveryPresets?.[el.value]) {
+    config.audio.deliveryPreset = el.value;
+    config.audio.targetLufs = config.audio.deliveryPresets[el.value].targetLufs;
+    config.audio.truePeakLimit = config.audio.deliveryPresets[el.value].truePeakLimit;
+  }
 });
-bindChange('inp-target-lufs', el => { config.audio.targetLufs = Number(el.value); });
-bindChange('inp-true-peak', el => { config.audio.truePeakLimit = Number(el.value); });
+bindChange('inp-target-lufs', el => { config.audio.deliveryPreset = null; config.audio.targetLufs = Number(el.value); });
+bindChange('inp-true-peak', el => { config.audio.deliveryPreset = null; config.audio.truePeakLimit = Number(el.value); });
 bindChange('inp-music-duck', el => { config.audio.musicDuckDb = Number(el.value); });
 
 ['inp-sfx-search'].forEach(id => document.getElementById(id).addEventListener('input', renderSfxSection));
-['inp-cli-proj', 'inp-cli-video', 'inp-cli-script', 'inp-cli-refurl', 'inp-bgm-full-dur'].forEach(id => {
+['inp-cli-proj', 'inp-cli-video', 'inp-cli-script', 'inp-cli-refurl', 'inp-ref-voice', 'inp-bgm-full-dur'].forEach(id => {
   document.getElementById(id).addEventListener('input', renderCliBuilder);
 });
 
@@ -1767,9 +1754,9 @@ document.getElementById('btn-gen-bgm').onclick = async () => {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        style: config.audio?.bgmStyle || 'cinematic',
+        style: uiState.bgmStyle || 'cinematic',
         duration: Number(document.getElementById('inp-bgm-preview-dur').value || 20),
-        seed: Number(config.audio?.bgmSeed ?? 42)
+        seed: Number(uiState.bgmSeed ?? 42)
       })
     });
     const res = await r.json();
@@ -1797,6 +1784,11 @@ async function runPreflight(endpoint, label) {
   try {
     const r = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
     const res = await r.json();
+    if (!r.ok) {
+      st.textContent = `${label}: HTTP ${r.status}`;
+      box.textContent = res.error || `HTTP ${r.status}`;
+      return;
+    }
     st.textContent = `${label}: exit=${res.exitCode} (${res.durationMs}ms)`;
     box.textContent = res.output || '(no output)';
   } catch (err) {
@@ -1814,7 +1806,12 @@ document.getElementById('btn-copy-json').onclick = async () => {
   await navigator.clipboard?.writeText(JSON.stringify(config, null, 2));
   showToast('Copied JSON!');
 };
-document.getElementById('btn-reset').onclick = () => { config = defaultConfig(); syncUI(); showToast('Reset to defaults'); };
+document.getElementById('btn-reset').onclick = () => {
+  config = defaultConfig();
+  uiState = { mode: 'talking-head', composition: 'MasterTalkingHead', bgmStyle: 'cinematic', bgmSeed: 42 };
+  syncUI();
+  showToast('Reset to defaults');
+};
 
 async function copyCurrentCli() {
   const cmd = buildRecipeCommand(activeCliRecipe).cmd;
@@ -1831,10 +1828,13 @@ document.getElementById('btn-save').onclick = async () => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(config, null, 2)
     });
-    if (r.ok) {
+    const res = await r.json().catch(() => ({}));
+    if (r.ok && res.ok) {
       showToast('Saved pipeline_config.json!');
       return;
     }
+    showToast(`Save failed (${r.status}): ${res.error || 'Rejected by server'}`);
+    return;
   } catch {}
   const blob = new Blob([JSON.stringify(config, null, 2) + '\n'], { type: 'application/json' });
   const a = document.createElement('a');

@@ -78,27 +78,27 @@ def analyze_visual_space(
     meta: dict[str, Any],
     sample_fps: float = 3.0,
     smooth_alpha: float = 0.18,
+    batch_frames: int = 16,
 ) -> dict[str, Any]:
-    """Single downscaled ffmpeg decode pass feeding YuNet + quadrant stillness & empty space analysis."""
-    src_w, src_h, dur = meta["width"], meta["height"], meta["duration"]
+    """Streaming downscaled ffmpeg decode pass feeding YuNet + quadrant stillness & empty space analysis."""
+    src_w, src_h, _dur = meta["width"], meta["height"], meta["duration"]
     aw = 480
     ah = max(2, int(round(src_h * aw / src_w / 2) * 2))
 
-    raw = subprocess.check_output(
+    frame_bytes = aw * ah * 3
+    read_chunk_bytes = frame_bytes * max(1, batch_frames)
+    proc = subprocess.Popen(
         [
             "ffmpeg", "-v", "error", "-i", str(video_path),
             "-vf", f"fps={sample_fps},scale={aw}:{ah}",
             "-pix_fmt", "bgr24", "-f", "rawvideo", "-",
-        ]
+        ],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        bufsize=read_chunk_bytes,
     )
-    frame_bytes = aw * ah * 3
-    n_frames = len(raw) // frame_bytes
-    if n_frames == 0:
-        raise RuntimeError(f"Could not decode video frames from {video_path}")
 
-    frames = np.frombuffer(raw[: n_frames * frame_bytes], dtype=np.uint8).reshape(n_frames, ah, aw, 3)
     tracker = YuNetFaceTracker()
-
     face_track: list[dict[str, Any]] = []
     candidate_frames: list[list[dict[str, Any]]] = []
     sm_cx, sm_cy = 0.5, 0.42
@@ -106,14 +106,17 @@ def analyze_visual_space(
 
     # Spatial motion accumulation for free-zone placement
     motion_acc = np.zeros((ah, aw), dtype=np.float32)
-    prev_gray = cv2.cvtColor(frames[0], cv2.COLOR_BGR2GRAY).astype(np.float32)
+    prev_gray: np.ndarray | None = None
+    idx = 0
+    buf = bytearray()
 
-    for idx in range(n_frames):
+    def _process_frame(frame_raw: bytes | memoryview) -> None:
+        nonlocal idx, prev_gray, sm_cx, sm_cy, has_seen_face
         t = round(idx / sample_fps, 3)
-        bgr = frames[idx]
+        bgr = np.frombuffer(frame_raw, dtype=np.uint8).reshape(ah, aw, 3)
         gray = cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY).astype(np.float32)
-        if idx > 0:
-            motion_acc += np.abs(gray - prev_gray)
+        if prev_gray is not None:
+            np.add(motion_acc, np.abs(gray - prev_gray), out=motion_acc)
         prev_gray = gray
 
         detected = tracker.detect(bgr)
@@ -149,6 +152,35 @@ def analyze_visual_space(
                 "box": None,
                 "faceCount": 0,
             })
+        idx += 1
+
+    try:
+        stdout = proc.stdout
+        if stdout is None:
+            raise RuntimeError(f"FFmpeg stdout pipe unavailable for {video_path}")
+        while True:
+            chunk = stdout.read(read_chunk_bytes)
+            if not chunk:
+                break
+            buf.extend(chunk)
+            offset = 0
+            limit = len(buf)
+            while offset + frame_bytes <= limit:
+                _process_frame(memoryview(buf)[offset : offset + frame_bytes])
+                offset += frame_bytes
+            if offset:
+                del buf[:offset]
+    except BaseException:
+        proc.kill()
+        raise
+    finally:
+        if proc.stdout is not None:
+            proc.stdout.close()
+        proc.wait()
+
+    n_frames = idx
+    if n_frames == 0:
+        raise RuntimeError(f"Could not decode video frames from {video_path}")
 
     # Compute normalized motion map + quiet quadrants
     motion_norm = motion_acc / max(1, n_frames - 1)
