@@ -534,7 +534,7 @@
     </div>
     <h1>Anti-Slop Studio Workbench</h1>
     <p class="subtitle">
-      Unified local control center for all 6 studio tracks: Talking-Head Editorial Reels, Pure-Code Procedural Comic (SecretWarsPart1 &amp; Part2), 16:9 2.5D Matte Video Essays, Hybrid Illustrated Cutouts, Cinema 3D Documentaries, Zack D Curiosity Shorts, Offline Anidoodle BGM Synthesis, and 4-Stem Audio Mastering.
+      Unified local control center separated cleanly into <strong>Faceless Full-Screen Animation</strong> (Pure-Code Procedural Comic, Full-Screen Lore Shorts &amp; Track 7 Flat-Vector Hybrid) vs. <strong>Agency Talking-Head Reels</strong> (<code>MasterTalkingHead</code>), plus Offline Anidoodle BGM Synthesis and 4-Stem Audio Mastering.
     </p>
   </div>
   <div class="header-pills" id="header-pills">
@@ -561,10 +561,18 @@
   <section class="tab-panel active" id="tab-modes">
     <div>
       <div class="section-head">
-        <h2>1. Production Track &amp; Target Composition</h2>
-        <span>Selecting any of the 6 tracks aligns aspect ratio, LUFS preset, editorial look &amp; CLI composition target</span>
+        <h2>1A. Faceless Full-Screen Animation Tracks (16:9 &amp; 9:16 — Zero Talking Heads / Zero 50/50 Splits)</h2>
+        <span>Pure-Code Procedural Comic, Full-Screen Lore Shorts, Track 7 Flat-Vector Hybrid, 2.5D Essays &amp; Cinema 3D</span>
       </div>
-      <div class="grid-3" id="grid-modes"></div>
+      <div class="grid-3" id="grid-modes-faceless"></div>
+    </div>
+
+    <div>
+      <div class="section-head">
+        <h2>1B. Agency Talking-Head Reels (Strictly Separate from Animated Lore)</h2>
+        <span>MasterTalkingHead · YuNet EMA reframing, GrabCut depth &amp; agency editorial callouts (never mix lore/Rover animations into 50/50 splits)</span>
+      </div>
+      <div class="grid-3" id="grid-modes-talking"></div>
     </div>
 
     <div>
@@ -613,6 +621,10 @@
               <option value="SecretWarsPart1">SecretWarsPart1</option>
               <option value="SecretWarsPart2">SecretWarsPart2</option>
               <option value="SecretWarsEssay">SecretWarsEssay</option>
+              <option value="LoreFramed16x9Short">LoreFramed16x9Short</option>
+              <option value="LoreFullVerticalShort">LoreFullVerticalShort</option>
+              <option value="HybridLoreEpisode">HybridLoreEpisode</option>
+              <option value="HybridLoreShort">HybridLoreShort</option>
               <option value="Doom25DEssayV2">Doom25DEssayV2</option>
               <option value="DoomPoc10s">DoomPoc10s</option>
               <option value="DoomCollectorEssay">DoomCollectorEssay</option>
@@ -1052,25 +1064,13 @@
 <script>
 const PRODUCTION_MODES = [
   {
-    id: 'talking-head',
-    name: 'Talking-Head Editorial',
-    badge: '9:16 REEL / SHORT',
-    dark: false,
-    tag: 'MasterTalkingHead',
-    desc: 'YuNet EMA face tracking, quiet-quadrant typography callouts, GrabCut behind-speaker depth, and -14.0 LUFS / -1.0 dBTP reels audio.',
-    apply: {
-      aspect: '9:16', width: 1080, height: 1920, fps: 30,
-      composition: 'MasterTalkingHead', editorialPreset: 'agency-paper', palette: 'agency-cream',
-      proceduralEngine: 'blueprint', captionStyle: 'FOCAL_REC', deliveryPreset: 'reels_shortform'
-    }
-  },
-  {
     id: 'procedural-comic',
-    name: 'Pure-Code Procedural Comic',
-    badge: 'SECRET WARS PART 1 & 2',
+    category: 'faceless',
+    name: 'Pure-Code Procedural Comic + Lore Shorts',
+    badge: 'FACELESS · SECRET WARS + SHORTS',
     dark: true,
-    tag: 'SecretWarsPart1 / Part2',
-    desc: '100% code-driven graphic-novel essay using Stage25DPro, @remotion/noise, @remotion/paths, multi-plane cel-shaded comic art, 3-5s kinetic cuts, and SecretWarsPart1 / SecretWarsPart2.',
+    tag: 'SecretWarsPart1/2 · Lore*Short',
+    desc: '100% faceless full-screen procedural comic essays & Shorts funnels (SecretWarsPart1, SecretWarsPart2, LoreFramed16x9Short, LoreFullVerticalShort) — zero talking heads, zero 50/50 splits.',
     apply: {
       aspect: '16:9', width: 1920, height: 1080, fps: 30,
       composition: 'SecretWarsPart1', editorialPreset: 'aubergine-print', palette: 'huashu-ink',
@@ -1078,9 +1078,24 @@ const PRODUCTION_MODES = [
     }
   },
   {
+    id: 'hybrid-lore-tier2',
+    category: 'faceless',
+    name: 'Flat-Vector Illustrated Hybrid (Tier 2)',
+    badge: 'FACELESS · TRACK 7 ROVER HYBRID',
+    dark: false,
+    tag: 'HybridLoreEpisode / Short',
+    desc: 'Opt-in Tier 2 100% full-screen animated hybrid (16:9 & 9:16 only, zero talking heads) with bright per-location palettes, validate_clips.py preflight, CurvedCalloutLabel & 3-scale staging.',
+    apply: {
+      aspect: '16:9', width: 1920, height: 1080, fps: 30,
+      composition: 'HybridLoreEpisode', editorialPreset: 'huashu-paper', palette: 'huashu-paper',
+      proceduralEngine: 'halftone', captionStyle: 'MINIMAL', deliveryPreset: 'youtube_longform'
+    }
+  },
+  {
     id: 'essay-25d',
+    category: 'faceless',
     name: '16:9 2.5D Matte Essay',
-    badge: 'DOOM V2 BENCHMARK',
+    badge: 'FACELESS · DOOM V2 BENCHMARK',
     dark: true,
     tag: 'remotion-25d-video-essay',
     desc: 'Long-form flat-shaded graphic-novel documentary with Stage25D spotlights, connected rigs, Whisper word lock, and -14.0 LUFS audio.',
@@ -1092,8 +1107,9 @@ const PRODUCTION_MODES = [
   },
   {
     id: 'hybrid-parallax',
+    category: 'faceless',
     name: 'Hybrid Illustrated Cutout',
-    badge: 'PNG FLOOD-DEFRINGE',
+    badge: 'FACELESS · PNG FLOOD-DEFRINGE',
     dark: true,
     tag: 'DoomPoc10s Pattern',
     desc: 'Multi-plane 2.5D parallax layering halo-free RGBA character PNG cutouts (`cutout_doom_art.py`) over dark atmospheric paintings.',
@@ -1105,8 +1121,9 @@ const PRODUCTION_MODES = [
   },
   {
     id: 'cinema-3d',
+    category: 'faceless',
     name: 'Cinema 3D / Toon Documentary',
-    badge: 'THREE.JS + N8AO',
+    badge: 'FACELESS · THREE.JS + N8AO',
     dark: true,
     tag: 'cartoon-3d-documentary',
     desc: 'Satin-glossy Three.js 3D characters with 14-expression face planes, N8AO contact shadows, PMREM IBL, bloom & <GLBProp>.',
@@ -1118,15 +1135,30 @@ const PRODUCTION_MODES = [
   },
   {
     id: 'curiosity-short',
+    category: 'faceless',
     name: 'Zack D Curiosity Short',
-    badge: '2-4S CUTAWAY LOOP',
+    badge: 'FACELESS · 2-4S CUTAWAY LOOP',
     dark: true,
     tag: 'zackd-curiosity-mode',
     desc: 'Zero-API plasticine 3D curiosity explainers with <=3s hooks, zackd_impact_zoom, translucent cutaway mechanics & Anidoodle BGM.',
     apply: {
       aspect: '9:16', width: 1080, height: 1920, fps: 30,
-      composition: 'MasterTalkingHead', editorialPreset: 'focal-rec', palette: 'huashu-poster',
+      composition: 'LoreFullVerticalShort', editorialPreset: 'focal-rec', palette: 'huashu-poster',
       proceduralEngine: 'pocketWatch', captionStyle: 'HORMOZI', deliveryPreset: 'reels_shortform'
+    }
+  },
+  {
+    id: 'talking-head',
+    category: 'talking-head',
+    name: 'Agency Talking-Head Editorial',
+    badge: 'TALKING-HEAD · 9:16 REEL / SHORT',
+    dark: false,
+    tag: 'MasterTalkingHead',
+    desc: 'Agency talking-head reels ONLY: YuNet EMA face tracking, quiet-quadrant typography callouts, 2-line split_5050 panels, GrabCut behind-speaker depth, and -14.0 LUFS audio.',
+    apply: {
+      aspect: '9:16', width: 1080, height: 1920, fps: 30,
+      composition: 'MasterTalkingHead', editorialPreset: 'agency-paper', palette: 'agency-cream',
+      proceduralEngine: 'blueprint', captionStyle: 'FOCAL_REC', deliveryPreset: 'reels_shortform'
     }
   }
 ];
@@ -1177,6 +1209,7 @@ const FALLBACK_SFX = [
 const CLI_RECIPES = [
   { id: 'talking-head', label: 'Talking-Head Master' },
   { id: 'essay-25d', label: '16:9 2.5D Essay Render' },
+  { id: 'hybrid-lore', label: 'Track 7 Hybrid & Lore Shorts' },
   { id: 'hybrid-cutout', label: 'Hybrid PNG Cutout Prep' },
   { id: 'bgm-audio', label: 'Anidoodle BGM + 4-Stem Master' },
   { id: 'tts-voiceover', label: 'Script Prep + IndexTTS-2.5' },
@@ -1243,8 +1276,7 @@ function showToast(msg) {
 }
 
 function renderModes() {
-  const host = document.getElementById('grid-modes');
-  host.innerHTML = PRODUCTION_MODES.map(m => `
+  const renderCard = m => `
     <div class="card" data-group="mode" data-val="${esc(m.id)}">
       <div class="mode-preview ${m.dark ? '' : 'paper'}">
         <div class="mode-badge-line">
@@ -1259,7 +1291,15 @@ function renderModes() {
         <div class="desc">${esc(m.desc)}</div>
       </div>
     </div>
-  `).join('');
+  `;
+  const facelessHost = document.getElementById('grid-modes-faceless');
+  const talkingHost = document.getElementById('grid-modes-talking');
+  if (facelessHost) {
+    facelessHost.innerHTML = PRODUCTION_MODES.filter(m => m.category !== 'talking-head').map(renderCard).join('');
+  }
+  if (talkingHost) {
+    talkingHost.innerHTML = PRODUCTION_MODES.filter(m => m.category === 'talking-head').map(renderCard).join('');
+  }
 }
 
 function renderPalettes() {
@@ -1510,6 +1550,18 @@ function buildRecipeCommand(recipeId) {
       cmd: `${preStep}Push-Location remotion-engine\nnpx.cmd tsc --noEmit\nnpx.cmd remotion still src/index.ts ${comp} "..\\output\\${proj}\\qa_f150.png" --frame=150\nnpx.cmd remotion render src/index.ts ${comp} "..\\output\\${proj}\\${proj}_full.mp4" --codec=h264 --concurrency=4\nPop-Location`
     };
   }
+  if (recipeId === 'hybrid-lore') {
+    const isShort = comp === 'HybridLoreShort' || comp === 'LoreFramed16x9Short' || comp === 'LoreFullVerticalShort';
+    const targetComp = (comp === 'HybridLoreEpisode' || isShort) ? comp : 'HybridLoreEpisode';
+    const profile = (targetComp === 'HybridLoreShort' || targetComp === 'LoreFramed16x9Short' || targetComp === 'LoreFullVerticalShort') ? '9:16' : '16:9';
+    const validateLine = (targetComp === 'HybridLoreEpisode' || targetComp === 'HybridLoreShort')
+      ? `py -3.14 -m pipeline.validate_clips output/${proj}/timeline.json --profile ${profile}\n`
+      : '';
+    return {
+      title: `Track 7 Illustrated Hybrid / Faceless Lore Shorts (${targetComp})`,
+      cmd: `${validateLine}Push-Location remotion-engine\nnpx.cmd tsc --noEmit\nnpx.cmd remotion still src/index.ts ${targetComp} "..\\output\\${proj}\\qa_f45.png" --frame=45\nPop-Location`
+    };
+  }
   if (recipeId === 'hybrid-cutout') {
     return {
       title: 'Hybrid 2.5D Illustrated Cutout Prep (cutout_doom_art.py)',
@@ -1643,6 +1695,7 @@ document.addEventListener('click', (e) => {
           config.audio.truePeakLimit = pVals.truePeakLimit;
         }
         if (m.id === 'essay-25d' || m.id === 'procedural-comic') activeCliRecipe = 'essay-25d';
+        else if (m.id === 'hybrid-lore-tier2') activeCliRecipe = 'hybrid-lore';
         else if (m.id === 'hybrid-parallax') activeCliRecipe = 'hybrid-cutout';
         else if (m.id === 'talking-head') activeCliRecipe = 'talking-head';
         else activeCliRecipe = 'bgm-audio';

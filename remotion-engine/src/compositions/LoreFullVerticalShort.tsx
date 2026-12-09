@@ -695,8 +695,8 @@ export const LoreFullVerticalShort: React.FC<LoreFullVerticalShortProps> = (prop
   const microBobY = Math.sin(frame * 0.055) * 6;
 
   const featherMask = rigSpec.featherBothEnds
-    ? "linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.55) 14%, #000 26%, #000 72%, rgba(0,0,0,0.5) 86%, transparent 100%)"
-    : "linear-gradient(180deg, #000 0%, #000 66%, transparent 100%)";
+    ? "linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.55) 14%, #000 26%, #000 58%, rgba(0,0,0,0.42) 72%, transparent 83%, transparent 100%)"
+    : "linear-gradient(180deg, #000 0%, #000 58%, rgba(0,0,0,0.45) 74%, transparent 92%, transparent 100%)";
 
   const activeCaption = props.captions.find(
     (c) => frame >= c.startFrame && frame <= c.endFrame

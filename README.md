@@ -67,16 +67,16 @@ flowchart LR
 | Path | Role |
 |---|---|
 | `studio_server.py` | Loopback-hardened local HTTP Workbench server (`127.0.0.1:8788`) enforcing `Host`/same-origin `Origin`/`Sec-Fetch-Site` checks, `application/json` `Content-Type`, 256 KB body cap, strict config schema validation, atomic writes, and 60s–90s subprocess timeouts. |
-| `studio_picker.html` | 5-tab Interactive Workbench Portal UI for configuring the 6 production tracks, palettes, Film Gate thresholds, delivery presets, auditioning BGM & SFX, browsing skills/compositions, and generating PowerShell CLI recipes. |
+| `studio_picker.html` | 5-tab Interactive Workbench Portal UI for configuring the 7 production tracks, palettes, Film Gate thresholds, delivery presets, auditioning BGM & SFX, browsing skills/compositions, and generating PowerShell CLI recipes. |
 | `launch_picker.bat` | Windows one-click launcher that invokes `py -3.14 studio_server.py` (with `python` fallback). |
 | `pipeline_config.json` | Active pipeline & visual configuration file read by `pipeline/run_pipeline.py` and validated atomically by `studio_server.py`. |
-| `pipeline/` | Python & Node production scripts (`run_pipeline.py`, `analyze_talking_head.py`, `segment_speaker.py`, `audio_master.py`, `copy_style.mjs`, `prep_voiceover.py`, `local_tts.py`, `prepare_episode.py`, `prepare_doom_v3.py`, `split_secret_wars_parts.py`, `cutout_doom_art.py`, `review_video.py`, `quality_gate.py`). |
+| `pipeline/` | Python & Node production scripts (`run_pipeline.py`, `analyze_talking_head.py`, `segment_speaker.py`, `audio_master.py`, `copy_style.mjs`, `prep_voiceover.py`, `local_tts.py`, `prepare_episode.py`, `prepare_doom_v3.py`, `split_secret_wars_parts.py`, `export_secret_wars_srt.py`, `validate_clips.py`, `cutout_doom_art.py`, `review_video.py`, `quality_gate.py`). |
 | `pipeline/lib/` | Core reusable libraries: `yunet_face_detector.py`, `openshorts_split_layout.py`, `openshorts_active_speaker.py`, `huashu_film_gate.py`, `frame_sampler.py`, `gpu_decode.py`. |
 | `pipeline/models/` | Bundled ONNX model (`face_detection_yunet_2023mar.onnx`). |
 | `pipeline/sfx/` | Curated CC0 OGG Vorbis bank (`manifest.json`) + `kit/` + `cinematic/` WAV foley across 14 subfolders (`ambience`, `cinematic`, `click`, `ding`, `glitch`, `impact`, `kit`, `pop`, `riser`, `tick`, `transition`, `typing`, `ui-blip`, `whoosh`). |
 | `remotion-engine/` | Remotion 4.x workspace (`src/Root.tsx`, `render.mjs`, `render_anidoodle_bgm.mjs`, `render_nocturne.mjs`, `@remotion/noise`, `@remotion/paths`, `@remotion/motion-blur`, `.agents/skills/`). |
-| `remotion-engine/src/` | Visual modules: `editorial/`, `explainer25d/` (`Stage25DPro.tsx`, `ProceduralBackgrounds.tsx`, `SecretWarsHUD.tsx`), `toon3d/`, `anidoodle/`, `components/`, `compositions/`, `hooks/`, `theme/`. |
-| `skill/` | Scoped agent skill definitions (`SKILL.md`, `cinematic-motion-bg/SKILL.md`, `visual-qa-director/SKILL.md`, etc.) and technical craft/audio reference manuals. |
+| `remotion-engine/src/` | Visual modules: `editorial/`, `explainer25d/` (`Stage25DPro.tsx`, `ProceduralBackgrounds.tsx`, `SecretWarsHUD.tsx`, `IllustratedBeatStage.tsx`, `CurvedCalloutLabel.tsx`), `toon3d/`, `anidoodle/`, `components/`, `compositions/`, `hooks/`, `theme/`. |
+| `skill/` & `.agents/skills/` | Scoped agent skill definitions (`SKILL.md`, `daily-reel-pipeline/SKILL.md`, `rover-hybrid-25d/SKILL.md`, `lore-packaging-and-qa/SKILL.md`, `cinematic-motion-bg/SKILL.md`, `visual-qa-director/SKILL.md`, etc.) and technical craft/audio reference manuals. |
 | `raw-footage/` | Input talking-head clips and camera sources. |
 | `brolls/` | B-roll video clips & cutaways. |
 | `assets/` | Logos, reference voice clips (`ref_voice.wav`), voiceover takes, and raw character/background illustration plates. |
@@ -88,16 +88,24 @@ flowchart LR
 
 ## Production Modes
 
-Anti-Slop Studio supports six primary production tracks, each selectable as a one-click preset inside Tab 1 of the Workbench UI:
+Anti-Slop Studio maintains a **strict separation** between **100% Faceless Full-Screen Animation** tracks and **Agency Talking-Head Reels** (never mix comic or Rover Explains animations into `50/50` talking-head splits):
+
+### A. Faceless Full-Screen Animation (`16:9` & `9:16` ONLY — Zero Talking Heads, Zero 50/50 Splits)
 
 | Mode | Aspect & FPS | Audio Target | Core Visual Engine | Primary Composition / Pattern |
 |---|---|---|---|---|
-| **1. Talking-Head Editorial** | `9:16` (`1080x1920`) @ `30fps` | `reels_shortform` (`-14.0 LUFS / -1.0 dBTP`) | `editorial/` + `anidoodle/` + `segment_speaker.py` (GrabCut) | `MasterTalkingHead` + `run_pipeline.py` |
-| **2. Pure-Code Procedural Comic** | `16:9` (`1920x1080`) @ `30fps` | `youtube_longform` (`-14.0 LUFS / -1.0 dBTP`) | `Stage25DPro` + `ProceduralBackgrounds` (`@remotion/noise`, `@remotion/paths`, multi-plane cel-shaded art, `FilmGrainAndLightLeak`) | `SecretWarsPart1`, `SecretWarsPart2` & `SecretWarsEssay` (`split_secret_wars_parts.py` + `cinematic-motion-bg` + `visual-qa-director`) |
-| **3. 16:9 2.5D Matte Essay** | `16:9` (`1920x1080`) @ `30fps` | `-14.0 LUFS / -1.0 dBTP` | `explainer25d/` (`Stage25D`, connected rigs, `#0D1015` outlines) | `Doom25DEssayV2` (`remotion-25d-video-essay`) |
-| **4. Hybrid Illustrated Parallax** | `16:9` (`1920x1080`) @ `30fps` | `-14.0 LUFS / -1.0 dBTP` | `cutout_doom_art.py` RGBA defringed PNG cutouts + `ParallaxStage25D` | `DoomPoc10s` |
-| **5. Cinema 3D / Toon Documentary** | `16:9` (`1920x1080`) @ `30fps` | `-14.0 LUFS / -1.0 dBTP` | `toon3d/` (`Cinema3DStage`, `N8AOPostPass`, `PMREM`, Bloom, `CartoonFacePlane`, `<GLBProp>`) | `DoomCollectorEssay` (`cartoon-3d-documentary`) |
-| **6. Zack D Curiosity Short** | `9:16` or `16:9` @ `30fps` | `-14.0 LUFS / -1.0 dBTP` | `toon3d/` (`zackd_impact_zoom`, `cutaway_cross_section`, subsurface rim lighting) | `zackd-curiosity-mode` (0 external APIs) |
+| **Pure-Code Procedural Comic + Lore Shorts** | `16:9` (`1920x1080`) & `9:16` (`1080x1920`) @ `30fps` | `youtube_longform` / `reels_shortform` (`-14.0 LUFS / -1.0 dBTP`) | `Stage25DPro` + `ProceduralBackgrounds` (`@remotion/noise`, `@remotion/paths`, multi-plane cel-shaded art, `FilmGrainAndLightLeak`, `LoreEndCardCTA`) | `SecretWarsPart1`, `SecretWarsPart2`, `SecretWarsEssay`, `LoreFramed16x9Short` & `LoreFullVerticalShort` (`cinematic-motion-bg` + `visual-qa-director`) |
+| **Flat-Vector Illustrated Hybrid (Track 7 · Tier 2)** | `16:9` (`1920x1080`) & `9:16` (`1080x1920`) @ `30fps` | `-14.0 LUFS / -1.0 dBTP` | `IllustratedBeatStage` + `CurvedCalloutLabel` + `validate_clips.py` (`ffprobe` SAR/rotation/window preflight) | `HybridLoreEpisode` & `HybridLoreShort` (`rover-hybrid-25d` opt-in Tier 2) |
+| **16:9 2.5D Matte Essay** | `16:9` (`1920x1080`) @ `30fps` | `-14.0 LUFS / -1.0 dBTP` | `explainer25d/` (`Stage25D`, connected rigs, `#0D1015` outlines) | `Doom25DEssayV2` (`remotion-25d-video-essay`) |
+| **Hybrid Illustrated Parallax** | `16:9` (`1920x1080`) @ `30fps` | `-14.0 LUFS / -1.0 dBTP` | `cutout_doom_art.py` RGBA defringed PNG cutouts + `ParallaxStage25D` | `DoomPoc10s` |
+| **Cinema 3D / Toon Documentary** | `16:9` (`1920x1080`) @ `30fps` | `-14.0 LUFS / -1.0 dBTP` | `toon3d/` (`Cinema3DStage`, `N8AOPostPass`, `PMREM`, Bloom, `CartoonFacePlane`, `<GLBProp>`) | `DoomCollectorEssay` (`cartoon-3d-documentary`) |
+| **Zack D Curiosity Short** | `9:16` or `16:9` @ `30fps` | `-14.0 LUFS / -1.0 dBTP` | `toon3d/` (`zackd_impact_zoom`, `cutaway_cross_section`, subsurface rim lighting) | `zackd-curiosity-mode` (0 external APIs) |
+
+### B. Agency Talking-Head Reels (Strictly Separate from Animated Lore)
+
+| Mode | Aspect & FPS | Audio Target | Core Visual Engine | Primary Composition / Pattern |
+|---|---|---|---|---|
+| **Agency Talking-Head Editorial** | `9:16` (`1080x1920`) @ `30fps` | `reels_shortform` (`-14.0 LUFS / -1.0 dBTP`) | `editorial/` + `anidoodle/` + `segment_speaker.py` (GrabCut) | `MasterTalkingHead` + `run_pipeline.py` (`daily-reel-pipeline`) |
 
 ---
 
@@ -112,7 +120,7 @@ py -3.14 studio_server.py
 ```
 
 ### Workbench Tabs (`studio_picker.html`)
-1. **Tab 1 — `01 · Modes & Stacks`:** Switch between all 6 production tracks, choose `9:16` / `16:9` / `1:1` + `24/30/60 fps`, select target Remotion compositions (`MasterTalkingHead`, `SecretWarsPart1`, `SecretWarsPart2`, `SecretWarsEssay`, `Doom25DEssayV2`, `DoomPoc10s`, `DoomCollectorEssay`, `StyleShowcase`) for the CLI Builder, dial YuNet EMA smoothing / GrabCut 2.5D behind-speaker cutout (`depthCutout`) / Faster-Whisper model (`tiny.en`, `base.en`, `small.en`).
+1. **Tab 1 — `01 · Modes & Stacks`:** Switch between all 7 production tracks, choose `9:16` / `16:9` / `1:1` + `24/30/60 fps`, select target Remotion compositions (`MasterTalkingHead`, `SecretWarsPart1`, `SecretWarsPart2`, `SecretWarsEssay`, `LoreFramed16x9Short`, `LoreFullVerticalShort`, `HybridLoreEpisode`, `HybridLoreShort`, `Doom25DEssayV2`, `DoomPoc10s`, `DoomCollectorEssay`, `StyleShowcase`) for the CLI Builder, dial YuNet EMA smoothing / GrabCut 2.5D behind-speaker cutout (`depthCutout`) / Faster-Whisper model (`tiny.en`, `base.en`, `small.en`).
 2. **Tab 2 — `02 · Visual Stack & Palettes`:** Visually select from the 5 custom reference typography systems, 8 Huashu-compliant matte palettes with a live hex swatch inspector, 6 Anidoodle procedural canvases, 4 caption styles, and all 3 Film Gate thresholds (`minFastMotionRatio`, `maxBlankRunSec`, `maxSlopBluePurpleShare`).
 3. **Tab 3 — `03 · Audio, SFX & BGM`:**
    - **Offline Anidoodle BGM Synthesizer:** Choose `cinematic`, `orchestral`, `ambient`, or `chiptune`, adjust seed and preview duration (`10–60s`), and click **Synthesize & Audition WAV** to render and play a real 48 kHz stereo preview directly inside the browser.
@@ -154,8 +162,11 @@ Each skill pack defines strict non-conflict boundaries so unrelated styles never
 | `matte-25d-explainer` | `skill/matte-25d-explainer/SKILL.md` | Matte 2.5D SVG parallax cutout rules (`Camera25DStage`, `DepthLayer`, micro-life animation, IndexTTS-2.5 silence tightening). | — |
 | `cinematic-motion-bg` | `skill/cinematic-motion-bg/SKILL.md` | Pure-code 16:9 motion graphics & multi-plane cel-shaded comic art (`@remotion/noise`, `@remotion/paths`, `FilmGrainAndLightLeak`, chest-up/3/4 framing, banning black blobs & peg-dolls, 3–5s kinetic cuts). | — |
 | `visual-qa-director` | `skill/visual-qa-director/SKILL.md` | Mandatory Tier-A+ visual QA rules: connected anatomy, orbital clearance (`y >= 132 + badgeHeight + 24`), exact impact coordinates, zero static holds > 3.5s, 6–8 `remotion still` inspections before full renders. | — |
+| `daily-reel-pipeline` | `skill/daily-reel-pipeline/SKILL.md` (`.agents/skills/`) | 3-Second Graft Method, `0.15s` tightened pauses, Frame-0 `hookSlam`, `split_5050` 2-line caption cap, `reels_shortform` `-14.0 LUFS` audio, and 4-still QA gate. | — |
+| `rover-hybrid-25d` | `skill/rover-hybrid-25d/SKILL.md` (`.agents/skills/`) | Opt-in Tier 2 Illustrated Hybrid (Track 7): bright per-location palettes, 3-scale staging (`wide`/`presenter`/`detail`), 1 gesture + `2–3s` prop holds, master character re-binding, `320x180` thumbnail QA, and `validate_clips.py` preflight. | — |
+| `lore-packaging-and-qa` | `.agents/skills/lore-packaging-and-qa/SKILL.md` | High-contrast 3-element thumbnails (ban dark-on-dark `1.8%` CTR layouts), titles `< 55` chars, mandatory `.srt` export, `320x180` readability gate, and Born-in-Lore Shorts CTA cadence. | — |
 
-*(Official Remotion Agent Skills are also synced into `remotion-engine/.agents/skills/remotion-best-practices/`.)*
+*(Native Antigravity skills live in `.agents/skills/` and Official Remotion Agent Skills are synced into `remotion-engine/.agents/skills/remotion-best-practices/`.)*
 
 ---
 
@@ -175,6 +186,10 @@ Inspect or render any composition defined in `remotion-engine/src/Root.tsx`:
 | `Doom25DEssay` | `1920x1080` @ `30fps` | `12,468 frames` (`6m 55.6s`) | First-generation full 2.5D matte video essay composition. |
 | `Doom25DEssayV2` | `1920x1080` @ `30fps` | `DOOM_V2_TOTAL_FRAMES` | Current gold-standard 4-file modular 2.5D graphic-novel essay (connected anatomy, orbital clearance, Whisper word locks, clean `WATCH NEXT` outro). |
 | `DoomPoc10s` | `1920x1080` @ `30fps` | `DOOM_POC_10S_FRAMES` (`~10.67s`) | Hybrid 2.5D illustrated parallax PoC using defringed RGBA PNG cutouts (`cutout_doom_art.py`) over bunker art (`startFrom={3707}`). |
+| `LoreFramed16x9Short` | `1080x1920` @ `30fps` | `1200 frames` (`40.0s`, dynamic via `calculateMetadata`) | Faceless 16:9-in-9:16 Shorts funnel (blurred darkened backdrop, `1080x608` stage, `<< REW` VHS scanline transition, funnel bar, `LoreEndCardCTA`). |
+| `LoreFullVerticalShort` | `1080x1920` @ `30fps` | `1200 frames` (`40.0s`, dynamic via `calculateMetadata`) | Full-bleed `1080x1920` cel-shaded procedural Lore Short with atmospheric sky/lightning, vertical-feathered comic rigs, stroked kinetic captions, and `LoreEndCardCTA`. |
+| `HybridLoreEpisode` | `1920x1080` @ `30fps` | `480 frames` (dynamic via `calculateMetadata`) | Track 7 Tier 2 Illustrated Hybrid long-form composition (`IllustratedBeatStage`, `CurvedCalloutLabel`, `validate_clips.py` timeline contract). |
+| `HybridLoreShort` | `1080x1920` @ `30fps` | `540 frames` (dynamic via `calculateMetadata`) | Track 7 Tier 2 Illustrated Hybrid vertical Short (`blurred_backdrop` / `full_bleed` framing, stroked kinetic captions, `LoreEndCardCTA`). |
 
 ---
 

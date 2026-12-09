@@ -1,14 +1,16 @@
 ---
 name: rover-hybrid-25d
-description: Opt-in Tier 2 Flat-Vector Illustrated Hybrid production workflow (Track 7) combining bright illustrated still plates, pre-validated video clips, 3-scale staging, localized ambient loops, and Remotion rendering. Activate ONLY when explicitly opted into Tier 2 Illustrated Hybrid; zero conflict with pure-code cinematic-motion-bg or remotion-25d-video-essay.
+description: Opt-in Tier 2 Flat-Vector Illustrated Hybrid production workflow (Track 7) for 100% full-screen animated 16:9 and 9:16 videos ONLY (zero talking heads, zero 50/50 splits). Combines bright illustrated still plates, pre-validated video clips, 3-scale staging, localized ambient loops, and Remotion rendering with zero conflict against cinematic-motion-bg or remotion-25d-video-essay.
 ---
 
 # Rover Hybrid 2.5D — Opt-In Tier 2 Illustrated Hybrid (Track 7)
 
-Use this skill **exclusively** when the user explicitly opts into **Track 7: Tier 2 Flat-Vector Illustrated Hybrid** production (combining illustrated still backdrops/character art with pre-validated video clips and procedural Remotion overlays).
+Use this skill **exclusively** when the user explicitly opts into **Track 7: Tier 2 Flat-Vector Illustrated Hybrid** production (`HybridLoreEpisode` `16:9` and `HybridLoreShort` `9:16`).
 
+- **Strict Domain Separation (100% Full-Screen Animated ONLY):**
+  - **Zero Talking Heads, Zero 50/50 Splits:** Track 7 is **100% full-screen animated (`16:9` and `9:16` only)**. Never mix talking-head footage or `split_5050` talking-head layouts into `rover-hybrid-25d`, and never inject Rover Explains / comic animations into agency talking-head `50/50` splits.
 - **Zero Track Conflict:**
-  - Do **not** activate this skill for pure-code procedural sequences (`skill/cinematic-motion-bg/SKILL.md`, which strictly forbids external PNGs) or pure matte 2.5D vector essays (`skill/remotion-25d-video-essay/SKILL.md`).
+  - Do **not** activate this skill for pure-code procedural comic sequences (`skill/cinematic-motion-bg/SKILL.md`, which strictly forbids external PNGs) or pure matte 2.5D vector essays (`skill/remotion-25d-video-essay/SKILL.md`).
   - Both pure-code tracks remain untouched defaults; `rover-hybrid-25d` is strictly **opt-in Tier 2**.
 
 ---
@@ -26,7 +28,7 @@ Use this skill **exclusively** when the user explicitly opts into **Track 7: Tie
 Alternate purposefully across three camera scales so visual rhythm stays readable and dynamic:
 
 1. **`wide`:** Full environment establishing shot grounding spatial layout, weather/atmosphere, and character placement.
-2. **`presenter`:** Medium chest-up or 3/4 presenter framing leaving clean lateral negative space for callouts, diagrams, or props.
+2. **`presenter`:** Medium chest-up or 3/4 character framing leaving clean lateral negative space for callouts, diagrams, or props.
 3. **`detail`:** Tight macro/prop insert isolating a key artifact, chart, hand gesture, or UI state.
 
 - **1 Gesture + `2–3s` Readable Prop Holds:** Pair **one clear character gesture** per beat with a **`2–3s` (`60–90` frames at `30fps`)** readable prop/callout hold whenever displaying an object, headline, or diagram—long enough for effortless comprehension, never stalling into dead static holds (`> 3.5s` / `105` frames).
@@ -65,7 +67,7 @@ Before signing off on any full render, inspect **both**:
    ```bash
    py -3.14 -m pipeline.validate_clips <timeline.json> --profile 16:9
    ```
-   (Use `--profile 9:16` for vertical shorts/reels, or set `"profile"` in the timeline JSON.)
+   (Use `--profile 9:16` for vertical `HybridLoreShort` renders, or set `"profile"` in the timeline JSON.)
    This enforces:
    - Strictly increasing `end` timestamps starting at `t = 0` with zero gaps/overlaps and final `end` within `1` frame of `audioDurationSec`.
    - Video clips: exact `16:9` or `9:16` aspect ratio, progressive frames (no `tt`/`bb`/`tb`/`bt`), zero `tags.rotate` / `Display Matrix` rotation, `SAR 1:1` (allowing unknown/`N/A`/`0:1` SAR only on exact `1920x1080` or `1080x1920`), and sufficient `sourceStart..sourceEnd` window within probed duration so silent freeze-padding cannot occur.
