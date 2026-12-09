@@ -5,7 +5,6 @@ import {
   Sequence,
   continueRender,
   delayRender,
-  interpolate,
   spring,
   staticFile,
   useCurrentFrame,
@@ -18,8 +17,12 @@ import { AubergineEditorialCard } from "../editorial/AubergineEditorialCard";
 import { ClassicCaptions, type ClassicCaptionMode } from "../editorial/ClassicCaptions";
 import { CobaltHandleBlock } from "../editorial/CobaltHandleBlock";
 import { EditorialBrollPanel } from "../editorial/EditorialBrollPanel";
+import { HookSlamOverlay } from "../editorial/HookSlamOverlay";
 import { PeriwinkleTapeBlock } from "../editorial/PeriwinkleTapeBlock";
+import { ProceduralCueScene } from "../editorial/ProceduralCueScene";
 import { TalkingHeadFocalType } from "../editorial/TalkingHeadFocalType";
+import { computeCueFadeOut, computeCueFrameRange } from "../editorial/cueTiming";
+import { computeCoverReframe } from "../editorial/reframeMath";
 import { useGsapTimeline } from "../hooks/useGsapTimeline";
 import { loadStudioFonts, resolvePalette, type EditorialPalette } from "../theme/palettes";
 import type { EditorialCue, MasterProps } from "../types";
@@ -44,11 +47,12 @@ const interpolateFaceCenter = (faceTrack: MasterProps["faceTrack"], t: number): 
   return { cx: 0.5, cy: 0.42 };
 };
 
-const EditorialCueRenderer: React.FC<{
+export const EditorialCueRenderer: React.FC<{
   cue: EditorialCue;
   palette: EditorialPalette;
   enableGsap?: boolean;
-}> = ({ cue, palette, enableGsap = true }) => {
+  hasVideo?: boolean;
+}> = ({ cue, palette, enableGsap = true, hasVideo = false }) => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
 
@@ -67,11 +71,48 @@ const EditorialCueRenderer: React.FC<{
   );
 
   const preset = cue.preset || "agency-paper";
-  const exitStart = Math.max(12, durationInFrames - 8);
-  const fadeOut = interpolate(frame, [exitStart, durationInFrames], [1, 0], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
+  const fadeOut = computeCueFadeOut(frame, durationInFrames);
+
+  if (cue.kind === "procedural_scene") {
+    const isFullCanvas =
+      !hasVideo || cue.layerMode === "behind_speaker" || cue.layerMode === "split_5050";
+
+    if (isFullCanvas) {
+      const sceneMode = cue.layerMode === "split_5050" && hasVideo ? "split_top" : "full_916";
+      return (
+        <AbsoluteFill style={{ opacity: fadeOut }}>
+          <ProceduralCueScene sceneId={cue.sceneId || "doom_macro"} mode={sceneMode} />
+        </AbsoluteFill>
+      );
+    }
+
+    const pop = spring({ frame, fps, config: { damping: 18, stiffness: 170, mass: 0.7 } });
+    return (
+      <div
+        ref={gsapRef}
+        style={{
+          width: 780,
+          background: palette.surface,
+          borderRadius: 20,
+          padding: 18,
+          boxShadow: "0 24px 60px rgba(0,0,0,0.22)",
+          border: `3px solid ${palette.isDark ? "rgba(255,255,255,0.14)" : "#121212"}`,
+          transform: `scale(${0.92 + 0.08 * pop})`,
+          opacity: fadeOut,
+        }}
+      >
+        <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 10, padding: "0 6px" }}>
+          <span style={{ fontFamily: "JetBrainsMono, monospace", fontSize: 16, fontWeight: 700, color: palette.accent }}>
+            {(cue.sceneId || "doom_macro").toUpperCase()} · {cue.headline.toUpperCase()}
+          </span>
+          <span style={{ fontFamily: "JetBrainsMono, monospace", fontSize: 15, color: palette.sub }}>2.5D RIG</span>
+        </div>
+        <div style={{ position: "relative", width: "100%", height: 520, borderRadius: 12, overflow: "hidden", background: "#07090E" }}>
+          <ProceduralCueScene sceneId={cue.sceneId || "doom_macro"} mode="card" />
+        </div>
+      </div>
+    );
+  }
 
   if (cue.kind === "anidoodle_cutaway") {
     const engId = (cue.proceduralStyle || "blueprint") as Exclude<ProceduralEngineId, "none">;
@@ -113,7 +154,7 @@ const EditorialCueRenderer: React.FC<{
           badgeText={cue.badgeText}
           palette={palette}
           kind="chart"
-          compact={cue.layerMode === "overlay_top"}
+          compact={cue.layerMode === "overlay_top" || cue.layerMode === "split_5050"}
         />
       </div>
     );
@@ -121,7 +162,7 @@ const EditorialCueRenderer: React.FC<{
 
   // Editorial reference typography lockup matching Desktop/asset refs
   const words = cue.subtext.split(/\s+/).filter(Boolean);
-  const compact = cue.layerMode === "overlay_top";
+  const compact = cue.layerMode === "overlay_top" || cue.layerMode === "split_5050";
 
   if (preset === "cobalt-handle") {
     return (
@@ -192,10 +233,10 @@ const EditorialCueRenderer: React.FC<{
 
 /**
  * Unified 4-Layer 2.5D Master Composition:
- *  Layer 1 (Bottom):   Reframed & face-tracked talking-head video (or matte editorial surface on full cutaways)
- *  Layer 2 (Middle-A): Motion graphics / Anidoodle / Reference editorial panels (behind speaker if alpha exists!)
+ *  Layer 1 (Bottom):   Cover-reframed & face-tracked talking-head video (full 9:16 or bottom 1080x960 in split_5050)
+ *  Layer 2 (Middle-A): Motion graphics / Anidoodle / Procedural 2.5D scenes / Reference editorial panels
  *  Layer 3 (Middle-B): Optional SAM 2.1 / GrabCut rotoscoped foreground presenter
- *  Layer 4 (Top HUD):  Editorial Focal Captions (Screenshot 2026-11-04) or clean classic captions
+ *  Layer 4 (Top HUD):  Optional Frame-0 Hook Slam + Focal Captions (anchored 32px above the split_5050 seam)
  */
 export const MasterTalkingHead: React.FC<MasterProps> = (props) => {
   const frame = useCurrentFrame();
@@ -211,20 +252,43 @@ export const MasterTalkingHead: React.FC<MasterProps> = (props) => {
   const paletteId = cfg.visualSystem?.palette || "agency-cream";
   const palette = resolvePalette(paletteId, cfg.visualSystem?.customPalette);
   const captionStyle = cfg.captions?.style || "FOCAL_REC";
-  const captionAccent = cfg.captions?.accentColor || (paletteId === "aubergine-cream" ? "#DDFB52" : "#DDFB52");
+  const captionAccent = cfg.captions?.accentColor || "#DDFB52";
   const showRecDot = cfg.captions?.showRecDot ?? true;
   const enableGsap = cfg.motionAndArt?.enableGsapScrub ?? true;
 
-  // Dynamic Reframe transform if source video aspect != target aspect
-  const srcRatio = props.sourceWidth / Math.max(1, props.sourceHeight);
-  const dstRatio = width / Math.max(1, height);
-  const needCrop = Math.abs(srcRatio - dstRatio) > 0.08;
-  const faceCenter = interpolateFaceCenter(props.faceTrack || [], currentTime);
-  const cropShiftX = needCrop ? (0.5 - faceCenter.cx) * 38 : 0;
-
-  // Determine whether current frame sits inside a split-card or full graphic cue
+  const hasVideo = Boolean(props.videoSrc);
   const activeCue = props.cues.find((c) => currentTime >= c.t && currentTime <= c.t + c.dur);
-  const isSplitOrBehind = activeCue && activeCue.layerMode !== "overlay_top";
+  const isSplit5050 = Boolean(hasVideo && activeCue?.layerMode === "split_5050");
+  const isSplitOrBehind = Boolean(activeCue && activeCue.layerMode !== "overlay_top");
+
+  const halfHeight = Math.round(height / 2);
+  const videoTargetHeight = isSplit5050 ? halfHeight : height;
+  const faceCenter = interpolateFaceCenter(props.faceTrack || [], currentTime);
+  const reframe = computeCoverReframe({
+    srcWidth: props.sourceWidth,
+    srcHeight: props.sourceHeight,
+    dstWidth: width,
+    dstHeight: videoTargetHeight,
+    cx: faceCenter.cx,
+    cy: faceCenter.cy,
+    targetX: 0.5,
+    targetY: isSplit5050 ? 0.46 : 0.42,
+  });
+  const objectPosition = `${reframe.objectPositionX}% ${reframe.objectPositionY}%`;
+
+  const videoBoxStyle: React.CSSProperties = {
+    position: "absolute",
+    left: 0,
+    top: isSplit5050 ? halfHeight : 0,
+    width,
+    height: videoTargetHeight,
+    overflow: "hidden",
+    transform:
+      !isSplit5050 && isSplitOrBehind && !props.speakerAlphaSrc ? "scale(1.04)" : undefined,
+  };
+
+  const effectiveCaptionYNorm = isSplit5050 ? (halfHeight - 32) / height : props.captionYNorm;
+  const hookDurationFrames = Math.min(75, Math.max(1, Math.round(props.durationInSeconds * fps)));
 
   return (
     <AbsoluteFill style={{ backgroundColor: palette.bg, overflow: "hidden" }}>
@@ -241,26 +305,90 @@ export const MasterTalkingHead: React.FC<MasterProps> = (props) => {
         />
       )}
 
-      {/* LAYER 1: Main Talking-Head Footage */}
+      {/* LAYER 1: Main Talking-Head Footage (Cover-aware objectPosition reframing) */}
       {props.videoSrc ? (
-        <AbsoluteFill
-          style={{
-            transform: `translateX(${cropShiftX}%) scale(${isSplitOrBehind && !props.speakerAlphaSrc ? 1.04 : 1})`,
-          }}
-        >
+        <div style={videoBoxStyle}>
           <OffthreadVideo
             src={staticFile(props.videoSrc)}
             muted
-            style={{ width: "100%", height: "100%", objectFit: "cover" }}
+            style={{
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              objectPosition,
+            }}
           />
-        </AbsoluteFill>
+        </div>
       ) : null}
 
-      {/* Dimmer or Top Editorial Card Layer when Cue is active */}
+      {/* LAYER 2: Editorial Cues, 50/50 Top Visuals & Faceless 9:16 Procedural Scenes */}
       {props.cues.map((cue) => {
-        const fromF = Math.max(0, Math.round(cue.t * fps));
-        const durF = Math.max(15, Math.round(cue.dur * fps));
+        const { fromF, durF } = computeCueFrameRange(cue.t, cue.dur, fps);
         const isTopOverlay = cue.layerMode === "overlay_top";
+        const isCueSplit5050 = hasVideo && cue.layerMode === "split_5050";
+        const isFullProcedural =
+          cue.kind === "procedural_scene" && (!hasVideo || cue.layerMode === "behind_speaker");
+
+        if (isCueSplit5050) {
+          return (
+            <Sequence key={cue.id} from={fromF} durationInFrames={durF}>
+              <div
+                style={{
+                  position: "absolute",
+                  top: 0,
+                  left: 0,
+                  width,
+                  height: halfHeight,
+                  overflow: "hidden",
+                  backgroundColor: cue.kind === "procedural_scene" ? "#07090E" : palette.bg,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  padding: cue.kind === "procedural_scene" ? 0 : "48px 48px 80px",
+                  boxSizing: "border-box",
+                  zIndex: 20,
+                }}
+              >
+                <EditorialCueRenderer
+                  cue={cue}
+                  palette={palette}
+                  enableGsap={enableGsap}
+                  hasVideo={hasVideo}
+                />
+              </div>
+              {/* Crisp editorial seam line at y = 50% */}
+              <div
+                style={{
+                  position: "absolute",
+                  top: halfHeight - 1,
+                  left: 0,
+                  right: 0,
+                  height: 3,
+                  backgroundColor: palette.accent,
+                  opacity: 0.9,
+                  zIndex: 35,
+                  pointerEvents: "none",
+                }}
+              />
+            </Sequence>
+          );
+        }
+
+        if (isFullProcedural) {
+          return (
+            <Sequence key={cue.id} from={fromF} durationInFrames={durF}>
+              <AbsoluteFill style={{ zIndex: props.speakerAlphaSrc ? 18 : 20 }}>
+                <EditorialCueRenderer
+                  cue={cue}
+                  palette={palette}
+                  enableGsap={enableGsap}
+                  hasVideo={hasVideo}
+                />
+              </AbsoluteFill>
+            </Sequence>
+          );
+        }
+
         return (
           <Sequence key={cue.id} from={fromF} durationInFrames={durF}>
             {!isTopOverlay && !props.speakerAlphaSrc && (
@@ -280,7 +408,12 @@ export const MasterTalkingHead: React.FC<MasterProps> = (props) => {
                 zIndex: props.speakerAlphaSrc ? 18 : 30,
               }}
             >
-              <EditorialCueRenderer cue={cue} palette={palette} enableGsap={enableGsap} />
+              <EditorialCueRenderer
+                cue={cue}
+                palette={palette}
+                enableGsap={enableGsap}
+                hasVideo={hasVideo}
+              />
             </div>
           </Sequence>
         );
@@ -288,24 +421,52 @@ export const MasterTalkingHead: React.FC<MasterProps> = (props) => {
 
       {/* LAYER 3: Optional 2.5D Rotoscoped Presenter Foreground Cutout */}
       {props.speakerAlphaSrc && (
-        <AbsoluteFill style={{ zIndex: 25, transform: `translateX(${cropShiftX}%)` }}>
+        <div
+          style={{
+            position: "absolute",
+            left: 0,
+            top: isSplit5050 ? halfHeight : 0,
+            width,
+            height: videoTargetHeight,
+            overflow: "hidden",
+            zIndex: 25,
+          }}
+        >
           <OffthreadVideo
             src={staticFile(props.speakerAlphaSrc)}
             muted
             transparent
-            style={{ width: "100%", height: "100%", objectFit: "cover" }}
+            style={{
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              objectPosition,
+            }}
           />
-        </AbsoluteFill>
+        </div>
       )}
 
-      {/* LAYER 4: Kinetic Captions & Focal Talking-Head Lockup */}
+      {/* LAYER 4A: Optional Frame-0 (0..75f) Hook Slam inside 9:16 Safe Margins */}
+      {props.hookSlam && (
+        <Sequence from={0} durationInFrames={hookDurationFrames}>
+          <HookSlamOverlay hookSlam={props.hookSlam} palette={palette} />
+        </Sequence>
+      )}
+
+      {/* LAYER 4B: Kinetic Captions & Focal Talking-Head Lockup */}
       {captionStyle === "FOCAL_REC" ? (
         <TalkingHeadFocalType
           phrases={props.phrases}
           currentTime={currentTime}
-          yNorm={props.captionYNorm}
+          yNorm={effectiveCaptionYNorm}
           accentColor={captionAccent}
-          onLightSurface={Boolean(isSplitOrBehind && !palette.isDark && !props.speakerAlphaSrc)}
+          onLightSurface={Boolean(
+            isSplitOrBehind &&
+              !isSplit5050 &&
+              !palette.isDark &&
+              !props.speakerAlphaSrc &&
+              activeCue?.kind !== "procedural_scene"
+          )}
           showRecDot={showRecDot}
         />
       ) : (
@@ -313,7 +474,7 @@ export const MasterTalkingHead: React.FC<MasterProps> = (props) => {
           words={props.words}
           currentTime={currentTime}
           styleMode={captionStyle as ClassicCaptionMode}
-          yNorm={props.captionYNorm}
+          yNorm={effectiveCaptionYNorm}
           accentColor={captionAccent}
         />
       )}

@@ -3,6 +3,28 @@ import { DoomPoc10s, DOOM_POC_10S_FRAMES } from "./compositions/DoomPoc10s";
 import { SecretWarsEssay, SECRET_WARS_TOTAL_FRAMES } from "./compositions/SecretWarsEssay";
 import { SecretWarsPart1, SECRET_WARS_PART1_TOTAL_FRAMES } from "./compositions/SecretWarsPart1";
 import { SecretWarsPart2, SECRET_WARS_PART2_TOTAL_FRAMES } from "./compositions/SecretWarsPart2";
+import {
+  LoreFramed16x9Short,
+  LORE_FRAMED_16X9_DEFAULT_PROPS,
+  loreFramed16x9ShortSchema,
+} from "./compositions/LoreFramed16x9Short";
+import {
+  LoreFullVerticalShort,
+  LORE_FULL_VERTICAL_DEFAULT_PROPS,
+  loreFullVerticalShortSchema,
+} from "./compositions/LoreFullVerticalShort";
+import {
+  HybridLoreEpisode,
+  HYBRID_LORE_EPISODE_DEFAULT_PROPS,
+  calculateHybridLoreEpisodeMetadata,
+  hybridLoreEpisodeSchema,
+} from "./compositions/HybridLoreEpisode";
+import {
+  HybridLoreShort,
+  HYBRID_LORE_SHORT_DEFAULT_PROPS,
+  calculateHybridLoreShortMetadata,
+  hybridLoreShortSchema,
+} from "./compositions/HybridLoreShort";
 import React from "react";
 import { Composition } from "remotion";
 import { MasterTalkingHead } from "./compositions/MasterTalkingHead";
@@ -190,6 +212,70 @@ export const Root: React.FC = () => (
         fps={30}
         width={1920}
         height={1080}
+      />
+      <Composition
+        id="LoreFramed16x9Short"
+        component={LoreFramed16x9Short}
+        schema={loreFramed16x9ShortSchema}
+        width={1080}
+        height={1920}
+        fps={30}
+        durationInFrames={1200}
+        defaultProps={LORE_FRAMED_16X9_DEFAULT_PROPS}
+        calculateMetadata={({ props }) => {
+          const fps = props.fps || 30;
+          const durationInFrames = Math.max(90, Math.round((props.durationInSeconds || 40) * fps));
+          return {
+            fps,
+            durationInFrames,
+            width: 1080,
+            height: 1920,
+            props,
+          };
+        }}
+      />
+      <Composition
+        id="LoreFullVerticalShort"
+        component={LoreFullVerticalShort}
+        schema={loreFullVerticalShortSchema}
+        width={1080}
+        height={1920}
+        fps={30}
+        durationInFrames={1200}
+        defaultProps={LORE_FULL_VERTICAL_DEFAULT_PROPS}
+        calculateMetadata={({ props }) => {
+          const fps = props.fps || 30;
+          const durationInFrames = Math.max(90, Math.round((props.durationInSeconds || 40) * fps));
+          return {
+            fps,
+            durationInFrames,
+            width: 1080,
+            height: 1920,
+            props,
+          };
+        }}
+      />
+      <Composition
+        id="HybridLoreEpisode"
+        component={HybridLoreEpisode}
+        schema={hybridLoreEpisodeSchema}
+        width={1920}
+        height={1080}
+        fps={30}
+        durationInFrames={480}
+        defaultProps={HYBRID_LORE_EPISODE_DEFAULT_PROPS}
+        calculateMetadata={calculateHybridLoreEpisodeMetadata}
+      />
+      <Composition
+        id="HybridLoreShort"
+        component={HybridLoreShort}
+        schema={hybridLoreShortSchema}
+        width={1080}
+        height={1920}
+        fps={30}
+        durationInFrames={540}
+        defaultProps={HYBRID_LORE_SHORT_DEFAULT_PROPS}
+        calculateMetadata={calculateHybridLoreShortMetadata}
       />
   </>
 );

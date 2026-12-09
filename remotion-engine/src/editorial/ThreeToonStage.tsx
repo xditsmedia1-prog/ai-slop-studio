@@ -98,6 +98,83 @@ export const setupToonStudioLights = (
   scene.add(fill);
 };
 
+export const MATERIAL_TEXTURE_SLOTS = [
+  "map",
+  "normalMap",
+  "emissiveMap",
+  "gradientMap",
+  "alphaMap",
+  "roughnessMap",
+  "metalnessMap",
+] as const;
+
+export interface DisposableResource {
+  dispose: () => void;
+}
+
+export interface DisposableRenderer {
+  dispose: () => void;
+  forceContextLoss?: () => void;
+}
+
+/**
+ * Dispose all texture slots on a Three.js Material (or material-like object) before disposing the material itself.
+ */
+export function disposeMaterialWithTextures(material: unknown): void {
+  if (!material || typeof material !== "object") return;
+  const matRecord = material as Record<string, unknown>;
+  for (const slot of MATERIAL_TEXTURE_SLOTS) {
+    const tex = matRecord[slot];
+    if (tex && typeof (tex as DisposableResource).dispose === "function") {
+      (tex as DisposableResource).dispose();
+    }
+  }
+  if (typeof (matRecord as unknown as DisposableResource).dispose === "function") {
+    (matRecord as unknown as DisposableResource).dispose();
+  }
+}
+
+/**
+ * Dispose all geometries, materials, texture slots, scene-level textures, ramp texture, and WebGL context.
+ */
+export function disposeSceneResources(
+  scene: {
+    background?: unknown;
+    environment?: unknown;
+    traverse: (cb: (obj: unknown) => void) => void;
+  },
+  ramp: DisposableResource | null | undefined,
+  renderer: DisposableRenderer | null | undefined,
+): void {
+  ramp?.dispose();
+
+  if (scene.background && typeof (scene.background as DisposableResource).dispose === "function") {
+    (scene.background as DisposableResource).dispose();
+  }
+  if (scene.environment && typeof (scene.environment as DisposableResource).dispose === "function") {
+    (scene.environment as DisposableResource).dispose();
+  }
+
+  scene.traverse((obj) => {
+    if (!obj || typeof obj !== "object") return;
+    const node = obj as {
+      geometry?: DisposableResource;
+      material?: unknown;
+    };
+    if (node.geometry && typeof node.geometry.dispose === "function") {
+      node.geometry.dispose();
+    }
+    if (Array.isArray(node.material)) {
+      node.material.forEach((m) => disposeMaterialWithTextures(m));
+    } else if (node.material) {
+      disposeMaterialWithTextures(node.material);
+    }
+  });
+
+  renderer?.dispose();
+  renderer?.forceContextLoss?.();
+}
+
 export interface ThreeSceneContext {
   scene: THREE.Scene;
   camera: THREE.PerspectiveCamera;
@@ -129,6 +206,11 @@ export const ThreeToonStage: React.FC<ThreeToonStageProps> = ({
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const buildSceneRef = useRef(buildScene);
+  buildSceneRef.current = buildScene;
+  const animateSceneRef = useRef(animateScene);
+  animateSceneRef.current = animateScene;
+
   const ctxRef = useRef<{
     renderer: THREE.WebGLRenderer;
     sceneCtx: ThreeSceneContext;
@@ -167,34 +249,23 @@ export const ThreeToonStage: React.FC<ThreeToonStageProps> = ({
     scene.add(root);
 
     const sceneCtx: ThreeSceneContext = { scene, camera, ramp, root };
-    buildScene(sceneCtx);
+    buildSceneRef.current(sceneCtx);
 
     ctxRef.current = { renderer, sceneCtx };
 
     return () => {
-      ramp.dispose();
-      scene.traverse((obj) => {
-        if (obj instanceof THREE.Mesh || obj instanceof THREE.LineSegments) {
-          obj.geometry?.dispose();
-          if (Array.isArray(obj.material)) {
-            obj.material.forEach((m) => m.dispose());
-          } else {
-            obj.material?.dispose();
-          }
-        }
-      });
-      renderer.dispose();
+      disposeSceneResources(scene, ramp, renderer);
       ctxRef.current = null;
     };
-  }, [width, height, fov, buildScene]);
+  }, [width, height, fov]);
 
   useLayoutEffect(() => {
     const state = ctxRef.current;
     if (!state) return;
     const t = frame / fps;
-    animateScene(state.sceneCtx, t, frame);
+    animateSceneRef.current(state.sceneCtx, t, frame);
     state.renderer.render(state.sceneCtx.scene, state.sceneCtx.camera);
-  }, [frame, fps, animateScene]);
+  }, [frame, fps]);
 
   if (webglError) {
     return (
