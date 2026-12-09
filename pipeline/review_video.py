@@ -162,13 +162,26 @@ def analyze_motion_and_flashes(video_path: Path, sample_fps: float = 12.0, max_b
     }
 
 
-def analyze_audio_events(video_path: Path, run_whisper: bool = True) -> dict[str, Any]:
+def analyze_audio_events(
+    video_path: Path,
+    run_whisper: bool = True,
+    whisper_model: str = "base.en",
+) -> dict[str, Any]:
     """Extract BPM, kick beats, full-spectrum onset spikes, silence gaps, and optional Whisper words."""
     stereo = audio_master.decode_audio_stereo(video_path)
     sr = audio_master.SR
-    mono = stereo.mean(axis=1)
-    if float(np.abs(mono).max()) < 1e-5:
-        return {"has_audio": False, "bpm": None, "kicks_s": [], "onsets_s": [], "silence_gaps_s": [], "words": []}
+    arr = np.asarray(stereo, dtype=np.float32)
+    if arr.size == 0:
+        return {"has_audio": False, "bpm": None, "kicks_s": [], "onsets_s": [], "silence_gaps_s": [], "word_count": 0, "words": []}
+    if arr.ndim == 1:
+        mono = arr
+    elif arr.ndim == 2:
+        mono = arr.mean(axis=1)
+    else:
+        mono = arr.reshape(arr.shape[0], -1).mean(axis=1)
+
+    if mono.size == 0 or float(np.abs(mono).max()) < 1e-5:
+        return {"has_audio": False, "bpm": None, "kicks_s": [], "onsets_s": [], "silence_gaps_s": [], "word_count": 0, "words": []}
 
     bpm, kicks, _ = audio_master.detect_kick_beats(mono, sr=sr)
 
@@ -195,6 +208,10 @@ def analyze_audio_events(video_path: Path, run_whisper: bool = True) -> dict[str
                 if dur >= 0.45:
                     gaps.append([round(start_i * hop / sr, 2), round(i * hop / sr, 2)])
                 start_i = None
+        if start_i is not None:
+            dur = (len(quiet) - start_i) * (hop / sr)
+            if dur >= 0.45:
+                gaps.append([round(start_i * hop / sr, 2), round(len(quiet) * hop / sr, 2)])
     else:
         onsets, gaps = [], []
 
@@ -202,7 +219,7 @@ def analyze_audio_events(video_path: Path, run_whisper: bool = True) -> dict[str
     if run_whisper:
         try:
             from faster_whisper import WhisperModel  # type: ignore
-            model = WhisperModel("base.en", device="cpu", compute_type="int8")
+            model = WhisperModel(whisper_model, device="cpu", compute_type="int8")
             segs, _ = model.transcribe(str(video_path), word_timestamps=True)
             for seg in segs:
                 for w in (seg.words or []):
@@ -225,10 +242,26 @@ def analyze_audio_events(video_path: Path, run_whisper: bool = True) -> dict[str
     }
 
 
+def _resolve_review_config(config_path: str | None) -> tuple[dict[str, Any], Path | None]:
+    if not config_path:
+        return {}, None
+    cfg_path = Path(config_path).resolve()
+    if not cfg_path.exists():
+        raise SystemExit(f"Config not found: {cfg_path}")
+    try:
+        loaded = json.loads(cfg_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise SystemExit(f"Invalid config JSON in {cfg_path}: {exc}") from exc
+    if not isinstance(loaded, dict):
+        raise SystemExit(f"Config root must be a JSON object: {cfg_path}")
+    return loaded, cfg_path
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="Deep visual + audio telemetry for video review")
     ap.add_argument("--video", required=True, help="Video file to analyze")
     ap.add_argument("--out", required=True, help="Output JSON path (e.g. study/review.json)")
+    ap.add_argument("--config", default=None, help="Optional pipeline_config.json path")
     ap.add_argument("--max-bursts", type=int, default=4, help="Top motion bursts to flag for 12fps inspection")
     ap.add_argument("--no-whisper", action="store_true", help="Skip Whisper word transcription")
     args = ap.parse_args()
@@ -237,19 +270,46 @@ def main() -> None:
     if not video_path.exists():
         raise SystemExit(f"Video not found: {video_path}")
 
-    gate_res, _ = film_gate.measure(str(video_path), template=None)
+    cfg, cfg_path = _resolve_review_config(args.config)
+    qg = cfg.get("qualityGate", {})
+    th = cfg.get("talkingHead", {})
+    audio_cfg = cfg.get("audio", {})
+
+    measure_kwargs: dict[str, Any] = {"template": None}
+    if qg.get("minFastMotionRatio") is not None:
+        measure_kwargs["min_fast_motion"] = float(qg["minFastMotionRatio"])
+    if qg.get("maxBlankRunSec") is not None:
+        measure_kwargs["max_blank_run"] = float(qg["maxBlankRunSec"])
+    if qg.get("maxSlopBluePurpleShare") is not None:
+        measure_kwargs["max_blue_purple"] = float(qg["maxSlopBluePurpleShare"])
+
+    whisper_model = str(th.get("whisperModel") or "base.en")
+    preset_name = audio_cfg.get("deliveryPreset")
+    preset_map = audio_cfg.get("deliveryPresets", {}) if isinstance(audio_cfg.get("deliveryPresets"), dict) else {}
+    preset_vals = preset_map.get(preset_name) or audio_master.AUDIO_DELIVERY_PRESETS.get(preset_name or "", {})
+    target_lufs = float(audio_cfg.get("targetLufs", preset_vals.get("targetLufs", -14.0)))
+    true_peak_limit = float(audio_cfg.get("truePeakLimit", preset_vals.get("truePeakLimit", -1.0)))
+
+    gate_res, _ = film_gate.measure(str(video_path), **measure_kwargs)
     motion_res = analyze_motion_and_flashes(video_path, max_bursts=args.max_bursts)
     face_luma_res = analyze_face_and_luma(video_path, sample_fps=1.0)
-    audio_res = analyze_audio_events(video_path, run_whisper=not args.no_whisper)
+    audio_res = analyze_audio_events(video_path, run_whisper=not args.no_whisper, whisper_model=whisper_model)
     lufs, true_peak_db = audio_master.measure_lufs(video_path)
-    loudness_res = {
+    loudness_res: dict[str, Any] = {
         "lufs": round(float(lufs), 2),
         "true_peak_db": round(float(true_peak_db), 2),
         "youtube_compliant": bool(-16.0 <= lufs <= -12.5 and true_peak_db <= -1.0),
     }
+    if cfg_path is not None:
+        loudness_res["target_lufs"] = target_lufs
+        loudness_res["true_peak_limit"] = true_peak_limit
+        loudness_res["within_config_targets"] = bool(
+            (target_lufs - 1.5) <= lufs <= (target_lufs + 1.5) and true_peak_db <= true_peak_limit
+        )
 
     report = {
         "video": str(video_path),
+        **({"config": str(cfg_path)} if cfg_path is not None else {}),
         "camera_and_rhythm": {
             "orientation": gate_res.get("orientation"),
             "duration_s": gate_res.get("duration_s"),

@@ -1,14 +1,13 @@
 """Stage 2: Optional 2.5D foreground speaker cutout generator.
-Supports SAM 2.1 CUDA venv (if configured via setup_sam2_gpu.ps1) OR an instant zero-download
-YuNet-seeded GrabCut foreground matte for behind-speaker depth graphics.
+
+Generates a ProRes 4444 alpha matte using a zero-download YuNet-seeded GrabCut
+foreground segmentation pass for behind-speaker depth graphics.
 """
 from __future__ import annotations
 
 import argparse
 import json
-import os
 import subprocess
-import tempfile
 from pathlib import Path
 
 import cv2
@@ -33,52 +32,89 @@ def _make_grabcut_matte(video_path: Path, analysis: dict, out_mov: Path, max_fra
     )
 
     cap = cv2.VideoCapture(str(video_path))
-    tmp_dir = Path(tempfile.mkdtemp(prefix="speaker_rgba_"))
+    if not cap.isOpened():
+        raise RuntimeError(f"Could not open video: {video_path}")
+
     bg_model = np.zeros((1, 65), np.float64)
     fg_model = np.zeros((1, 65), np.float64)
     mask = np.zeros((target_h, target_w), np.uint8)
     idx = 0
     prev_alpha = None
+    out_mov.parent.mkdir(parents=True, exist_ok=True)
 
-    while True:
-        ok, frame = cap.read()
-        if not ok or (max_frames is not None and idx >= max_frames):
-            break
-        small = cv2.resize(frame, (target_w, target_h), interpolation=cv2.INTER_AREA)
-        if idx % 3 == 0:
-            mask[:] = cv2.GC_PR_BGD
-            x0, y0, rw, rh = fg_rect
-            mask[y0 : min(target_h, y0 + rh), x0 : min(target_w, x0 + rw)] = cv2.GC_PR_FGD
-            # Core face box is definite foreground
-            cx0 = max(0, int(fx * target_w + fw * 0.2 * target_w))
-            cy0 = max(0, int(fy * target_h + fh * 0.15 * target_h))
-            cx1 = min(target_w, int((fx + fw * 0.8) * target_w))
-            cy1 = min(target_h, int((fy + fh * 0.9) * target_h))
-            mask[cy0:cy1, cx0:cx1] = cv2.GC_FGD
-            cv2.grabCut(small, mask, None, bg_model, fg_model, 2, cv2.GC_INIT_WITH_MASK)
-            bin_mask = np.where((mask == cv2.GC_FGD) | (mask == cv2.GC_PR_FGD), 255, 0).astype(np.uint8)
-            bin_mask = cv2.morphologyEx(bin_mask, cv2.MORPH_CLOSE, np.ones((7, 7), np.uint8))
-            alpha = cv2.GaussianBlur(bin_mask, (9, 9), 0)
-            prev_alpha = alpha if prev_alpha is None else (prev_alpha * 0.35 + alpha * 0.65).astype(np.uint8)
-        else:
-            alpha = prev_alpha if prev_alpha is not None else np.zeros((target_h, target_w), np.uint8)
-
-        full_alpha = cv2.resize(alpha, (src_w, src_h), interpolation=cv2.INTER_LINEAR)
-        rgba = cv2.cvtColor(frame, cv2.COLOR_BGR2BGRA)
-        rgba[:, :, 3] = full_alpha
-        cv2.imwrite(str(tmp_dir / f"f_{idx:05d}.png"), rgba)
-        idx += 1
-
-    cap.release()
-    subprocess.run(
+    proc = subprocess.Popen(
         [
-            "ffmpeg", "-y", "-v", "error", "-framerate", f"{fps}",
-            "-i", str(tmp_dir / "f_%05d.png"),
+            "ffmpeg", "-y", "-v", "error",
+            "-f", "rawvideo", "-pix_fmt", "bgra",
+            "-s", f"{src_w}x{src_h}", "-r", f"{fps}", "-i", "-",
             "-c:v", "prores_ks", "-profile:v", "4444", "-pix_fmt", "yuva444p10le",
             str(out_mov),
         ],
-        check=True,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.PIPE,
     )
+
+    broken_pipe = False
+    try:
+        if proc.stdin is None:
+            raise RuntimeError("FFmpeg stdin pipe unavailable")
+
+        while True:
+            ok, frame = cap.read()
+            if not ok or (max_frames is not None and idx >= max_frames):
+                break
+            if frame.shape[1] != src_w or frame.shape[0] != src_h:
+                frame = cv2.resize(frame, (src_w, src_h), interpolation=cv2.INTER_AREA)
+
+            small = cv2.resize(frame, (target_w, target_h), interpolation=cv2.INTER_AREA)
+            if idx % 3 == 0:
+                mask[:] = cv2.GC_PR_BGD
+                x0, y0, rw, rh = fg_rect
+                mask[y0 : min(target_h, y0 + rh), x0 : min(target_w, x0 + rw)] = cv2.GC_PR_FGD
+                # Core face box is definite foreground
+                cx0 = max(0, int(fx * target_w + fw * 0.2 * target_w))
+                cy0 = max(0, int(fy * target_h + fh * 0.15 * target_h))
+                cx1 = min(target_w, int((fx + fw * 0.8) * target_w))
+                cy1 = min(target_h, int((fy + fh * 0.9) * target_h))
+                mask[cy0:cy1, cx0:cx1] = cv2.GC_FGD
+                cv2.grabCut(small, mask, None, bg_model, fg_model, 2, cv2.GC_INIT_WITH_MASK)
+                bin_mask = np.where((mask == cv2.GC_FGD) | (mask == cv2.GC_PR_FGD), 255, 0).astype(np.uint8)
+                bin_mask = cv2.morphologyEx(bin_mask, cv2.MORPH_CLOSE, np.ones((7, 7), np.uint8))
+                alpha = cv2.GaussianBlur(bin_mask, (9, 9), 0)
+                prev_alpha = alpha if prev_alpha is None else (prev_alpha * 0.35 + alpha * 0.65).astype(np.uint8)
+            else:
+                alpha = prev_alpha if prev_alpha is not None else np.zeros((target_h, target_w), np.uint8)
+
+            full_alpha = cv2.resize(alpha, (src_w, src_h), interpolation=cv2.INTER_LINEAR)
+            bgra = cv2.cvtColor(frame, cv2.COLOR_BGR2BGRA)
+            bgra[:, :, 3] = full_alpha
+            try:
+                proc.stdin.write(bgra.tobytes())
+            except BrokenPipeError:
+                broken_pipe = True
+                break
+            idx += 1
+    except BaseException:
+        proc.kill()
+        raise
+    finally:
+        cap.release()
+        if proc.stdin is not None:
+            try:
+                proc.stdin.close()
+            except BrokenPipeError:
+                broken_pipe = True
+        stderr_bytes = proc.stderr.read() if proc.stderr is not None else b""
+        if proc.stderr is not None:
+            proc.stderr.close()
+        rc = proc.wait()
+
+    stderr_text = stderr_bytes.decode("utf-8", errors="replace").strip()
+    if rc != 0 or broken_pipe:
+        raise RuntimeError(f"FFmpeg matte encode failed (exit {rc}): {stderr_text or 'pipe closed'}")
+    if idx == 0:
+        raise RuntimeError(f"No frames read from video: {video_path}")
     return out_mov
 
 

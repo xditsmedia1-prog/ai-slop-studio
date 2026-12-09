@@ -36,10 +36,37 @@ const die = (msg) => {
   process.exit(1);
 };
 
+function quoteWinPath(value) {
+  const s = String(value);
+  const escaped = s.replace(/"/g, '\\"');
+  return `"${escaped}"`;
+}
+
+function readJsonSafe(filePath, { required = true, fallback = null, missingMessage = null } = {}) {
+  if (!fs.existsSync(filePath)) {
+    if (!required) return fallback;
+    die(missingMessage || `Missing JSON file: ${filePath}`);
+  }
+  try {
+    return JSON.parse(fs.readFileSync(filePath, 'utf8'));
+  } catch (err) {
+    die(`Invalid JSON in ${filePath}: ${err.message}`);
+  }
+}
+
+function parseJsonSafe(rawText, label) {
+  try {
+    return JSON.parse(rawText);
+  } catch (err) {
+    die(`Invalid JSON from ${label}: ${err.message}`);
+  }
+}
+
 function run(cmd, args, opts = {}) {
   const isCmd = WIN && (cmd === 'npx' || cmd === 'npm');
   const bin = isCmd ? `${cmd}.cmd` : cmd;
-  const r = spawnSync(bin, args, {
+  const finalArgs = isCmd ? args.map((a) => (/[\s"&|<>^()]/.test(String(a)) ? quoteWinPath(a) : String(a))) : args;
+  const r = spawnSync(bin, finalArgs, {
     cwd: opts.cwd || process.cwd(),
     encoding: opts.binary ? 'buffer' : 'utf8',
     maxBuffer: 1 << 30,
@@ -81,24 +108,32 @@ function secs(v, label) {
 
 const clock = (t) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`;
 
-function probe(file) {
-  const r = run('ffprobe', ['-v', 'error', '-print_format', 'json', '-show_streams', '-show_format', file]);
+function probe(file, runFn = run) {
+  const r = runFn('ffprobe', ['-v', 'error', '-print_format', 'json', '-show_streams', '-show_format', file]);
   if (r.code) die(`ffprobe could not read ${file}\n${r.err}`);
-  const j = JSON.parse(r.out);
+  const j = parseJsonSafe(r.out, `ffprobe (${file})`);
   const v = (j.streams || []).find((s) => s.codec_type === 'video');
   if (!v) die(`${file} has no video stream.`);
+  const rawW = Number(v.width);
+  const rawH = Number(v.height);
+  if (!Number.isFinite(rawW) || !Number.isFinite(rawH) || rawW <= 0 || rawH <= 0) {
+    die(`${file} has invalid video dimensions (${v.width}x${v.height}).`);
+  }
   let rot = 0;
   for (const sd of v.side_data_list || []) if (sd.rotation !== undefined) rot = +sd.rotation;
   if (v.tags && v.tags.rotate) rot = +v.tags.rotate;
   const swap = Math.abs(rot) % 180 === 90;
-  const [n, d] = (v.avg_frame_rate && v.avg_frame_rate !== '0/0' ? v.avg_frame_rate : v.r_frame_rate)
-    .split('/')
-    .map(Number);
+  const rateExpr = v.avg_frame_rate && v.avg_frame_rate !== '0/0' ? v.avg_frame_rate : v.r_frame_rate || '30/1';
+  const [n, d] = String(rateExpr).split('/').map(Number);
+  const rawFps = d ? n / d : n;
+  const fps = Number.isFinite(rawFps) && rawFps > 0 ? rawFps : 30;
+  const rawDuration = Number(j.format?.duration ?? v.duration ?? 0);
+  const duration = Number.isFinite(rawDuration) && rawDuration >= 0 ? rawDuration : 0;
   return {
-    w: swap ? v.height : v.width,
-    h: swap ? v.width : v.height,
-    fps: n / (d || 1),
-    duration: +(j.format?.duration || v.duration || 0),
+    w: swap ? rawH : rawW,
+    h: swap ? rawW : rawH,
+    fps,
+    duration,
   };
 }
 
@@ -112,10 +147,10 @@ function projectRoot() {
 
 function loadInfo() {
   projectRoot();
-  if (!fs.existsSync('reference/info.json')) {
-    die('No reference yet. Run: node pipeline/copy_style.mjs reference <file-or-url>');
-  }
-  return JSON.parse(fs.readFileSync('reference/info.json', 'utf8'));
+  return readJsonSafe('reference/info.json', {
+    required: true,
+    missingMessage: 'No reference yet. Run: node pipeline/copy_style.mjs reference <file-or-url>',
+  });
 }
 
 function span(o, inf) {
@@ -160,7 +195,7 @@ function check() {
     hasRemotion,
     'Remotion engine',
     hasRemotion ? 'ready (remotion-engine/)' : 'dependencies missing',
-    `Run: cd "${REMOTION_DIR}" && npm install`
+    `Run: cd ${quoteWinPath(REMOTION_DIR)} && npm install`
   );
 
   console.log('');
@@ -188,7 +223,7 @@ function init(o) {
     fs.copyFileSync(STYLE_CARD_TEMPLATE, cardDest);
   }
   console.log(`Initialized style study project -> ${dir}`);
-  console.log(`Next:\n  cd "${dir}"\n  node "${path.join(SCRIPT_DIR, 'copy_style.mjs')}" reference <file-or-url>`);
+  console.log(`Next:\n  cd ${quoteWinPath(dir)}\n  node ${quoteWinPath(path.join(SCRIPT_DIR, 'copy_style.mjs'))} reference <file-or-url>`);
 }
 
 // ---------- reference
@@ -390,9 +425,9 @@ function colors(o) {
 // ---------- emit-config (Remotion-only bridge)
 function emitConfig(o) {
   const inf = loadInfo();
-  const baseCfg = JSON.parse(fs.readFileSync(DEFAULT_CONFIG_PATH, 'utf8'));
-  const colorsJson = fs.existsSync('study/colors.json') ? JSON.parse(fs.readFileSync('study/colors.json', 'utf8')) : null;
-  const cutsJson = fs.existsSync('study/cuts.json') ? JSON.parse(fs.readFileSync('study/cuts.json', 'utf8')) : null;
+  const baseCfg = readJsonSafe(DEFAULT_CONFIG_PATH);
+  const colorsJson = readJsonSafe('study/colors.json', { required: false });
+  const cutsJson = readJsonSafe('study/cuts.json', { required: false });
 
   const preset = o.preset || baseCfg.visualSystem.editorialPreset || 'agency-paper';
   const paletteId = o.palette || baseCfg.visualSystem.palette || 'agency-cream';
@@ -478,19 +513,22 @@ function emitConfig(o) {
   fs.writeFileSync('remotion_props.json', JSON.stringify(sampleProps, null, 2));
   console.log('Wrote pipeline_config.json and remotion_props.json (Remotion MasterTalkingHead).');
   console.log('Apply to your own footage with:');
-  console.log(`  py -3.14 "${path.join(STUDIO_ROOT, 'pipeline', 'run_pipeline.py')}" --video raw-footage\\your_clip.mp4 --config "${path.resolve('pipeline_config.json')}"`);
+  console.log(
+    `  py -3.14 ${quoteWinPath(path.join(STUDIO_ROOT, 'pipeline', 'run_pipeline.py'))} --video ${quoteWinPath(path.join('raw-footage', 'your_clip.mp4'))} --config ${quoteWinPath(path.resolve('pipeline_config.json'))}`
+  );
 }
 
 // ---------- review (deep motion/camera + flash + audio onset + auto burst sheets)
 function review(o) {
   loadInfo();
   const pyArgs = ['-3.14', path.join(SCRIPT_DIR, 'review_video.py'), '--video', 'reference/study.mp4', '--out', 'study/review.json'];
+  if (o.config) pyArgs.push('--config', path.resolve(o.config));
   if (o['max-bursts']) pyArgs.push('--max-bursts', String(o['max-bursts']));
   if (o['no-whisper']) pyArgs.push('--no-whisper');
   const r = run('py', pyArgs, { inherit: true });
   if (r.code) die('review_video.py failed.');
 
-  const rev = JSON.parse(fs.readFileSync('study/review.json', 'utf8'));
+  const rev = readJsonSafe('study/review.json');
   const bursts = rev.visual_bursts?.motion_bursts || [];
   for (const b of bursts) {
     sheet({ from: b.from_s, to: b.to_s, fps: 12 });
@@ -514,25 +552,33 @@ function remotionRender(o, stillsOnly) {
   if (r.code) die('Remotion render failed.');
 }
 
-// ---------- main
-const o = parseArgs(process.argv.slice(2));
-const cmd = o._[0];
-const CMDS = {
-  check,
-  init,
-  reference,
-  cuts,
-  sheet,
-  frames,
-  colors,
-  review,
-  'emit-config': emitConfig,
-  snap: (opts) => remotionRender(opts, true),
-  render: (opts) => remotionRender(opts, false),
-};
+export { parseJsonSafe, probe, quoteWinPath, readJsonSafe, shapeOf };
 
-if (!CMDS[cmd]) {
-  console.log(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 18).map((l) => l.replace(/^ \* ?/, '')).join('\n'));
-  process.exit(cmd ? 1 : 0);
+// ---------- main
+const isMain =
+  Boolean(process.argv[1]) &&
+  path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
+
+if (isMain) {
+  const o = parseArgs(process.argv.slice(2));
+  const cmd = o._[0];
+  const CMDS = {
+    check,
+    init,
+    reference,
+    cuts,
+    sheet,
+    frames,
+    colors,
+    review,
+    'emit-config': emitConfig,
+    snap: (opts) => remotionRender(opts, true),
+    render: (opts) => remotionRender(opts, false),
+  };
+
+  if (!CMDS[cmd]) {
+    console.log(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 18).map((l) => l.replace(/^ \* ?/, '')).join('\n'));
+    process.exit(cmd ? 1 : 0);
+  }
+  CMDS[cmd](o);
 }
-CMDS[cmd](o);

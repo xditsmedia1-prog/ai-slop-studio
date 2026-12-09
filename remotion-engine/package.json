@@ -5,8 +5,9 @@
   "type": "module",
   "description": "Unified Anti-Slop Remotion 4.x + Anidoodle + GSAP + Editorial Typography Video Engine",
   "scripts": {
-    "studio": "npx.cmd remotion studio src/index.ts",
-    "typecheck": "npx.cmd tsc --noEmit",
+    "studio": "remotion studio src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node src/test/run-tests.mjs",
     "render": "node render.mjs"
   },
   "dependencies": {
