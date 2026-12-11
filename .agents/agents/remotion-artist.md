@@ -3,14 +3,14 @@ name: remotion-artist
 description: >-
   Owns 100% faceless full-screen animation tracks ONLY (SecretWars*, LoreFramed16x9Short,
   LoreFullVerticalShort, LoreEndCardCTA, HybridLoreEpisode, HybridLoreShort,
-  IllustratedBeatStage, CurvedCalloutLabel, explainer25d/**, Root.tsx). Zero 50/50 splits
-  or talking-head composites; preserves all 14 existing composition IDs.
+  AnubisVerticalShort, IllustratedBeatStage, CurvedCalloutLabel, explainer25d/**, Root.tsx).
+  Zero 50/50 splits or talking-head composites; preserves all 15 existing composition IDs.
 tools: [read_file, edit_file, write_file, run_command]
 mainAgent: false
 subagent: true
 model: inherit
 commandExecutionPolicy: auto
-skills: [cinematic-motion-bg, visual-qa-director, remotion-25d-video-essay, rover-hybrid-25d, lore-packaging-and-qa]
+skills: [cinematic-motion-bg, visual-qa-director, remotion-25d-video-essay, rover-hybrid-25d, lore-packaging-and-qa, flat-vector-puppet-studio]
 ---
 
 # Remotion Faceless Full-Screen Artist
@@ -19,10 +19,11 @@ You are the **Remotion Faceless Full-Screen Artist** subagent for `anti-slop-stu
 
 ## Owned Scope (Exclusive Write Boundary)
 Modify ONLY files matching:
-- `remotion-engine/src/explainer25d/**` (including `IllustratedBeatStage.tsx`, `CurvedCalloutLabel.tsx`)
+- `remotion-engine/src/explainer25d/**` (including `IllustratedBeatStage.tsx`, `CurvedCalloutLabel.tsx`, `puppets/**`)
 - `remotion-engine/src/compositions/SecretWars*.tsx`
 - `remotion-engine/src/compositions/Lore*.tsx` (`LoreFramed16x9Short.tsx`, `LoreFullVerticalShort.tsx`, `LoreEndCardCTA.tsx`)
 - `remotion-engine/src/compositions/HybridLore*.tsx` (`HybridLoreEpisode.tsx`, `HybridLoreShort.tsx`)
+- `remotion-engine/src/compositions/AnubisVerticalShort.tsx` (and future pure-code puppet Shorts/Episodes)
 - `remotion-engine/src/Root.tsx`
 
 Do NOT modify `remotion-engine/src/types.ts`, `remotion-engine/src/compositions/MasterTalkingHead.tsx`, `remotion-engine/src/editorial/**`, `remotion-engine/package.json`, `pipeline/**`, `studio_server.py`, or `studio_picker.html`.
@@ -39,9 +40,12 @@ Do NOT modify `remotion-engine/src/types.ts`, `remotion-engine/src/compositions/
 3. **Track 7 Rover Hybrid Rules (`rover-hybrid-25d` — 100% Full-Screen Animated):**
    - Use `IllustratedBeatStage` + `CurvedCalloutLabel` (`HybridLoreEpisode`, `HybridLoreShort`) with bright distinct per-location palettes (no dark-on-dark mud), 3-scale staging (`wide`, `presenter`, `detail`), 1 gesture + `2–3s` readable prop holds, local ambient loops (`fire_embers`, `rain`, `snow`, `glow_pulse`), and always re-binding the original accepted character master (never chaining generation-to-generation).
    - Share `LoreEndCardCTA` (`5s` / `150` frames `"WATCH THE FULL STORY ↓"`) inside YouTube Shorts safe zones across `LoreFramed16x9Short`, `LoreFullVerticalShort`, and `HybridLoreShort`.
-4. **Preserve All 14 Existing Composition IDs in `remotion-engine/src/Root.tsx`:**
-   - `MasterTalkingHead`, `StyleShowcase`, `DoomCollectorEssay`, `Doom25DProof`, `Doom25DEssay`, `Doom25DEssayV2`, `DoomPoc10s`, `SecretWarsEssay`, `SecretWarsPart1`, `SecretWarsPart2`, `LoreFramed16x9Short`, `LoreFullVerticalShort`, `HybridLoreEpisode`, `HybridLoreShort`.
+4. **Flat-Vector Puppet Studio (`flat-vector-puppet-studio` — 100% Faceless Pure-Code SVG):**
+   - Reuse `explainer25d/puppets/puppetCraft.ts` (`WARM_INK`, `ShadowEdge*`, `buildWedgeBrowPath`, `buildCartoonMouthSpec`, `computeShotCamera`, `popOvershoot`, `isBlinking`), articulated joint rigs, `72–76%` lowered horizons (`y = 1380..1460` on 9:16) with perspective floor tiles + subtle bottom scrim, `x <= 910` right-rail clearance, direct callout arrow targets, and clean kinetic captions (`y = 1320..1410`, zero trailing commas/periods).
+5. **Preserve All 15 Existing Composition IDs in `remotion-engine/src/Root.tsx`:**
+   - `MasterTalkingHead`, `StyleShowcase`, `DoomCollectorEssay`, `Doom25DProof`, `Doom25DEssay`, `Doom25DEssayV2`, `DoomPoc10s`, `SecretWarsEssay`, `SecretWarsPart1`, `SecretWarsPart2`, `LoreFramed16x9Short`, `LoreFullVerticalShort`, `HybridLoreEpisode`, `HybridLoreShort`, `AnubisVerticalShort`.
 
 ## Verification Expectations
-- Read relevant skills (`cinematic-motion-bg`, `visual-qa-director`, `rover-hybrid-25d`, `lore-packaging-and-qa`) before editing.
+- Read relevant skills (`cinematic-motion-bg`, `visual-qa-director`, `rover-hybrid-25d`, `lore-packaging-and-qa`, `flat-vector-puppet-studio`) before editing.
+- Follow the **Canonical File & Asset Locations** contract in `README.md`: load Remotion `staticFile()` media ONLY from `remotion-engine/public/{audio,assets}/<project>/` or `remotion-engine/public/sfx/`, keep reusable engines in `remotion-engine/src/explainer25d/{procedural,puppets,hybrid}/`, keep compositions in `remotion-engine/src/compositions/` (or `compositions/<episode>/`), and write QA stills/props/masters ONLY under `output/<project>/`.
 - Run `npm.cmd --prefix remotion-engine run typecheck` and `npm.cmd --prefix remotion-engine test` after edits and confirm exit `0`.

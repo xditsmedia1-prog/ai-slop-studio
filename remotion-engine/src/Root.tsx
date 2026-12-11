@@ -25,6 +25,12 @@ import {
   calculateHybridLoreShortMetadata,
   hybridLoreShortSchema,
 } from "./compositions/HybridLoreShort";
+import {
+  AnubisVerticalShort,
+  ANUBIS_VERTICAL_DEFAULT_PROPS,
+  calculateAnubisVerticalShortMetadata,
+  anubisVerticalShortSchema,
+} from "./compositions/AnubisVerticalShort";
 import React from "react";
 import { Composition } from "remotion";
 import { MasterTalkingHead } from "./compositions/MasterTalkingHead";
@@ -276,6 +282,17 @@ export const Root: React.FC = () => (
         durationInFrames={540}
         defaultProps={HYBRID_LORE_SHORT_DEFAULT_PROPS}
         calculateMetadata={calculateHybridLoreShortMetadata}
+      />
+      <Composition
+        id="AnubisVerticalShort"
+        component={AnubisVerticalShort}
+        schema={anubisVerticalShortSchema}
+        width={1080}
+        height={1920}
+        fps={30}
+        durationInFrames={1275}
+        defaultProps={ANUBIS_VERTICAL_DEFAULT_PROPS}
+        calculateMetadata={calculateAnubisVerticalShortMetadata}
       />
   </>
 );

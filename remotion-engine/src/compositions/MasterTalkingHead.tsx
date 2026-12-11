@@ -25,7 +25,71 @@ import { computeCueFadeOut, computeCueFrameRange } from "../editorial/cueTiming"
 import { computeCoverReframe } from "../editorial/reframeMath";
 import { useGsapTimeline } from "../hooks/useGsapTimeline";
 import { loadStudioFonts, resolvePalette, type EditorialPalette } from "../theme/palettes";
-import type { EditorialCue, MasterProps } from "../types";
+import type { EditorialCue, MasterProps, PhraseItem } from "../types";
+
+const MAX_SPLIT_5050_WORDS_PER_GROUP = 4;
+
+/**
+ * In split_5050 mode, split any 3-line focal phrase (both topKicker and subTrail)
+ * or oversized phrase into <=2-line sub-groups so a 3rd line never drops across
+ * the y = 960 divider onto light speaker backgrounds.
+ */
+export function capSplit5050FocalPhrases(phrases: PhraseItem[]): PhraseItem[] {
+  const out: PhraseItem[] = [];
+
+  const pushChunked = (chunkWords: PhraseItem["words"], heroIdx: number) => {
+    const clean = chunkWords.filter((w) => w.word.trim().length > 0);
+    if (clean.length === 0) return;
+
+    if (clean.length <= MAX_SPLIT_5050_WORDS_PER_GROUP) {
+      const clampedHero = Math.min(clean.length - 1, Math.max(0, heroIdx));
+      out.push({
+        start: clean[0].start,
+        end: clean[clean.length - 1].end,
+        text: clean.map((w) => w.word).join(" "),
+        heroWord: clean[clampedHero].word,
+        heroIndex: clampedHero,
+        words: clean,
+      });
+      return;
+    }
+
+    for (let i = 0; i < clean.length; i += MAX_SPLIT_5050_WORDS_PER_GROUP) {
+      const slice = clean.slice(i, i + MAX_SPLIT_5050_WORDS_PER_GROUP);
+      const localHero = heroIdx >= i && heroIdx < i + slice.length ? heroIdx - i : 0;
+      if (localHero > 0 && localHero < slice.length - 1) {
+        pushChunked(slice.slice(0, localHero + 1), localHero);
+        pushChunked(slice.slice(localHero + 1), 0);
+      } else {
+        out.push({
+          start: slice[0].start,
+          end: slice[slice.length - 1].end,
+          text: slice.map((w) => w.word).join(" "),
+          heroWord: slice[localHero].word,
+          heroIndex: localHero,
+          words: slice,
+        });
+      }
+    }
+  };
+
+  for (const phrase of phrases) {
+    const words = phrase.words.filter((w) => w.word.trim().length > 0);
+    if (words.length === 0) {
+      out.push(phrase);
+      continue;
+    }
+    const hIdx = Math.min(words.length - 1, Math.max(0, phrase.heroIndex));
+    if (hIdx > 0 && hIdx < words.length - 1) {
+      pushChunked(words.slice(0, hIdx + 1), hIdx);
+      pushChunked(words.slice(hIdx + 1), 0);
+    } else {
+      pushChunked(words, hIdx);
+    }
+  }
+
+  return out;
+}
 
 const interpolateFaceCenter = (faceTrack: MasterProps["faceTrack"], t: number): { cx: number; cy: number } => {
   if (!faceTrack.length) return { cx: 0.5, cy: 0.42 };
@@ -287,7 +351,8 @@ export const MasterTalkingHead: React.FC<MasterProps> = (props) => {
       !isSplit5050 && isSplitOrBehind && !props.speakerAlphaSrc ? "scale(1.04)" : undefined,
   };
 
-  const effectiveCaptionYNorm = isSplit5050 ? (halfHeight - 32) / height : props.captionYNorm;
+  const effectiveCaptionYNorm = isSplit5050 ? (halfHeight - 84) / height : props.captionYNorm;
+  const effectivePhrases = isSplit5050 ? capSplit5050FocalPhrases(props.phrases) : props.phrases;
   const hookDurationFrames = Math.min(75, Math.max(1, Math.round(props.durationInSeconds * fps)));
 
   return (
@@ -456,7 +521,7 @@ export const MasterTalkingHead: React.FC<MasterProps> = (props) => {
       {/* LAYER 4B: Kinetic Captions & Focal Talking-Head Lockup */}
       {captionStyle === "FOCAL_REC" ? (
         <TalkingHeadFocalType
-          phrases={props.phrases}
+          phrases={effectivePhrases}
           currentTime={currentTime}
           yNorm={effectiveCaptionYNorm}
           accentColor={captionAccent}

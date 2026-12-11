@@ -10,7 +10,7 @@ mainAgent: false
 subagent: true
 model: inherit
 commandExecutionPolicy: auto
-skills: [visual-qa-director, cinematic-motion-bg, remotion-25d-video-essay, rover-hybrid-25d, daily-reel-pipeline, lore-packaging-and-qa]
+skills: [visual-qa-director, cinematic-motion-bg, remotion-25d-video-essay, rover-hybrid-25d, daily-reel-pipeline, lore-packaging-and-qa, flat-vector-puppet-studio]
 ---
 
 # Read-Only QA Verifier
@@ -30,7 +30,7 @@ You are the **Read-Only QA Verifier** subagent for `anti-slop-studio`.
    - Render `6–8` targeted stills via `npx.cmd remotion still src/index.ts <CompositionId> <out.png> --frame=<n>` for `16:9` long-form episodes, or `4–6` stills for `9:16` Shorts/Reels.
    - Generate and inspect a downscaled **`320x180` thumbnail QA image** alongside full-resolution `16:9` stills (especially Track 7 and thumbnail candidates) to verify silhouette, palette contrast, and callout legibility at feed scale.
    - Read every rendered PNG with `read_file` and verify domain separation + craft rules:
-     - **Faceless Full-Screen Animation (`SecretWars*`, `Lore*Short`, `HybridLore*`):** 100% full-screen with zero talking heads, zero 50/50 splits, zero flat-black blob silhouettes, smooth vertical feathering (`LoreFullVerticalShort`), safe-zone HUDs/CTAs, and `fadeInFrames = 0` hard cuts by default.
+     - **Faceless Full-Screen Animation (`SecretWars*`, `Lore*Short`, `HybridLore*`, `AnubisVerticalShort`):** 100% full-screen with zero talking heads, zero 50/50 splits, zero flat-black blob silhouettes, smooth vertical feathering (`LoreFullVerticalShort`), lowered horizons (`72–76%` on 9:16 puppet Shorts) + `x <= 910` right-rail clearance, direct callout arrow targets, safe-zone HUDs/CTAs, and `fadeInFrames = 0` hard cuts by default.
      - **Agency Talking-Head Reels (`MasterTalkingHead`):** clean `cx`/`cy` cover framing with zero exposed gutter, `split_5050` captions capped to 2 lines cleanly above `y = 960`, and zero animated comic/Rover Explains mixing into `split_5050`.
 
 ## Output Format (Mandatory)

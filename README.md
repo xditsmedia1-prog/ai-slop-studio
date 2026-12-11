@@ -83,6 +83,19 @@ flowchart LR
 | `script/` | Markdown storyboards, tagged drafts, and clean narration `.txt` files. |
 | `output/` | Intermediate project artifacts, rendered stills, study directories (`output/styles/`), and studio BGM audition previews (`gitignored`). |
 | `final-output/` | Mastered final deliverables. |
+| `REPO_MAP.md` | Full project inventory, 15-composition map, asset/audio location audit, skills parity check, and `_cleanup_review/` audit log. |
+
+### Canonical File & Asset Locations
+
+To prevent duplicate copies and scattered assets across folders, all scripts, compositions, and agents follow this single folder contract:
+
+| Artifact Type | Canonical Path | Rules |
+|---|---|---|
+| **Runtime media loaded by Remotion (`staticFile`)** | `remotion-engine/public/audio/<project>/`, `remotion-engine/public/assets/<project>/`, `remotion-engine/public/sfx/` | ONLY place Remotion runtime media here (never load runtime media from a root `assets/` folder). Root `assets/` is reserved solely for CLI input voiceover takes and `ref_voice.wav`. |
+| **Reusable visual engines** | `remotion-engine/src/explainer25d/procedural/` (comic), `remotion-engine/src/explainer25d/puppets/` (flat-vector puppets), `remotion-engine/src/explainer25d/hybrid/` (Track 7) | House reusable rigs, camera/ink helpers, and stage primitives in their domain subfolder. |
+| **Episode / Short compositions** | `remotion-engine/src/compositions/` (multi-file long-form essays grouped in `remotion-engine/src/compositions/<episode>/`) | Register all compositions in `remotion-engine/src/Root.tsx` (15 active compositions). |
+| **Rendered masters, QA stills & props JSONs** | `output/<project>/` (`output/<project>/qa/` for stills, `output/<project>/<project>_props.json`, `output/<project>/<project>_master.mp4`) | Never write loose QA stills or duplicate master WAVs/MP4s at `output/` root or outside `output/<project>/`. |
+| **Skills** | `.agents/skills/<name>/SKILL.md` mirrored to `skill/<name>/SKILL.md` | Author/edit in `.agents/skills/<name>/SKILL.md` and mirror byte-for-byte to `skill/<name>/SKILL.md` (which `studio_server.py` reads). |
 
 ---
 

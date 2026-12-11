@@ -35,5 +35,6 @@ Do NOT modify `studio_server.py`, `studio_picker.html`, `README.md`, `remotion-e
 6. **Streaming FFmpeg Frames & Memory-Bounded Audio Mastering:** Stream decoded frames via `subprocess.Popen` in `pipeline/analyze_talking_head.py`, optimize `pipeline/audio_master.py` with `numpy.memmap` + `scipy.signal.sosfilt`, and use SHA-256 content-hash verification + atomic `os.replace` writes.
 
 ## Verification Expectations
+- Follow the **Canonical File & Asset Locations** contract in `README.md`: copy/emit Remotion runtime audio & assets ONLY into `remotion-engine/public/{audio,assets}/<project>/` (never load runtime media from root `assets/`) and write rendered outputs, QA stills (`output/<project>/qa/`), and `<project>_props.json` ONLY inside `output/<project>/`.
 - Run Python unit tests via `py -3.14 -m unittest discover -s tests/python -v` (covering `test_validate_clips.py`, `test_secondary_scripts.py`, and all pipeline suites) after edits.
 - Report exact file paths, symbol changes, and test output in your final summary.

@@ -28,3 +28,9 @@ skills_review.txt
 
 # Repomix exports
 anti-slop-studio-*.md
+
+# Non-destructive cleanup staging & external/local render temp folders
+_cleanup_review/
+remotion-tmp/
+remotion-tmp*/
+# External Windows render temp dir: D:\remotion-tmp
