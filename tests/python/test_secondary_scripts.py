@@ -180,13 +180,14 @@ class TestLocalTts(unittest.TestCase):
 
 class TestPrepVoiceover(unittest.TestCase):
     def test_env_configurable_skills_and_dedup_multi_tag_cues(self) -> None:
-        with mock.patch.dict(os.environ, {"EXTERNAL_SKILLS_DIR": r"D:\skills-pack"}, clear=False):
+        skills_base = Path(tempfile.gettempdir()) / "skills-pack"
+        with mock.patch.dict(os.environ, {"EXTERNAL_SKILLS_DIR": str(skills_base)}, clear=False):
             env_without_vr = {k: v for k, v in os.environ.items() if k != "VIRAL_RADAR_DIR"}
-            with mock.patch.dict(os.environ, {**env_without_vr, "EXTERNAL_SKILLS_DIR": r"D:\skills-pack"}, clear=True):
+            with mock.patch.dict(os.environ, {**env_without_vr, "EXTERNAL_SKILLS_DIR": str(skills_base)}, clear=True):
                 h_py, d_py, k_py = prep_voiceover.resolve_skill_scripts()
-                self.assertEqual(h_py, Path(r"D:\skills-pack\ig-human\humanize.py"))
-                self.assertEqual(d_py, Path(r"D:\skills-pack\ig-human\detect.py"))
-                self.assertEqual(k_py, Path(r"D:\skills-pack\ig-reel\hookscore.py"))
+                self.assertEqual(h_py, skills_base / "ig-human" / "humanize.py")
+                self.assertEqual(d_py, skills_base / "ig-human" / "detect.py")
+                self.assertEqual(k_py, skills_base / "ig-reel" / "hookscore.py")
 
         raw = "[CUE: ZOOM] [sfx: boom] [cue: zoom] Hello [PAUSE 0.5s] world.\n"
         voice, cues = prep_voiceover.split_script(raw)

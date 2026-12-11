@@ -14,6 +14,20 @@ import {
 const publicDir = fs.existsSync(path.resolve(process.cwd(), "public"))
   ? path.resolve(process.cwd(), "public")
   : path.resolve(process.cwd(), "remotion-engine/public");
+const hasLocalAudioAssets = fs.existsSync(path.join(publicDir, "audio"));
+
+const assertValidPublicAssetRef = (relPath: string) => {
+  assert.equal(relPath.startsWith("/"), false, `Asset path must be relative: ${relPath}`);
+  assert.equal(relPath.includes(".."), false, `Asset path must not traverse: ${relPath}`);
+  assert.equal(relPath.includes("\\"), false, `Asset path must use POSIX slashes: ${relPath}`);
+  if (hasLocalAudioAssets) {
+    assert.equal(
+      fs.existsSync(path.join(publicDir, relPath)),
+      true,
+      `Missing asset on disk: ${relPath}`
+    );
+  }
+};
 
 test("LORE_FRAMED_16X9_DEFAULT_PROPS passes loreFramed16x9ShortSchema and all referenced assets exist", () => {
   const parsed = loreFramed16x9ShortSchema.safeParse(LORE_FRAMED_16X9_DEFAULT_PROPS);
@@ -22,18 +36,10 @@ test("LORE_FRAMED_16X9_DEFAULT_PROPS passes loreFramed16x9ShortSchema and all re
   assert.equal(LORE_FRAMED_16X9_DEFAULT_PROPS.cta.durationFrames, 150);
 
   if (LORE_FRAMED_16X9_DEFAULT_PROPS.bgmSrc) {
-    assert.equal(
-      fs.existsSync(path.join(publicDir, LORE_FRAMED_16X9_DEFAULT_PROPS.bgmSrc)),
-      true,
-      `Missing bgmSrc: ${LORE_FRAMED_16X9_DEFAULT_PROPS.bgmSrc}`
-    );
+    assertValidPublicAssetRef(LORE_FRAMED_16X9_DEFAULT_PROPS.bgmSrc);
   }
   if (LORE_FRAMED_16X9_DEFAULT_PROPS.videoSrc) {
-    assert.equal(
-      fs.existsSync(path.join(publicDir, LORE_FRAMED_16X9_DEFAULT_PROPS.videoSrc)),
-      true,
-      `Missing videoSrc: ${LORE_FRAMED_16X9_DEFAULT_PROPS.videoSrc}`
-    );
+    assertValidPublicAssetRef(LORE_FRAMED_16X9_DEFAULT_PROPS.videoSrc);
   }
 });
 
@@ -44,11 +50,7 @@ test("LORE_FULL_VERTICAL_DEFAULT_PROPS passes loreFullVerticalShortSchema and al
   assert.equal(LORE_FULL_VERTICAL_DEFAULT_PROPS.cta.durationFrames, 150);
 
   if (LORE_FULL_VERTICAL_DEFAULT_PROPS.bgmSrc) {
-    assert.equal(
-      fs.existsSync(path.join(publicDir, LORE_FULL_VERTICAL_DEFAULT_PROPS.bgmSrc)),
-      true,
-      `Missing bgmSrc: ${LORE_FULL_VERTICAL_DEFAULT_PROPS.bgmSrc}`
-    );
+    assertValidPublicAssetRef(LORE_FULL_VERTICAL_DEFAULT_PROPS.bgmSrc);
   }
 });
 

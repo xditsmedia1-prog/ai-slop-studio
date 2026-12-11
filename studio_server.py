@@ -628,18 +628,40 @@ class StudioHandler(http.server.SimpleHTTPRequestHandler):
     def _bound_port(self) -> int:
         return int(self.server.server_address[1])
 
-    def _send_json(self, status: int, payload: Any) -> None:
+    def _drain_small_body(self, max_drain: int = 65536) -> None:
+        """Drain small unread request bodies before rejecting so Windows Winsock avoids TCP RST."""
+        if self.headers.get("Transfer-Encoding"):
+            return
+        raw_len = self.headers.get("Content-Length")
+        if not raw_len:
+            return
+        try:
+            length = int(raw_len.strip())
+        except ValueError:
+            return
+        if 0 < length <= max_drain:
+            try:
+                self.rfile.read(length)
+            except OSError:
+                pass
+
+    def _send_json(self, status: int, payload: Any, *, close_connection: bool = False) -> None:
         raw = json.dumps(payload, indent=2).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Length", str(len(raw)))
+        if close_connection or status == 413:
+            self.close_connection = True
+            self.send_header("Connection", "close")
         self.end_headers()
         self.wfile.write(raw)
+        self.wfile.flush()
 
     def _check_loopback_host(self) -> str | None:
         ok, host_or_err = _validate_host(self.headers.get("Host"), self._bound_port())
         if not ok:
+            self._drain_small_body()
             self._send_json(403, {"ok": False, "error": host_or_err})
             return None
         return host_or_err
@@ -651,16 +673,19 @@ class StudioHandler(http.server.SimpleHTTPRequestHandler):
 
         ok_sfs, err_sfs = _validate_sec_fetch_site(self.headers.get("Sec-Fetch-Site"))
         if not ok_sfs:
+            self._drain_small_body()
             self._send_json(403, {"ok": False, "error": err_sfs})
             return False
 
         ok_origin, err_origin = _validate_origin(self.headers.get("Origin"), validated_host)
         if not ok_origin:
+            self._drain_small_body()
             self._send_json(403, {"ok": False, "error": err_origin})
             return False
 
         ok_ct, err_ct = _validate_json_content_type(self.headers.get("Content-Type"))
         if not ok_ct:
+            self._drain_small_body()
             self._send_json(415, {"ok": False, "error": err_ct})
             return False
 
@@ -753,7 +778,7 @@ class StudioHandler(http.server.SimpleHTTPRequestHandler):
         req_path = urlparse(self.path).path
         body, err = self._read_json_body()
         if err is not None:
-            self._send_json(err[0], {"ok": False, "error": err[1]})
+            self._send_json(err[0], {"ok": False, "error": err[1]}, close_connection=(err[0] == 413))
             return
         assert body is not None
 

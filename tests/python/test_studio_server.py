@@ -63,7 +63,36 @@ class TestStudioServerSecurityAndAPI(unittest.TestCase):
         conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
         try:
             req_headers = dict(headers or {})
-            conn.request(method, path, body=body, headers=req_headers)
+            try:
+                conn.request(method, path, body=body, headers=req_headers)
+            except (ConnectionAbortedError, ConnectionResetError, BrokenPipeError):
+                # Server may respond early (e.g. 413) and close before body write completes.
+                pass
+            resp = conn.getresponse()
+            raw = resp.read()
+            parsed = json.loads(raw.decode("utf-8")) if raw else {}
+            return resp.status, parsed, raw
+        finally:
+            conn.close()
+
+    def _post_headers_only(
+        self,
+        path: str,
+        declared_length: int,
+        *,
+        content_type: str = "application/json",
+    ) -> tuple[int, dict[str, Any], bytes]:
+        """Send POST headers (including declared Content-Length) without jamming >256 KB into Winsock."""
+        conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
+        try:
+            conn.putrequest("POST", path)
+            conn.putheader("Host", f"127.0.0.1:{self.port}")
+            conn.putheader("Origin", f"http://127.0.0.1:{self.port}")
+            conn.putheader("Sec-Fetch-Site", "same-origin")
+            conn.putheader("Content-Type", content_type)
+            conn.putheader("Content-Length", str(declared_length))
+            conn.putheader("Expect", "100-continue")
+            conn.endheaders()
             resp = conn.getresponse()
             raw = resp.read()
             parsed = json.loads(raw.decode("utf-8")) if raw else {}
@@ -195,11 +224,11 @@ class TestStudioServerSecurityAndAPI(unittest.TestCase):
         self.assertTrue(data_ok["ok"])
 
     def test_oversized_body_rejected_with_413(self) -> None:
-        oversized = b"{" + (b" " * studio_server.MAX_BODY_BYTES) + b"}"
-        self.assertGreater(len(oversized), studio_server.MAX_BODY_BYTES)
+        oversized_len = studio_server.MAX_BODY_BYTES + 2
+        self.assertGreater(oversized_len, studio_server.MAX_BODY_BYTES)
 
         for ep in ("/api/config", "/api/bgm/preview", "/api/preflight/tsc", "/api/preflight/tools"):
-            status, data, raw = self._post_json(ep, oversized)
+            status, data, raw = self._post_headers_only(ep, oversized_len)
             self.assertEqual(status, 413, f"Expected 413 on {ep}")
             self.assertFalse(data["ok"])
             self.assertNotIn(b"Traceback", raw)
