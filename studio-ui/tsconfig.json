@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "baseUrl": ".",
+    "typeRoots": ["../remotion-engine/node_modules/@types"],
+    "paths": {
+      "react": ["../remotion-engine/node_modules/@types/react"],
+      "react-dom/*": ["../remotion-engine/node_modules/@types/react-dom/*"]
+    },
+    "lib": ["DOM", "DOM.Iterable", "ES2022"]
+  },
+  "include": ["src"]
+}

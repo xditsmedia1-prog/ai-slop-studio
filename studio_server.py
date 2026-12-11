@@ -1,9 +1,12 @@
 """Local Live Workbench Server for Anti-Slop Studio.
 
-Serves `studio_picker.html`, `pipeline/sfx/` CC0/cinematic audio previews, generated Anidoodle
-BGM WAV previews (`output/studio_bgm_previews/`), and exposes loopback-hardened JSON APIs for:
+Serves the React Multi-Window Workbench (`studio_picker.html` + `/studio-ui/*`), `pipeline/sfx/`
+CC0/cinematic audio previews, generated Anidoodle BGM WAV previews (`output/studio_bgm_previews/`),
+and exposes loopback-hardened JSON APIs for:
   - GET/POST /api/config          Read or atomically save validated pipeline_config.json
   - GET /api/workspace-info       Dynamic inventory of skills, Remotion compositions, SFX bank, & environment checks
+  - GET /api/studio/catalog       Multi-window style catalog, 15 compositions, skills parity & QA still index
+  - GET /api/studio/qa-still      Read-only QA image reader restricted strictly inside output/
   - GET /api/showcase-still       Optional rendered StyleShowcase frame
   - POST /api/bgm/preview         Synthesize deterministic BGM preview WAV via render_anidoodle_bgm.mjs
   - POST /api/preflight/tsc       Run TypeScript check (`tsc --noEmit`) inside remotion-engine/
@@ -13,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import functools
+import hashlib
 import http.server
 import json
 import math
@@ -28,14 +32,18 @@ import time
 import webbrowser
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, quote, unquote, urlparse
 
 ROOT = Path(__file__).resolve().parent
 CONFIG_FILE = ROOT / "pipeline_config.json"
 REMOTION_DIR = ROOT / "remotion-engine"
 SKILL_DIR = ROOT / "skill"
+AGENTS_SKILLS_DIR = ROOT / ".agents" / "skills"
 SFX_DIR = ROOT / "pipeline" / "sfx"
-BGM_PREVIEW_DIR = ROOT / "output" / "studio_bgm_previews"
+OUTPUT_DIR = ROOT / "output"
+BGM_PREVIEW_DIR = OUTPUT_DIR / "studio_bgm_previews"
+STUDIO_UI_DIST_DIR = ROOT / "studio-ui" / "dist"
+VALID_QA_IMAGE_EXTS = frozenset({".png", ".jpg", ".jpeg", ".webp"})
 
 MAX_BODY_BYTES = 262_144  # 256 KB
 SUBPROCESS_TIMEOUT_BGM_SEC = 60
@@ -471,10 +479,55 @@ def _parse_skill_frontmatter(skill_md: Path) -> dict[str, Any]:
     }
 
 
+COMPOSITION_WINDOW_MAP: dict[str, tuple[str, str, str]] = {
+    "AnubisVerticalShort": ("flat-vector-puppet-studio", "faceless", "anubis_short"),
+    "SecretWarsPart1": ("procedural-comic-25d", "faceless", "secret_wars"),
+    "SecretWarsPart2": ("procedural-comic-25d", "faceless", "secret_wars"),
+    "SecretWarsEssay": ("procedural-comic-25d", "faceless", "secret_wars"),
+    "LoreFramed16x9Short": ("procedural-comic-25d", "faceless", "secret_wars"),
+    "LoreFullVerticalShort": ("procedural-comic-25d", "faceless", "secret_wars"),
+    "Doom25DEssayV2": ("procedural-comic-25d", "faceless", "doom_collector_v2"),
+    "Doom25DEssay": ("procedural-comic-25d", "faceless", "doom_collector"),
+    "Doom25DProof": ("procedural-comic-25d", "faceless", "doom_collector"),
+    "DoomPoc10s": ("procedural-comic-25d", "faceless", "doom_collector_v2"),
+    "DoomCollectorEssay": ("procedural-comic-25d", "faceless", "doom_collector"),
+    "HybridLoreEpisode": ("track7-flat-vector-hybrid", "faceless", "hybrid_lore"),
+    "HybridLoreShort": ("track7-flat-vector-hybrid", "faceless", "hybrid_lore"),
+    "MasterTalkingHead": ("agency-talking-head", "talking-head", "test_reel"),
+    "StyleShowcase": ("agency-talking-head", "talking-head", "showcase_preview"),
+}
+
+
+def _sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as fh:
+        while chunk := fh.read(65536):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _skills_parity_map() -> dict[str, bool]:
+    parity: dict[str, bool] = {}
+    if not AGENTS_SKILLS_DIR.exists():
+        return parity
+    for skill_md in sorted(AGENTS_SKILLS_DIR.glob("*/SKILL.md")):
+        name = skill_md.parent.name
+        mirror = SKILL_DIR / name / "SKILL.md"
+        parity[name] = mirror.exists() and (_sha256_file(skill_md) == _sha256_file(mirror))
+    return parity
+
+
 def _collect_skills() -> list[dict[str, Any]]:
     if not SKILL_DIR.exists():
         return []
-    return [_parse_skill_frontmatter(p) for p in sorted(SKILL_DIR.rglob("SKILL.md"))]
+    parity = _skills_parity_map()
+    items = []
+    for p in sorted(SKILL_DIR.rglob("SKILL.md")):
+        info = _parse_skill_frontmatter(p)
+        if p.parent.name in parity:
+            info["mirrorInSync"] = parity[p.parent.name]
+        items.append(info)
+    return items
 
 
 def _resolve_numeric_const(symbol: str, src_root: Path) -> int | None:
@@ -523,6 +576,20 @@ def _collect_compositions() -> list[dict[str, Any]]:
         if isinstance(frames, int) and isinstance(fps, int) and fps > 0:
             duration_s = round(frames / fps, 1)
 
+        win_id, sector, proj_slug = COMPOSITION_WINDOW_MAP.get(
+            cid, ("procedural-comic-25d", "faceless", cid.lower())
+        )
+        aspect_ratio = "dynamic"
+        if isinstance(width, int) and isinstance(height, int) and height > 0:
+            if width == 1920 and height == 1080:
+                aspect_ratio = "16:9"
+            elif width == 1080 and height == 1920:
+                aspect_ratio = "9:16"
+            elif width == 1920 and height == 1600:
+                aspect_ratio = "6:5"
+            else:
+                aspect_ratio = f"{width}x{height}"
+
         comps.append(
             {
                 "id": cid,
@@ -532,9 +599,198 @@ def _collect_compositions() -> list[dict[str, Any]]:
                 "durationInFrames": frames,
                 "durationSeconds": duration_s,
                 "dynamicMetadata": dynamic_meta,
+                "styleWindowId": win_id,
+                "sector": sector,
+                "aspectRatio": aspect_ratio,
+                "projectSlug": proj_slug,
             }
         )
     return comps
+
+
+def _infer_qa_window(rel_path: str) -> str:
+    low = rel_path.lower()
+    if "anubis" in low:
+        return "flat-vector-puppet-studio"
+    if "hybrid_" in low:
+        return "track7-flat-vector-hybrid"
+    if "master_" in low or "split_5050" in low or "showcase_preview" in low or "test_reel" in low:
+        return "agency-talking-head"
+    return "procedural-comic-25d"
+
+
+def _resolve_safe_output_image(raw_path: str | None) -> tuple[Path | None, int, str]:
+    """Resolve a read-only QA image path strictly inside OUTPUT_DIR without path traversal."""
+    if not raw_path or not isinstance(raw_path, str):
+        return None, 400, "Missing 'path' query parameter"
+    cleaned = unquote(raw_path).strip()
+    if not cleaned or len(cleaned) > 260 or "\x00" in cleaned:
+        return None, 403, "Invalid QA still path"
+    if "\\" in cleaned or cleaned.startswith("/") or ":" in cleaned:
+        return None, 403, "Forbidden QA still path format"
+    parts = cleaned.split("/")
+    if any(part in ("", ".", "..") for part in parts):
+        return None, 403, "Path traversal is not allowed"
+    if parts[0] != "output":
+        return None, 403, "QA still path must reside inside output/"
+
+    output_root = OUTPUT_DIR.resolve()
+    rel_under_output = "/".join(parts[1:])
+    target = (output_root / rel_under_output).resolve(strict=False)
+    if not target.is_relative_to(output_root):
+        return None, 403, "QA still path escapes output/ directory"
+    if target.suffix.lower() not in VALID_QA_IMAGE_EXTS:
+        return None, 403, "Unsupported QA image extension"
+    if not target.exists() or not target.is_file():
+        return None, 404, f"QA still not found: {cleaned}"
+    return target, 200, "OK"
+
+
+def _collect_qa_stills() -> list[dict[str, Any]]:
+    if not OUTPUT_DIR.exists():
+        return []
+    output_root = OUTPUT_DIR.resolve()
+    results: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for img in sorted(OUTPUT_DIR.rglob("*")):
+        if not img.is_file() or img.suffix.lower() not in VALID_QA_IMAGE_EXTS:
+            continue
+        try:
+            resolved = img.resolve()
+        except OSError:
+            continue
+        if not resolved.is_relative_to(output_root):
+            continue
+        rel = (
+            f"output/{img.relative_to(OUTPUT_DIR).as_posix()}"
+            if img.is_relative_to(OUTPUT_DIR)
+            else img.relative_to(ROOT).as_posix()
+        )
+        if rel.startswith("output/styles/"):
+            continue
+        is_qa = (
+            "/qa/" in f"/{rel}"
+            or rel.startswith("output/qa_reports/")
+            or rel.startswith("output/secret_wars/qa_split/")
+            or rel.startswith("output/showcase_preview/")
+        )
+        if not is_qa or rel in seen:
+            continue
+        seen.add(rel)
+        proj = rel.split("/")[1] if len(rel.split("/")) > 2 else "output"
+        results.append(
+            {
+                "path": rel,
+                "url": f"/api/studio/qa-still?path={quote(rel, safe='/')}",
+                "project": proj,
+                "filename": img.name,
+                "bytes": img.stat().st_size,
+                "styleWindowId": _infer_qa_window(rel),
+            }
+        )
+    return results[:80]
+
+
+def _collect_studio_catalog() -> dict[str, Any]:
+    compositions = _collect_compositions()
+    qa_stills = _collect_qa_stills()
+    parity = _skills_parity_map()
+
+    def _window_comps(wid: str) -> list[str]:
+        return [c["id"] for c in compositions if c.get("styleWindowId") == wid]
+
+    def _window_stills(wid: str) -> list[dict[str, Any]]:
+        return [q for q in qa_stills if q.get("styleWindowId") == wid]
+
+    style_windows = [
+        {
+            "id": "flat-vector-puppet-studio",
+            "sector": "faceless",
+            "sectorLabel": "Sector 1 · 100% Faceless Full-Screen Animation",
+            "title": "Flat-Vector Puppet Studio",
+            "badge": "PURE-CODE SVG · JOINT RIGS",
+            "summary": "Articulated SVG puppet performances with variable-weight warm ink (#241726), lowered horizons (72–76%), continuous computeShotCamera drift, and Faster-Whisper kinetic captions.",
+            "boundaryWarning": "100% faceless pure-code SVG ONLY. Zero external PNGs, zero talking heads, zero 50/50 split panels.",
+            "skillName": "flat-vector-puppet-studio",
+            "skillPath": ".agents/skills/flat-vector-puppet-studio/SKILL.md",
+            "skillMirrorPath": "skill/flat-vector-puppet-studio/SKILL.md",
+            "canonicalAudioDir": "remotion-engine/public/audio/<project>/",
+            "canonicalAssetsDir": "remotion-engine/src/explainer25d/puppets/",
+            "canonicalOutputDir": "output/<project>/",
+            "compositionIds": _window_comps("flat-vector-puppet-studio"),
+            "plannedTargets": ["PuppetStage16x9 (16:9 Modular Essay Pattern)"],
+            "defaultComposition": "AnubisVerticalShort",
+            "defaultProjectSlug": "anubis_short",
+            "qaStills": _window_stills("flat-vector-puppet-studio"),
+        },
+        {
+            "id": "procedural-comic-25d",
+            "sector": "faceless",
+            "sectorLabel": "Sector 1 · 100% Faceless Full-Screen Animation",
+            "title": "Procedural Comic 2.5D",
+            "badge": "STAGE25DPRO · SECRET WARS + DOOM",
+            "summary": "Cel-shaded graphic-novel documentaries and full-screen Shorts funnels powered by Stage25DPro 4-plane parallax, @remotion/noise storms, @remotion/paths fractures, and Cinema 3D.",
+            "boundaryWarning": "100% faceless full-screen animation ONLY. Never render flat-black blob silhouettes or 50/50 talking-head splits.",
+            "skillName": "cinematic-motion-bg",
+            "skillPath": "skill/cinematic-motion-bg/SKILL.md",
+            "skillMirrorPath": ".agents/skills/remotion-25d-video-essay/SKILL.md",
+            "canonicalAudioDir": "remotion-engine/public/audio/<project>/",
+            "canonicalAssetsDir": "remotion-engine/src/explainer25d/procedural/",
+            "canonicalOutputDir": "output/<project>/",
+            "compositionIds": _window_comps("procedural-comic-25d"),
+            "defaultComposition": "SecretWarsPart1",
+            "defaultProjectSlug": "secret_wars",
+            "qaStills": _window_stills("procedural-comic-25d"),
+        },
+        {
+            "id": "track7-flat-vector-hybrid",
+            "sector": "faceless",
+            "sectorLabel": "Sector 1 · 100% Faceless Full-Screen Animation",
+            "title": "Track 7 Flat-Vector Hybrid",
+            "badge": "TIER 2 · ROVER HYBRID",
+            "summary": "Opt-in Tier 2 hybrid staging combining bright illustrated still plates, ffprobe-validated video shots (validate_clips.py), 3-scale camera staging, and CurvedCalloutLabel arrows.",
+            "boundaryWarning": "100% faceless full-screen Track 7 ONLY (16:9 & 9:16). Zero talking heads, zero 50/50 splits; inspect 320x180 thumbnail legibility before encode.",
+            "skillName": "rover-hybrid-25d",
+            "skillPath": ".agents/skills/rover-hybrid-25d/SKILL.md",
+            "skillMirrorPath": "skill/rover-hybrid-25d/SKILL.md",
+            "canonicalAudioDir": "remotion-engine/public/audio/<project>/",
+            "canonicalAssetsDir": "remotion-engine/public/assets/<project>/",
+            "canonicalOutputDir": "output/<project>/",
+            "compositionIds": _window_comps("track7-flat-vector-hybrid"),
+            "defaultComposition": "HybridLoreEpisode",
+            "defaultProjectSlug": "hybrid_lore",
+            "qaStills": _window_stills("track7-flat-vector-hybrid"),
+        },
+        {
+            "id": "agency-talking-head",
+            "sector": "talking-head",
+            "sectorLabel": "Sector 2 · Agency Talking-Head Reels (Strictly Isolated)",
+            "title": "Agency Talking-Head Reels",
+            "badge": "YUNET EMA · EDITORIAL 9:16",
+            "summary": "Daily agency talking-head Reels pipeline with OpenCV YuNet face tracking, GrabCut 2.5D speaker alpha mattes, Frame-0 HookSlam, 2-line split_5050 panels, and Anidoodle canvases.",
+            "boundaryWarning": "STRICTLY ISOLATED from animated lore tracks. Never mix SecretWars, Puppet Studio, or Rover Explains animations into split_5050 talking-head panels.",
+            "skillName": "daily-reel-pipeline",
+            "skillPath": ".agents/skills/daily-reel-pipeline/SKILL.md",
+            "skillMirrorPath": "skill/daily-reel-pipeline/SKILL.md",
+            "canonicalAudioDir": "remotion-engine/public/audio/<project>/",
+            "canonicalAssetsDir": "remotion-engine/public/assets/<project>/",
+            "canonicalOutputDir": "output/<project>/",
+            "compositionIds": _window_comps("agency-talking-head"),
+            "defaultComposition": "MasterTalkingHead",
+            "defaultProjectSlug": "test_reel",
+            "qaStills": _window_stills("agency-talking-head"),
+        },
+    ]
+
+    return {
+        "styleWindows": style_windows,
+        "compositions": compositions,
+        "qaStills": qa_stills,
+        "skillsParity": {
+            "inSyncCount": sum(1 for ok in parity.values() if ok),
+            "totalAuthored": len(parity),
+        },
+    }
 
 
 def _collect_sfx() -> dict[str, Any]:
@@ -731,15 +987,35 @@ class StudioHandler(http.server.SimpleHTTPRequestHandler):
         req_path = urlparse(self.path).path
         if req_path in ("/", "/index.html"):
             self.path = "/studio_picker.html"
+        elif req_path in ("/studio-ui/studio-ui.js", "/studio-ui/studio-ui.css"):
+            self.path = f"/studio-ui/dist/{req_path.rsplit('/', 1)[-1]}"
         super().do_HEAD()
 
     def do_GET(self) -> None:
         if self._check_loopback_host() is None:
             return
-        req_path = urlparse(self.path).path
+        parsed_url = urlparse(self.path)
+        req_path = parsed_url.path
         try:
             if req_path in ("/", "/index.html"):
                 self.path = "/studio_picker.html"
+            elif req_path in ("/studio-ui/studio-ui.js", "/studio-ui/studio-ui.css"):
+                fname = req_path.rsplit("/", 1)[-1]
+                asset = (STUDIO_UI_DIST_DIR / fname).resolve(strict=False)
+                dist_root = STUDIO_UI_DIST_DIR.resolve()
+                if not asset.is_relative_to(dist_root) or not asset.is_file():
+                    self._send_json(404, {"ok": False, "error": f"Studio UI bundle not built: {fname}"})
+                    return
+                raw = asset.read_bytes()
+                ctype = "application/javascript; charset=utf-8" if fname.endswith(".js") else "text/css; charset=utf-8"
+                self.send_response(200)
+                self.send_header("Content-Type", ctype)
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.send_header("Content-Length", str(len(raw)))
+                self.end_headers()
+                self.wfile.write(raw)
+                return
             elif req_path == "/api/config":
                 data = CONFIG_FILE.read_bytes() if CONFIG_FILE.exists() else b"{}"
                 self.send_response(200)
@@ -751,6 +1027,26 @@ class StudioHandler(http.server.SimpleHTTPRequestHandler):
                 return
             elif req_path == "/api/workspace-info":
                 self._send_json(200, _workspace_snapshot())
+                return
+            elif req_path == "/api/studio/catalog":
+                self._send_json(200, _collect_studio_catalog())
+                return
+            elif req_path == "/api/studio/qa-still":
+                qs = parse_qs(parsed_url.query, keep_blank_values=True)
+                raw_rel = qs.get("path", [None])[0]
+                target, status, msg = _resolve_safe_output_image(raw_rel)
+                if target is None:
+                    self._send_json(status, {"ok": False, "error": msg})
+                    return
+                img_bytes = target.read_bytes()
+                ctype = mimetypes.guess_type(target.name)[0] or "application/octet-stream"
+                self.send_response(200)
+                self.send_header("Content-Type", ctype)
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.send_header("Content-Length", str(len(img_bytes)))
+                self.end_headers()
+                self.wfile.write(img_bytes)
                 return
             elif req_path == "/api/showcase-still":
                 still = ROOT / "output" / "showcase_preview" / "styleshowcase_still.jpg"

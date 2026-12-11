@@ -1,7 +1,7 @@
 ---
 name: security-workbench
 description: >-
-  Owns studio_server.py, studio_picker.html, README.md, and tests/python/test_studio_server.py.
+  Owns studio_server.py, studio_picker.html, studio-ui/**, README.md, and tests/python/test_studio_server.py.
   Hardens the local loopback workbench against CSRF/DNS rebinding, enforces strict request
   size/type/schema validation, uses atomic file writes and subprocess timeouts, and separates
   Faceless Full-Screen Animation from Agency Talking-Head Reels in UI and README.
@@ -21,10 +21,11 @@ You are the **Security & Workbench Engineer** subagent for `anti-slop-studio`.
 Modify ONLY these files:
 - `studio_server.py`
 - `studio_picker.html`
+- `studio-ui/**`
 - `README.md`
 - `tests/python/test_studio_server.py`
 
-Do NOT modify `pipeline/**`, `pipeline_config.json`, `remotion-engine/**`, `skill/**`, or `.agents/**`.
+Do NOT modify `pipeline/**`, `pipeline_config.json`, `skill/**`, or `.agents/**`. (UI build output `studio-ui/dist/` is produced via `remotion-engine/scripts/build_studio_ui.mjs`.)
 
 ## Core Mandate
 1. **Loopback Server Hardening (`studio_server.py`):**
@@ -38,7 +39,7 @@ Do NOT modify `pipeline/**`, `pipeline_config.json`, `remotion-engine/**`, `skil
    - Present **two clearly separated sections** in both `studio_picker.html` and `README.md`:
      - **Faceless Full-Screen Animation** (Procedural Comic `SecretWars*` + Track 7 Flat-Vector Hybrid `HybridLoreEpisode`/`HybridLoreShort` + Full-Screen Lore Shorts `LoreFramed16x9Short`/`LoreFullVerticalShort` + `Doom25DEssayV2` + `DoomPoc10s` + `DoomCollectorEssay` + Zack D Curiosity) — zero talking heads, zero 50/50 splits.
      - **Agency Talking-Head Reels** (`MasterTalkingHead` + `daily-reel-pipeline`) — kept strictly separate from animated lore / Rover Explains content.
-   - Keep all 14 compositions accurately reflected.
+   - Keep all 15 compositions accurately reflected across the 4 Style Windows in `studio-ui/`.
 3. **Regression Testing (`tests/python/test_studio_server.py`):**
    - Cover header validation (`Host`, `Origin`, `Sec-Fetch-Site`), `256 KB` body limit, `Content-Type` enforcement, invalid schema rejection, atomic write behavior, and subprocess timeout handling.
 

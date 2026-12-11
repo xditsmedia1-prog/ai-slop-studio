@@ -59,10 +59,30 @@ Always reuse and extend the puppet core rather than reinventing ink or camera ma
 
 ---
 
-## 5. Mandatory Self-QA Gate
+## 5. Autonomous Production & Movement Generation Protocol
 
-Before declaring any new Short or Episode complete:
-1. Run `npm.cmd --prefix remotion-engine run typecheck` and `npm.cmd --prefix remotion-engine test` (asserting timeline continuity, safe-zone invariants, right-rail clearance `x <= 910` on 9:16, horizon framing `>= 70%`, and continuous `computeShotCamera` deltas).
-2. Render **6 QA stills** + a **`320px`-wide phone-scroll contact sheet** (`tile=3x2`, e.g., `output/<project>/qa/*_qa_sheet.png`).
-3. Visually inspect **every still and the contact sheet** for horizon height, grounded shadows/feet, zero clipped props, arrow target accuracy, clean captions, and high contrast.
-4. Complete at least **1 full polish pass** if any visual defect appears, then stop before full MP4 encode unless explicitly requested.
+Follow this end-to-end protocol whenever given a short 1–2 line prompt (e.g., *"Build a 40s 9:16 puppet Short about Prometheus"* or *"Build a 16:9 puppet episode about X"*), generating all code, character anatomy, joint kinematics, camera choreography, audio sync, and QA autonomously with zero hand-holding:
+
+1. **Self-Directed Script-to-Scene Blueprinting:**
+   - Automatically decompose the topic into **6–8 contrasting scenes** for `9:16` Shorts (or modular acts for `16:9` long-form), assigning each beat a **distinct bright color world** (never dark-on-dark mud), a rotating camera scale (`presenter` -> `medium` -> `wide` -> `macro detail` -> `action` -> `close-up`), and one unmistakable visual action beat.
+2. **Self-Generated Articulated SVG Puppet Anatomy & Details:**
+   - Always reuse `remotion-engine/src/explainer25d/puppets/puppetCraft.ts` (`WARM_INK = "#241726"` with `1.8x–2.2x` heavier bottom-right shadow edges, 2-tone cel shading bands, `buildWedgeBrowPath`, `buildCartoonMouthSpec`, and distinct costume geometry).
+   - Separate every generated character into explicit `transformOrigin` joint `<g>` groups:
+     - `tail` / `cloak` / `hair`: continuous sinusoidal phase-offset secondary motion behind the torso
+     - `torso`: subtle `1.5%` breathing scale planted firmly on an elliptical floor contact shadow
+     - `leftArm` & `rightArm`: shoulder-pivoted state machine with smooth interpolation and `2–3s` readable prop holds (never rubbery detached joints)
+     - `head`: neck-pivoted `±6°` emphasis tilts synced to narration energy, `gazeX`/`gazeY` pupil tracking toward active props or speakers, and staggered 3-frame blinks via `isBlinking(frame, seed)`
+     - **Coded interactive props:** parabolic toss arcs, tipping scales, opening gates, snapping monster jaws, or glowing artifacts animated with `popOvershoot` squash-and-stretch
+3. **Autonomous Camera & Ambient Motion Rules:**
+   - Every scene MUST call `computeShotCamera` (`>= 2%` continuous drift/push/pull peaking at `~40%` move velocity; zero dead static holds `> 3.5s`).
+   - Default to hard cuts (`fadeInFrames = 0`), lowered horizons (`72–76%` / `y = 1380..1460` on `9:16`; `68–74%` on `16:9`) over perspective floor tiles + subtle bottom gradient scrim, and continuous local ambient life (dust motes, braziers, embers, swaying foliage, sunbeams).
+4. **Audio, Caption, Watermark & Ending Safeguards:**
+   - Never aggressively trim the opening voiceover syllable; prepend a clean `0.15s` lead-in and master to `-14.0 LUFS / -1.0 dBTP`.
+   - Run CPU `int8` Faster-Whisper and assert **100% of spoken words** are emitted into consecutive 2–4 word kinetic captions (`y = 1320..1410`, zero trailing commas/periods, preserve `?`, zero dropped phrases).
+   - Dip BGM sharply (`~0.02`) right on the final punchline setup.
+   - Route `CurvedCalloutLabel` arrows strictly to outer shoulders, collars, or props—**never across faces, eyes, or ears**. Keep zero static corner pills; use optional ghosted text-only top-center watermark (`y = 96..220`, `opacity: 0.36`).
+   - **Standalone Shorts (`includeEndCard: false`):** Cut `0.3–0.5s` after the final punchline. Enable 5.0s `LoreEndCardCTA` ONLY when funneling into a real published long-form video.
+5. **Canonical Folders & Mandatory Self-QA Gate:**
+   - Obey `REPO_MAP.md` / `README.md` canonical folders: runtime audio in `remotion-engine/public/audio/<project>/`, puppet engines in `remotion-engine/src/explainer25d/puppets/`, compositions in `remotion-engine/src/compositions/`, and outputs/stills/props ONLY in `output/<project>/` (`output/<project>/qa/`).
+   - Write automated safe-zone, right-rail (`x <= 910` on `9:16`), and timeline-continuity unit tests in `remotion-engine/src/test/`.
+   - Run `npm.cmd --prefix remotion-engine run typecheck` and `npm.cmd --prefix remotion-engine test`, render **6 QA stills** + a **`320px`-wide `tile=3x2` contact sheet** (`output/<project>/qa/*_qa_sheet.png`), visually inspect every frame, and complete at least **1 full polish pass** on any defect before encoding or reporting done.

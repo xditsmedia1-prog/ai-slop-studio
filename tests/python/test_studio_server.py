@@ -70,7 +70,14 @@ class TestStudioServerSecurityAndAPI(unittest.TestCase):
                 pass
             resp = conn.getresponse()
             raw = resp.read()
-            parsed = json.loads(raw.decode("utf-8")) if raw else {}
+            parsed: dict[str, Any] = {}
+            if raw:
+                try:
+                    decoded = json.loads(raw.decode("utf-8"))
+                    if isinstance(decoded, dict):
+                        parsed = decoded
+                except (UnicodeDecodeError, json.JSONDecodeError):
+                    parsed = {}
             return resp.status, parsed, raw
         finally:
             conn.close()
@@ -95,7 +102,14 @@ class TestStudioServerSecurityAndAPI(unittest.TestCase):
             conn.endheaders()
             resp = conn.getresponse()
             raw = resp.read()
-            parsed = json.loads(raw.decode("utf-8")) if raw else {}
+            parsed: dict[str, Any] = {}
+            if raw:
+                try:
+                    decoded = json.loads(raw.decode("utf-8"))
+                    if isinstance(decoded, dict):
+                        parsed = decoded
+                except (UnicodeDecodeError, json.JSONDecodeError):
+                    parsed = {}
             return resp.status, parsed, raw
         finally:
             conn.close()
@@ -337,6 +351,106 @@ class TestStudioServerSecurityAndAPI(unittest.TestCase):
                 self.assertNotIn(b"Traceback", raw_to)
 
         self.assertEqual(list(self.bgm_dir.glob(".*.wav")), [])
+
+    def test_studio_ui_assets_and_catalog_endpoints(self) -> None:
+        dist_dir = self.tmp_dir / "studio-ui-dist"
+        dist_dir.mkdir(parents=True, exist_ok=True)
+        (dist_dir / "studio-ui.js").write_text("console.log('studio-ui');", encoding="utf-8")
+        (dist_dir / "studio-ui.css").write_text("body{color:#fff;}", encoding="utf-8")
+
+        with mock.patch.object(studio_server, "STUDIO_UI_DIST_DIR", dist_dir):
+            st_html, _, raw_html = self._raw_request(
+                "GET",
+                "/",
+                headers={"Host": f"127.0.0.1:{self.port}"},
+            )
+            self.assertEqual(st_html, 200)
+            self.assertIn(b"/studio-ui/studio-ui.js", raw_html)
+            self.assertIn(b"/studio-ui/studio-ui.css", raw_html)
+
+            st_js, _, raw_js = self._raw_request(
+                "GET",
+                "/studio-ui/studio-ui.js",
+                headers={"Host": f"127.0.0.1:{self.port}"},
+            )
+            self.assertEqual(st_js, 200)
+            self.assertIn(b"studio-ui", raw_js)
+
+            st_css, _, raw_css = self._raw_request(
+                "GET",
+                "/studio-ui/studio-ui.css",
+                headers={"Host": f"127.0.0.1:{self.port}"},
+            )
+            self.assertEqual(st_css, 200)
+            self.assertIn(b"color:#fff", raw_css)
+
+        st_cat, cat_data, _ = self._raw_request(
+            "GET",
+            "/api/studio/catalog",
+            headers={"Host": f"127.0.0.1:{self.port}"},
+        )
+        self.assertEqual(st_cat, 200)
+        windows = cat_data["styleWindows"]
+        self.assertEqual(len(windows), 4)
+        self.assertEqual([w["id"] for w in windows if w["sector"] == "faceless"], [
+            "flat-vector-puppet-studio",
+            "procedural-comic-25d",
+            "track7-flat-vector-hybrid",
+        ])
+        self.assertEqual([w["id"] for w in windows if w["sector"] == "talking-head"], [
+            "agency-talking-head",
+        ])
+        self.assertGreaterEqual(len(cat_data["compositions"]), 15)
+
+    def test_qa_still_endpoint_serves_output_images_and_rejects_traversal(self) -> None:
+        fake_output = self.tmp_dir / "output"
+        qa_dir = fake_output / "anubis_short" / "qa"
+        qa_dir.mkdir(parents=True, exist_ok=True)
+        png_bytes = b"\x89PNG\r\n\x1a\nfake_qa_image"
+        (qa_dir / "01_hook.png").write_bytes(png_bytes)
+
+        with mock.patch.object(studio_server, "OUTPUT_DIR", fake_output):
+            st_ok, _, raw_ok = self._raw_request(
+                "GET",
+                "/api/studio/qa-still?path=output/anubis_short/qa/01_hook.png",
+                headers={"Host": f"127.0.0.1:{self.port}"},
+            )
+            self.assertEqual(st_ok, 200)
+            self.assertEqual(raw_ok, png_bytes)
+
+            st_404, d_404, _ = self._raw_request(
+                "GET",
+                "/api/studio/qa-still?path=output/anubis_short/qa/missing.png",
+                headers={"Host": f"127.0.0.1:{self.port}"},
+            )
+            self.assertEqual(st_404, 404)
+            self.assertFalse(d_404["ok"])
+
+            for bad_path in (
+                "../pipeline_config.json",
+                "output/../../pipeline_config.json",
+                "output/%2e%2e/README.md",
+                "output\\anubis_short\\qa\\01_hook.png",
+                "/output/anubis_short/qa/01_hook.png",
+                "pipeline/audio_master.py",
+                "output/anubis_short/anubis_props.json",
+                "C:/Windows/win.ini",
+            ):
+                st_bad, d_bad, raw_bad = self._raw_request(
+                    "GET",
+                    f"/api/studio/qa-still?path={bad_path}",
+                    headers={"Host": f"127.0.0.1:{self.port}"},
+                )
+                self.assertEqual(st_bad, 403, f"Expected 403 for traversal/invalid path {bad_path!r}")
+                self.assertFalse(d_bad["ok"])
+                self.assertNotIn(b"Traceback", raw_bad)
+
+            st_host, _, _ = self._raw_request(
+                "GET",
+                "/api/studio/qa-still?path=output/anubis_short/qa/01_hook.png",
+                headers={"Host": "evil.com:8788"},
+            )
+            self.assertEqual(st_host, 403)
 
 
 if __name__ == "__main__":

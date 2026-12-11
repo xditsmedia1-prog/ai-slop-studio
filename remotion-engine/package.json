@@ -3,11 +3,12 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Unified Anti-Slop Remotion 4.x + Anidoodle + GSAP + Editorial Typography Video Engine",
+  "description": "Anti-Slop Studio Remotion 4.x Engine — 15 faceless full-screen animation & agency talking-head compositions, flat-vector puppets, Anidoodle BGM & React workbench builder",
   "scripts": {
     "studio": "remotion studio src/index.ts",
     "typecheck": "tsc --noEmit",
     "test": "node src/test/run-tests.mjs",
+    "build:ui": "node scripts/build_studio_ui.mjs",
     "render": "node render.mjs"
   },
   "dependencies": {
