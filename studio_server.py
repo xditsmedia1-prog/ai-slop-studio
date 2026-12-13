@@ -481,6 +481,8 @@ def _parse_skill_frontmatter(skill_md: Path) -> dict[str, Any]:
 
 COMPOSITION_WINDOW_MAP: dict[str, tuple[str, str, str]] = {
     "AnubisVerticalShort": ("flat-vector-puppet-studio", "faceless", "anubis_short"),
+    "SecretWarsPart2Puppets": ("flat-vector-puppet-studio", "faceless", "secret_wars_part2_puppets"),
+    "SecretWarsPart2Thumb": ("flat-vector-puppet-studio", "faceless", "secret_wars_part2_puppets"),
     "SecretWarsPart1": ("procedural-comic-25d", "faceless", "secret_wars"),
     "SecretWarsPart2": ("procedural-comic-25d", "faceless", "secret_wars"),
     "SecretWarsEssay": ("procedural-comic-25d", "faceless", "secret_wars"),
@@ -610,7 +612,7 @@ def _collect_compositions() -> list[dict[str, Any]]:
 
 def _infer_qa_window(rel_path: str) -> str:
     low = rel_path.lower()
-    if "anubis" in low:
+    if "anubis" in low or "puppets" in low:
         return "flat-vector-puppet-studio"
     if "hybrid_" in low:
         return "track7-flat-vector-hybrid"
@@ -718,7 +720,6 @@ def _collect_studio_catalog() -> dict[str, Any]:
             "canonicalAssetsDir": "remotion-engine/src/explainer25d/puppets/",
             "canonicalOutputDir": "output/<project>/",
             "compositionIds": _window_comps("flat-vector-puppet-studio"),
-            "plannedTargets": ["PuppetStage16x9 (16:9 Modular Essay Pattern)"],
             "defaultComposition": "AnubisVerticalShort",
             "defaultProjectSlug": "anubis_short",
             "qaStills": _window_stills("flat-vector-puppet-studio"),

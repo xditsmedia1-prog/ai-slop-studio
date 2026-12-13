@@ -400,7 +400,13 @@ class TestStudioServerSecurityAndAPI(unittest.TestCase):
         self.assertEqual([w["id"] for w in windows if w["sector"] == "talking-head"], [
             "agency-talking-head",
         ])
-        self.assertGreaterEqual(len(cat_data["compositions"]), 15)
+        self.assertGreaterEqual(len(cat_data["compositions"]), 17)
+        comp_ids = {c["id"] for c in cat_data["compositions"]}
+        self.assertIn("SecretWarsPart2Puppets", comp_ids)
+        self.assertIn("SecretWarsPart2Thumb", comp_ids)
+        puppet_win = next(w for w in windows if w["id"] == "flat-vector-puppet-studio")
+        self.assertIn("SecretWarsPart2Puppets", puppet_win["compositionIds"])
+        self.assertIn("SecretWarsPart2Thumb", puppet_win["compositionIds"])
 
     def test_qa_still_endpoint_serves_output_images_and_rejects_traversal(self) -> None:
         fake_output = self.tmp_dir / "output"

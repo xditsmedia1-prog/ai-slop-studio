@@ -33,21 +33,23 @@ Always reuse and extend the puppet core rather than reinventing ink or camera ma
    - **Continuous Shot Camera (`computeShotCamera`):** Every shot maintains continuous motion (`>= 2%` drift/creep) plus eased push-ins, pull-backs, or arcs whose velocity peaks around `~40%` of the move duration and settles onto key story words (zero static holds `> 3.5s`).
    - **Overshoot & Staggered Blinks:** Use `popOvershoot` (`0.72 -> 1.12 -> 0.96 -> 1.0`) for prop entrances and `isBlinking(frame, seed)` for 3-frame blinks every `~95–120` frames staggered per character.
 
-2. **Articulated Joint Rigs (`AnubisPuppetRig.tsx`, `MythologyCastRigs.tsx` pattern):**
-   - Build independent `<g>` pivots with explicit `transformOrigin`:
-     - `tail` / `cloak`: continuous sinusoidal secondary motion behind torso
-     - `torso`: subtle `1.5%` breathing scale while feet stay firmly planted on an elliptical floor shadow
-     - `leftArm` & `rightArm`: shoulder-pivoted poses with seamless elbow overlap and **`2–3s` readable prop holds**
-     - `head`: neck-pivoted emphasis tilt (`±6°`), subtle `3/4` resting asymmetry (frontal only for deliberate direct-eye-contact closers), `gazeX`/`gazeY` pupil tracking, and staggered blinks
+2. **Articulated Joint Rigs & Anti-Lego Anatomy Ban (`AnubisPuppetRig.tsx`, `MythologyCastRigs.tsx` pattern):**
+   - **NEVER ship "Playmobil rectangle + floating circle + straight-rod arm" rigs.** Every hero AND secondary character (`Sue / kids / background cast`) MUST implement:
+     - **Tapered, sculpted torso & armor plating** + visible **shaded neck bridge/collar** (never perched marble heads on flat shoulders)
+     - **Two-segment bent-elbow arms** (`shoulder -> upper arm -> bent elbow joint -> forearm -> wrist cuff -> thumb-and-mitten palm or knuckle-lined fist`) using unified bottom-right shadow ink (`1.8x–2.2x` heavier `#241726`) with zero elbow seams
+     - **Opaque sculpted legs & cuffed boots** planted on warm elliptical floor shadows (`showLowerBody={false}` when cropped cleanly at waist/chest below frame bottom)
+     - **Layered Anubis-grade eyes:** crisp sclera + colored iris + pupil + **dual specular white catchlights**, `buildWedgeBrowPath` brows, asymmetric `buildCartoonMouthSpec` mouths, `gazeX`/`gazeY` tracking, and `isBlinking(frame, seed)`
+     - Separate independent `<g>` pivots for `tail`/`cloak`, `1.5%` breathing `torso`, arms with `2–3s` readable prop holds, and neck-pivoted `±6°` `head` (pure SVG transforms `rotate(deg cx cy)` / `translate` — avoid combining CSS `transformOrigin` with SVG `transform` inside Chromium)
 
 ---
 
-## 3. Visual, Callout & Staging Standards
+## 3. Visual, Callout, Watermark & Thumbnail Standards
 
 - **Bright, Distinct Per-Scene Color Worlds:** Assign each beat a bright, distinct palette (teal-gold, candlelit amber, sunlit sandstone, vivid sky blue, burnt-orange/crimson high contrast)—ban dark-on-dark mud and flat-black blob silhouettes.
-- **Scale Rotation & Hard Cuts:** Rotate camera scales (`wide` → `presenter` → `medium` → `macro detail` → `action` → `close-up`) and use hard cuts (`fadeInFrames = 0`) by default.
-- **Zero Static Clutter (Optional Text-Only Watermark):** Never add static corner boxes or chapter pills over active scenes. When channel branding is requested, use an optional text-only ghosted watermark (`watermark: { text: "@CHANNEL", opacity: 0.36, y: 148 }`, `y` within `96..220`) centered horizontally across active scenes—uppercase `24px` bold tracked sans (`letterSpacing: 3.5px`) in `#FFFFFF` at `0.36` opacity with soft `0 2px 6px rgba(10, 8, 16, 0.55)` drop shadow and **NO dark pill/box background**.
-- **Direct Arrow Targets:** Whenever using `CurvedCalloutLabel`, aim the curved arrow tip directly at the named subject (character collar/head or focal prop), never at empty wall space, keeping all anchors inside safe zones (`80 <= x <= 1000`, `180 <= y <= 1440` on 9:16).
+- **Anti-Flat-Framing Rule (Mandatory Scale Rotation):** Never repeat consecutive full-body wide standing shots. Rotate framing dramatically across beats (`wide` → `waist-up presenter` → `medium two-shot` → `macro prop detail` → `dynamic action` → `chest-up hero close-up`) with hard cuts (`fadeInFrames = 0`).
+- **Text-Only Ghosted Watermark (`SABLE EXPLAINS` default on scenes):** Zero static corner boxes or dark pills over active scenes. Render optional ghosted text-only branding centered/aligned top safe margin (`SABLE EXPLAINS`, `opacity: 0.34`, `y: 50` in `36..96` on `16:9` or `y: 148` on `9:16`, `letterSpacing: 4px`, `#FFFFFF`, `0 2px 6px rgba(10, 8, 16, 0.55)` drop shadow, zero dark box). Render on active video scenes ONLY — automatically hide during End Screens and NEVER render on YouTube thumbnails.
+- **Direct Non-Face Arrow Targets:** Aim `CurvedCalloutLabel` arrow tips directly onto focal props (Infinity Gauntlet, Scales, Cheeseburger) or outer shoulders/collars — **never across eyes, faces, or necks**. Verify hero target vs. head safe-zone coordinates via unit tests.
+- **Coded High-CTR Remotion Thumbnails (`*Thumb.tsx`):** Author dedicated `1920x1080` (`1f`) Remotion A/B thumbnail compositions reusing the upgraded puppet rigs (`2.2x–2.4x` foreground close-ups, split high-contrast comic sunburst lighting, tilted `3`-word heavy comic sticker headline, curved comic arrow, uncluttered `x > 1620, y > 900` duration badge corner, zero watermarks), and verify readability downscaled to `320x180`.
 
 ---
 

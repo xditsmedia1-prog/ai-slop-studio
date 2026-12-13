@@ -23,8 +23,7 @@ export const DEFAULT_STYLE_WINDOWS: StyleWindowSpec[] = [
     canonicalAudioDir: "remotion-engine/public/audio/<project>/",
     canonicalAssetsDir: "remotion-engine/src/explainer25d/puppets/",
     canonicalOutputDir: "output/<project>/",
-    compositionIds: ["AnubisVerticalShort"],
-    plannedTargets: ["PuppetStage16x9 (16:9 Modular Essay Pattern)"],
+    compositionIds: ["AnubisVerticalShort", "SecretWarsPart2Puppets", "SecretWarsPart2Thumb"],
     defaultComposition: "AnubisVerticalShort",
     defaultProjectSlug: "anubis_short",
   },
@@ -103,6 +102,8 @@ export const DEFAULT_STYLE_WINDOWS: StyleWindowSpec[] = [
 
 export const DEFAULT_COMPOSITIONS: CompositionInfo[] = [
   { id: "AnubisVerticalShort", width: 1080, height: 1920, fps: 30, durationInFrames: 1275, durationSeconds: 42.5, dynamicMetadata: true, styleWindowId: "flat-vector-puppet-studio", sector: "faceless", aspectRatio: "9:16", projectSlug: "anubis_short" },
+  { id: "SecretWarsPart2Puppets", width: 1920, height: 1080, fps: 30, durationInFrames: 17760, durationSeconds: 592.0, dynamicMetadata: false, styleWindowId: "flat-vector-puppet-studio", sector: "faceless", aspectRatio: "16:9", projectSlug: "secret_wars_part2_puppets" },
+  { id: "SecretWarsPart2Thumb", width: 1920, height: 1080, fps: 30, durationInFrames: 1, durationSeconds: 0.0, dynamicMetadata: false, styleWindowId: "flat-vector-puppet-studio", sector: "faceless", aspectRatio: "16:9", projectSlug: "secret_wars_part2_puppets" },
   { id: "SecretWarsPart1", width: 1920, height: 1080, fps: 30, durationInFrames: 23360, durationSeconds: 778.7, dynamicMetadata: false, styleWindowId: "procedural-comic-25d", sector: "faceless", aspectRatio: "16:9", projectSlug: "secret_wars" },
   { id: "SecretWarsPart2", width: 1920, height: 1080, fps: 30, durationInFrames: 17760, durationSeconds: 592.0, dynamicMetadata: false, styleWindowId: "procedural-comic-25d", sector: "faceless", aspectRatio: "16:9", projectSlug: "secret_wars" },
   { id: "SecretWarsEssay", width: 1920, height: 1080, fps: 30, durationInFrames: 41472, durationSeconds: 1382.4, dynamicMetadata: false, styleWindowId: "procedural-comic-25d", sector: "faceless", aspectRatio: "16:9", projectSlug: "secret_wars" },
@@ -243,15 +244,22 @@ export function applyStylePresetToConfig(
 ): { config: PipelineConfig; composition: string; recipe: string } {
   const next = structuredClone(prev);
   if (windowId === "flat-vector-puppet-studio") {
-    next.project = { aspect: "9:16", width: 1080, height: 1920, fps: 30 };
+    const is16x9 = targetComp === "SecretWarsPart2Puppets" || targetComp === "SecretWarsPart2Thumb";
+    next.project = is16x9
+      ? { aspect: "16:9", width: 1920, height: 1080, fps: 30 }
+      : { aspect: "9:16", width: 1080, height: 1920, fps: 30 };
     next.visualSystem.editorialPreset = "huashu-paper";
     next.visualSystem.palette = "huashu-poster";
     next.motionAndArt.proceduralEngine = "fox";
     next.captions.style = "MINIMAL";
-    next.audio.deliveryPreset = "reels_shortform";
+    next.audio.deliveryPreset = is16x9 ? "youtube_longform" : "reels_shortform";
     next.audio.targetLufs = -14.0;
     next.audio.truePeakLimit = -1.0;
-    return { config: next, composition: targetComp || "AnubisVerticalShort", recipe: "puppet-short" };
+    return {
+      config: next,
+      composition: targetComp || "AnubisVerticalShort",
+      recipe: is16x9 ? "essay-25d" : "puppet-short",
+    };
   }
   if (windowId === "procedural-comic-25d") {
     const isVert = targetComp === "LoreFramed16x9Short" || targetComp === "LoreFullVerticalShort";
@@ -298,7 +306,8 @@ export function buildCompositionCommands(compId: string, projectSlug: string) {
   const propsFlag = compId === "AnubisVerticalShort"
     ? ` --props="..\\output\\${safeSlug}\\anubis_props.json"`
     : "";
-  const stillCmd = `Push-Location remotion-engine; npx.cmd remotion still src/index.ts ${compId} "..\\output\\${safeSlug}\\qa\\still_f45.png" --frame=45${propsFlag}; Pop-Location`;
+  const frameNum = compId === "SecretWarsPart2Thumb" ? 0 : 45;
+  const stillCmd = `Push-Location remotion-engine; npx.cmd remotion still src/index.ts ${compId} "..\\output\\${safeSlug}\\qa\\still_f${frameNum}.png" --frame=${frameNum}${propsFlag}; Pop-Location`;
   const renderCmd =
     `$env:TEMP = "D:\\remotion-tmp"; $env:TMP = "D:\\remotion-tmp"; New-Item -ItemType Directory -Force -Path $env:TEMP | Out-Null; ` +
     `Push-Location remotion-engine; npx.cmd remotion render src/index.ts ${compId} "..\\output\\${safeSlug}\\${safeSlug}_master.mp4"${propsFlag} --codec=h264 --concurrency=4; Pop-Location`;

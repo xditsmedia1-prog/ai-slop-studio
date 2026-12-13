@@ -4,6 +4,16 @@ import { SecretWarsEssay, SECRET_WARS_TOTAL_FRAMES } from "./compositions/Secret
 import { SecretWarsPart1, SECRET_WARS_PART1_TOTAL_FRAMES } from "./compositions/SecretWarsPart1";
 import { SecretWarsPart2, SECRET_WARS_PART2_TOTAL_FRAMES } from "./compositions/SecretWarsPart2";
 import {
+  SecretWarsPart2Puppets,
+  SECRET_WARS_PART2_PUPPETS_DEFAULT_PROPS,
+  secretWarsPart2PuppetsSchema,
+} from "./compositions/SecretWarsPart2Puppets";
+import {
+  SecretWarsPart2Thumb,
+  SECRET_WARS_PART2_THUMB_DEFAULT_PROPS,
+  secretWarsPart2ThumbSchema,
+} from "./explainer25d/puppets/SecretWarsPart2Thumb";
+import {
   LoreFramed16x9Short,
   LORE_FRAMED_16X9_DEFAULT_PROPS,
   loreFramed16x9ShortSchema,
@@ -293,6 +303,26 @@ export const Root: React.FC = () => (
         durationInFrames={1275}
         defaultProps={ANUBIS_VERTICAL_DEFAULT_PROPS}
         calculateMetadata={calculateAnubisVerticalShortMetadata}
+      />
+      <Composition
+        id="SecretWarsPart2Puppets"
+        component={SecretWarsPart2Puppets}
+        schema={secretWarsPart2PuppetsSchema}
+        width={1920}
+        height={1080}
+        fps={30}
+        durationInFrames={SECRET_WARS_PART2_TOTAL_FRAMES}
+        defaultProps={SECRET_WARS_PART2_PUPPETS_DEFAULT_PROPS}
+      />
+      <Composition
+        id="SecretWarsPart2Thumb"
+        component={SecretWarsPart2Thumb}
+        schema={secretWarsPart2ThumbSchema}
+        width={1920}
+        height={1080}
+        fps={30}
+        durationInFrames={1}
+        defaultProps={SECRET_WARS_PART2_THUMB_DEFAULT_PROPS}
       />
   </>
 );
