@@ -138,7 +138,7 @@ test("Root.tsx retains all 15 original compositions plus SecretWarsPart2Puppets 
     : path.resolve(process.cwd(), "remotion-engine/src/Root.tsx");
   const rootSrc = fs.readFileSync(rootPath, "utf-8");
   const ids = [...rootSrc.matchAll(/id="([A-Za-z0-9_]+)"/g)].map((m) => m[1]);
-  assert.equal(ids.length, 17, `Expected 17 compositions in Root.tsx, found ${ids.length}: ${ids.join(", ")}`);
+  assert.ok(ids.length >= 17, `Expected at least 17 compositions in Root.tsx, found ${ids.length}: ${ids.join(", ")}`);
   for (const expectedId of [
     "MasterTalkingHead",
     "SecretWarsPart2",

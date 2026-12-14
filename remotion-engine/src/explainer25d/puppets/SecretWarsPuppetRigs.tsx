@@ -626,30 +626,122 @@ export const PatchworkEarthGlobeProp: React.FC<{
   frame?: number;
 }> = ({ x = 0, y = 0, radius = 145, frame = 0 }) => {
   const uid = useId().replace(/:/g, "");
+  const R = radius;
+  const weldPulse = 0.72 + 0.28 * Math.sin(frame * 0.2);
+
+  // Seamless jagged stitched seams normalized in [-1..1] scaled by R so domains interlock organically
+  const p = (nx: number, ny: number) => `${(nx * R).toFixed(1)},${(ny * R).toFixed(1)}`;
+  const seamPaths = [
+    `M ${p(-0.98, -0.18)} L ${p(-0.62, -0.26)} L ${p(-0.34, -0.04)} L ${p(-0.08, -0.22)} L ${p(0.18, 0.08)} L ${p(-0.14, 0.42)} L ${p(-0.46, 0.56)} L ${p(-0.28, 0.96)}`,
+    `M ${p(-0.42, -0.92)} L ${p(-0.18, -0.58)} L ${p(-0.36, -0.34)} L ${p(-0.08, -0.22)} L ${p(0.28, -0.44)} L ${p(0.66, -0.24)} L ${p(0.98, -0.38)}`,
+    `M ${p(0.18, 0.08)} L ${p(0.56, 0.02)} L ${p(0.76, 0.26)} L ${p(0.98, 0.14)}`,
+    `M ${p(0.14, 0.44)} L ${p(0.46, 0.36)} L ${p(0.74, 0.68)} L ${p(0.42, 0.92)}`,
+  ];
+
   return (
     <g transform={`translate(${x.toFixed(1)}, ${y.toFixed(1)})`}>
       <defs>
         <clipPath id={`pwGlobe-${uid}`}>
-          <circle cx={0} cy={0} r={radius} />
+          <circle cx={0} cy={0} r={R} />
         </clipPath>
       </defs>
-      <circle cx={0} cy={0} r={radius + 26} fill="rgba(16, 185, 129, 0.24)" />
-      <ShadowEdgeEllipse cx={0} cy={0} rx={radius} ry={radius} fill="#3B82F6" baseWidth={4.5} />
+      <circle cx={0} cy={0} r={R + 28} fill="rgba(16, 185, 129, 0.24)" />
+      {/* Base Ocean Blue Sphere */}
+      <ShadowEdgeEllipse cx={0} cy={0} rx={R} ry={R} fill="#1D4ED8" baseWidth={4.5} />
+
       <g clipPath={`url(#pwGlobe-${uid})`}>
-        <path d={`M ${-radius} -40 L -10 -15 L -30 ${radius} L ${-radius} ${radius} Z`} fill="#D97706" stroke={WARM_INK} strokeWidth={3} />
-        <path d={`M -10 -15 L ${radius} -65 L ${radius} 25 L 15 40 Z`} fill="#10B981" stroke={WARM_INK} strokeWidth={3} />
-        <path d={`M -30 ${radius} L 15 40 L ${radius} 25 L ${radius} ${radius} Z`} fill="#E2E8F0" stroke={WARM_INK} strokeWidth={3} />
-        <path d={`M -55 ${-radius} L 75 ${-radius} L 35 -30 L -45 -20 Z`} fill="#F59E0B" stroke={WARM_INK} strokeWidth={3} />
+        {/* 1. Frozen Ice Waste Domain (Top North) */}
         <path
-          d={`M -48 -78 L -10 -15 L 55 -48 M -10 -15 L 15 40 L -25 110`}
+          d={`M ${p(-1.05, -1.05)} L ${p(1.05, -1.05)} L ${p(1.05, -0.38)} L ${p(0.66, -0.24)} L ${p(0.28, -0.44)} L ${p(-0.08, -0.22)} L ${p(-0.36, -0.34)} L ${p(-0.18, -0.58)} L ${p(-0.42, -0.92)} Z`}
+          fill="#BAE6FD"
+        />
+        <polygon
+          points={`${p(-0.12, -0.42)} ${p(0.06, -0.78)} ${p(0.26, -0.46)}`}
+          fill="#E0F2FE"
+          stroke={WARM_INK}
+          strokeWidth={2}
+        />
+        <polygon
+          points={`${p(0.28, -0.44)} ${p(0.52, -0.82)} ${p(0.74, -0.38)}`}
+          fill="#7DD3FC"
+          stroke={WARM_INK}
+          strokeWidth={2}
+        />
+
+        {/* 2. Volcanic Muspelheim Domain (Jagged West/South-West) */}
+        <path
+          d={`M ${p(-1.05, -0.2)} L ${p(-0.62, -0.26)} L ${p(-0.34, -0.04)} L ${p(-0.08, -0.22)} L ${p(0.18, 0.08)} L ${p(-0.14, 0.42)} L ${p(-0.46, 0.56)} L ${p(-0.28, 1.05)} L ${p(-1.05, 1.05)} Z`}
+          fill="#DC2626"
+        />
+        {/* Lava Rivers & Volcanic Peak */}
+        <polygon
+          points={`${p(-0.78, 0.22)} ${p(-0.56, -0.08)} ${p(-0.32, 0.26)}`}
+          fill="#7F1D1D"
+          stroke={WARM_INK}
+          strokeWidth={2.2}
+        />
+        <path
+          d={`M ${p(-0.56, -0.06)} Q ${p(-0.44, 0.22)} ${p(-0.68, 0.48)} T ${p(-0.42, 0.82)}`}
           fill="none"
-          stroke="#FEF08A"
-          strokeWidth={4.2}
-          strokeDasharray="10 7"
-          strokeDashoffset={-frame * 0.8}
+          stroke="#FACC15"
+          strokeWidth={Math.max(2.5, R * 0.028)}
+          strokeLinecap="round"
+        />
+
+        {/* 3. Emerald Jungle Domain (Jagged East) */}
+        <path
+          d={`M ${p(0.08, -0.28)} L ${p(0.66, -0.24)} L ${p(1.05, -0.38)} L ${p(1.05, 0.16)} L ${p(0.76, 0.26)} L ${p(0.56, 0.02)} L ${p(0.18, 0.08)} Z`}
+          fill="#10B981"
+        />
+        <circle cx={R * 0.48} cy={-R * 0.08} r={R * 0.12} fill="#047857" stroke={WARM_INK} strokeWidth={2} />
+        <circle cx={R * 0.72} cy={-R * 0.04} r={R * 0.1} fill="#059669" stroke={WARM_INK} strokeWidth={2} />
+
+        {/* 4. Ruined Steel City Domain (South-East) */}
+        <path
+          d={`M ${p(-0.28, 1.05)} L ${p(-0.46, 0.56)} L ${p(-0.14, 0.42)} L ${p(0.18, 0.08)} L ${p(0.56, 0.02)} L ${p(0.76, 0.26)} L ${p(1.05, 0.14)} L ${p(1.05, 1.05)} Z`}
+          fill="#64748B"
+        />
+        {/* Tilted Skyline Towers & Glow Windows */}
+        <g stroke={WARM_INK} strokeWidth={2}>
+          <polygon points={`${p(0.16, 0.68)} ${p(0.24, 0.34)} ${p(0.4, 0.38)} ${p(0.32, 0.72)}`} fill="#334155" />
+          <polygon points={`${p(0.44, 0.76)} ${p(0.48, 0.28)} ${p(0.64, 0.3)} ${p(0.62, 0.78)}`} fill="#475569" />
+          <polygon points={`${p(-0.08, 0.8)} ${p(-0.02, 0.5)} ${p(0.12, 0.54)} ${p(0.08, 0.84)}`} fill="#475569" />
+        </g>
+        <circle cx={R * 0.55} cy={R * 0.42} r={R * 0.025} fill="#FDE047" />
+        <circle cx={R * 0.3} cy={R * 0.48} r={R * 0.025} fill="#FDE047" />
+
+        {/* 5. Doomstadt Amber Stitch Citadel Core */}
+        <polygon
+          points={`${p(-0.34, -0.04)} ${p(-0.08, -0.22)} ${p(0.22, -0.02)} ${p(0.12, 0.22)} ${p(-0.18, 0.26)}`}
+          fill="#F59E0B"
+          stroke={WARM_INK}
+          strokeWidth={2.4}
+        />
+
+        {/* Stitched Jagged Geological Seams + Animated Glowing Welds */}
+        {seamPaths.map((d, idx) => (
+          <g key={`seam-${idx}`}>
+            <path d={d} fill="none" stroke={WARM_INK} strokeWidth={Math.max(4, R * 0.042)} strokeLinejoin="round" strokeLinecap="round" />
+            <path
+              d={d}
+              fill="none"
+              stroke="#FEF08A"
+              strokeWidth={Math.max(2.2, R * 0.024)}
+              strokeDasharray="10 7"
+              strokeDashoffset={-frame * 0.9 + idx * 6}
+              opacity={weldPulse}
+              strokeLinecap="round"
+            />
+          </g>
+        ))}
+
+        {/* Rim Shading Crescent for Spherical Depth */}
+        <path
+          d={`M ${p(0.2, -1.0)} A ${R} ${R} 0 0 1 ${p(0.2, 1.0)} A ${R * 0.85} ${R} 0 0 0 ${p(0.2, -1.0)} Z`}
+          fill="rgba(15, 23, 42, 0.22)"
         />
       </g>
-      <circle cx={0} cy={0} r={radius} fill="none" stroke={WARM_INK} strokeWidth={4.5} />
+      <circle cx={0} cy={0} r={R} fill="none" stroke={WARM_INK} strokeWidth={4.5} />
     </g>
   );
 };

@@ -41,6 +41,32 @@ import {
   calculateAnubisVerticalShortMetadata,
   anubisVerticalShortSchema,
 } from "./compositions/AnubisVerticalShort";
+import {
+  BlackHoleVerticalShort,
+  BLACK_HOLE_VERTICAL_DEFAULT_PROPS,
+  calculateBlackHoleVerticalShortMetadata,
+  blackHoleVerticalShortSchema,
+} from "./compositions/BlackHoleVerticalShort";
+import {
+  BlackHoleThumb,
+  BLACK_HOLE_COVER_9X16_DEFAULT_PROPS,
+  BLACK_HOLE_THUMB_16X9_DEFAULT_PROPS,
+  blackHoleThumbSchema,
+  calculateBlackHoleThumbMetadata,
+} from "./explainer25d/puppets/BlackHoleThumb";
+import {
+  BattleworldVerticalShort,
+  BATTLEWORLD_VERTICAL_DEFAULT_PROPS,
+  calculateBattleworldVerticalShortMetadata,
+  battleworldVerticalShortSchema,
+} from "./compositions/BattleworldVerticalShort";
+import {
+  BattleworldThumb,
+  BATTLEWORLD_COVER_9X16_DEFAULT_PROPS,
+  BATTLEWORLD_THUMB_16X9_DEFAULT_PROPS,
+  battleworldThumbSchema,
+  calculateBattleworldThumbMetadata,
+} from "./explainer25d/puppets/BattleworldThumb";
 import React from "react";
 import { Composition } from "remotion";
 import { MasterTalkingHead } from "./compositions/MasterTalkingHead";
@@ -303,6 +329,72 @@ export const Root: React.FC = () => (
         durationInFrames={1275}
         defaultProps={ANUBIS_VERTICAL_DEFAULT_PROPS}
         calculateMetadata={calculateAnubisVerticalShortMetadata}
+      />
+      <Composition
+        id="BlackHoleVerticalShort"
+        component={BlackHoleVerticalShort}
+        schema={blackHoleVerticalShortSchema}
+        width={1080}
+        height={1920}
+        fps={30}
+        durationInFrames={1624}
+        defaultProps={BLACK_HOLE_VERTICAL_DEFAULT_PROPS}
+        calculateMetadata={calculateBlackHoleVerticalShortMetadata}
+      />
+      <Composition
+        id="BlackHoleThumb"
+        component={BlackHoleThumb}
+        schema={blackHoleThumbSchema}
+        width={1920}
+        height={1080}
+        fps={30}
+        durationInFrames={1}
+        defaultProps={BLACK_HOLE_THUMB_16X9_DEFAULT_PROPS}
+        calculateMetadata={calculateBlackHoleThumbMetadata}
+      />
+      <Composition
+        id="BlackHoleCoverVertical"
+        component={BlackHoleThumb}
+        schema={blackHoleThumbSchema}
+        width={1080}
+        height={1920}
+        fps={30}
+        durationInFrames={1}
+        defaultProps={BLACK_HOLE_COVER_9X16_DEFAULT_PROPS}
+        calculateMetadata={calculateBlackHoleThumbMetadata}
+      />
+      <Composition
+        id="BattleworldVerticalShort"
+        component={BattleworldVerticalShort}
+        schema={battleworldVerticalShortSchema}
+        width={1080}
+        height={1920}
+        fps={30}
+        durationInFrames={1518}
+        defaultProps={BATTLEWORLD_VERTICAL_DEFAULT_PROPS}
+        calculateMetadata={calculateBattleworldVerticalShortMetadata}
+      />
+      <Composition
+        id="BattleworldThumb"
+        component={BattleworldThumb}
+        schema={battleworldThumbSchema}
+        width={1920}
+        height={1080}
+        fps={30}
+        durationInFrames={1}
+        defaultProps={BATTLEWORLD_THUMB_16X9_DEFAULT_PROPS}
+        calculateMetadata={calculateBattleworldThumbMetadata}
+      />
+      <Composition
+        id="BattleworldCoverVertical"
+        component={BattleworldThumb}
+        schema={battleworldThumbSchema}
+        width={1080}
+        height={1920}
+        fps={30}
+        durationInFrames={1}
+        defaultProps={BATTLEWORLD_COVER_9X16_DEFAULT_PROPS}
+        calculateMetadata={calculateBattleworldThumbMetadata}
       />
       <Composition
         id="SecretWarsPart2Puppets"
