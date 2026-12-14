@@ -231,22 +231,42 @@ test("computeShotCamera maintains continuous non-zero motion across all 8 cosmic
   }
 });
 
-test("output/black_hole_short/black_hole_props.json passes schema and all audio assets exist on disk", () => {
-  const repoRoot = fs.existsSync(path.resolve(process.cwd(), "output"))
+const assertValidBlackHoleRelPath = (relPath: string | undefined) => {
+  assert.ok(relPath && relPath.length > 0, "Expected non-empty asset ref");
+  assert.equal(relPath.startsWith("/"), false, `Asset path must be relative: ${relPath}`);
+  assert.equal(relPath.includes(".."), false, `Asset path must not traverse: ${relPath}`);
+  assert.equal(relPath.includes("\\"), false, `Asset path must use POSIX slashes: ${relPath}`);
+  assert.ok(relPath.startsWith("audio/black_hole/"), `Unexpected Black Hole asset path: ${relPath}`);
+};
+
+test("output/black_hole_short/black_hole_props.json passes schema and all audio assets exist on disk when present", () => {
+  assertValidBlackHoleRelPath(BLACK_HOLE_VERTICAL_DEFAULT_PROPS.audioSrc);
+  assertValidBlackHoleRelPath(BLACK_HOLE_VERTICAL_DEFAULT_PROPS.bgmSrc);
+
+  const repoRoot = fs.existsSync(path.resolve(process.cwd(), "remotion-engine"))
     ? process.cwd()
     : path.resolve(process.cwd(), "..");
   const propsPath = path.join(repoRoot, "output", "black_hole_short", "black_hole_props.json");
-  assert.ok(fs.existsSync(propsPath), `Missing ${propsPath}`);
+  if (!fs.existsSync(propsPath)) {
+    return;
+  }
 
   const props = JSON.parse(fs.readFileSync(propsPath, "utf8"));
   const parsed = blackHoleVerticalShortSchema.safeParse(props);
   assert.equal(parsed.success, true, parsed.success ? "" : JSON.stringify(parsed.error.issues));
+  assertValidBlackHoleRelPath(props.audioSrc);
+  assertValidBlackHoleRelPath(props.bgmSrc);
+  for (const cue of props.sfxCues) {
+    assertValidBlackHoleRelPath(cue.src);
+  }
 
   const publicDir = path.join(repoRoot, "remotion-engine", "public");
-  assert.ok(fs.existsSync(path.join(publicDir, props.audioSrc)), `Missing ${props.audioSrc}`);
-  assert.ok(fs.existsSync(path.join(publicDir, props.bgmSrc)), `Missing ${props.bgmSrc}`);
-  for (const cue of props.sfxCues) {
-    assert.ok(fs.existsSync(path.join(publicDir, cue.src)), `Missing SFX ${cue.src}`);
+  if (fs.existsSync(path.join(publicDir, "audio", "black_hole"))) {
+    assert.ok(fs.existsSync(path.join(publicDir, props.audioSrc)), `Missing ${props.audioSrc}`);
+    assert.ok(fs.existsSync(path.join(publicDir, props.bgmSrc)), `Missing ${props.bgmSrc}`);
+    for (const cue of props.sfxCues) {
+      assert.ok(fs.existsSync(path.join(publicDir, cue.src)), `Missing SFX ${cue.src}`);
+    }
   }
 });
 

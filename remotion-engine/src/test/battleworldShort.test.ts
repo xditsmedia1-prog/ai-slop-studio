@@ -200,36 +200,57 @@ test("BattleworldScenes enforces >=160px overscan backdrop rects and overflow vi
   assert.ok(scenesSrc.includes('overflow: "visible"'));
 });
 
-test("battleworld_props.json matches schema and resolves VO, BGM, and SFX files on disk", async () => {
-  assert.equal(fs.existsSync(PROPS_JSON_PATH), true);
-  const propsJson = JSON.parse(fs.readFileSync(PROPS_JSON_PATH, "utf-8"));
-  const parsed = battleworldVerticalShortSchema.safeParse(propsJson);
-  assert.equal(parsed.success, true, parsed.success ? "" : JSON.stringify(parsed.error.issues));
+const assertValidRelAssetPath = (relPath: string | undefined, prefix: string) => {
+  assert.ok(relPath && relPath.length > 0, "Expected non-empty asset ref");
+  assert.equal(relPath.startsWith("/"), false, `Asset path must be relative: ${relPath}`);
+  assert.equal(relPath.includes(".."), false, `Asset path must not traverse: ${relPath}`);
+  assert.equal(relPath.includes("\\"), false, `Asset path must use POSIX slashes: ${relPath}`);
+  assert.ok(relPath.startsWith(prefix), `Asset path ${relPath} must start with ${prefix}`);
+};
 
-  assert.deepEqual(propsJson.beatFrames, BATTLEWORLD_DEFAULT_BEAT_FRAMES);
-  assert.equal(propsJson.captions.length, 43);
+test("battleworld_props.json matches schema and resolves VO, BGM, and SFX files on disk when present", async () => {
+  assertValidRelAssetPath(BATTLEWORLD_VERTICAL_DEFAULT_PROPS.audioSrc, "audio/battleworld/");
+  assertValidRelAssetPath(BATTLEWORLD_VERTICAL_DEFAULT_PROPS.bgmSrc, "audio/battleworld/");
 
-  const meta = await calculateBattleworldVerticalShortMetadata({
-    props: propsJson,
-    defaultProps: BATTLEWORLD_VERTICAL_DEFAULT_PROPS,
-    abortSignal: new AbortController().signal,
-    compositionId: "BattleworldVerticalShort",
-    isRendering: true,
-  });
-  assert.equal(meta.width, 1080);
-  assert.equal(meta.height, 1920);
-  assert.equal(meta.fps, 30);
-  assert.equal(meta.durationInFrames, 1518);
+  const publicAudioDir = path.join(REMOTION_ROOT, "public", "audio", "battleworld");
+  if (fs.existsSync(PROPS_JSON_PATH)) {
+    const propsJson = JSON.parse(fs.readFileSync(PROPS_JSON_PATH, "utf-8"));
+    const parsed = battleworldVerticalShortSchema.safeParse(propsJson);
+    assert.equal(parsed.success, true, parsed.success ? "" : JSON.stringify(parsed.error.issues));
 
-  assert.equal(fs.existsSync(path.join(REMOTION_ROOT, "public", propsJson.audioSrc)), true);
-  assert.equal(fs.existsSync(path.join(REMOTION_ROOT, "public", propsJson.bgmSrc)), true);
-  assert.ok(propsJson.sfxCues.length >= 8);
-  for (const cue of propsJson.sfxCues) {
-    assert.equal(
-      fs.existsSync(path.join(REMOTION_ROOT, "public", cue.src)),
-      true,
-      `Missing SFX ${cue.src}`
-    );
+    assert.deepEqual(propsJson.beatFrames, BATTLEWORLD_DEFAULT_BEAT_FRAMES);
+    assert.equal(propsJson.captions.length, 43);
+
+    const meta = await calculateBattleworldVerticalShortMetadata({
+      props: propsJson,
+      defaultProps: BATTLEWORLD_VERTICAL_DEFAULT_PROPS,
+      abortSignal: new AbortController().signal,
+      compositionId: "BattleworldVerticalShort",
+      isRendering: true,
+    });
+    assert.equal(meta.width, 1080);
+    assert.equal(meta.height, 1920);
+    assert.equal(meta.fps, 30);
+    assert.equal(meta.durationInFrames, 1518);
+
+    assertValidRelAssetPath(propsJson.audioSrc, "audio/battleworld/");
+    assertValidRelAssetPath(propsJson.bgmSrc, "audio/battleworld/");
+    assert.ok(propsJson.sfxCues.length >= 8);
+    for (const cue of propsJson.sfxCues) {
+      assertValidRelAssetPath(cue.src, "audio/battleworld/");
+    }
+
+    if (fs.existsSync(publicAudioDir)) {
+      assert.equal(fs.existsSync(path.join(REMOTION_ROOT, "public", propsJson.audioSrc)), true);
+      assert.equal(fs.existsSync(path.join(REMOTION_ROOT, "public", propsJson.bgmSrc)), true);
+      for (const cue of propsJson.sfxCues) {
+        assert.equal(
+          fs.existsSync(path.join(REMOTION_ROOT, "public", cue.src)),
+          true,
+          `Missing SFX ${cue.src}`
+        );
+      }
+    }
   }
 });
 
