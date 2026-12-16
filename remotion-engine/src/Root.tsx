@@ -67,6 +67,32 @@ import {
   battleworldThumbSchema,
   calculateBattleworldThumbMetadata,
 } from "./explainer25d/puppets/BattleworldThumb";
+import {
+  DecemberSkyVerticalShort,
+  DECEMBER_SKY_VERTICAL_DEFAULT_PROPS,
+  calculateDecemberSkyVerticalShortMetadata,
+  decemberSkyVerticalShortSchema,
+} from "./compositions/DecemberSkyVerticalShort";
+import {
+  DecemberSkyThumb,
+  DECEMBER_SKY_COVER_9X16_DEFAULT_PROPS,
+  DECEMBER_SKY_THUMB_16X9_DEFAULT_PROPS,
+  decemberSkyThumbSchema,
+  calculateDecemberSkyThumbMetadata,
+} from "./explainer25d/puppets/DecemberSkyThumb";
+import {
+  InternetShutdownVerticalShort,
+  INTERNET_SHUTDOWN_VERTICAL_DEFAULT_PROPS,
+  calculateInternetShutdownVerticalShortMetadata,
+  internetShutdownVerticalShortSchema,
+} from "./compositions/InternetShutdownVerticalShort";
+import {
+  InternetShutdownThumb,
+  INTERNET_SHUTDOWN_COVER_9X16_DEFAULT_PROPS,
+  INTERNET_SHUTDOWN_THUMB_16X9_DEFAULT_PROPS,
+  internetShutdownThumbSchema,
+  calculateInternetShutdownThumbMetadata,
+} from "./explainer25d/puppets/InternetShutdownThumb";
 import React from "react";
 import { Composition } from "remotion";
 import { MasterTalkingHead } from "./compositions/MasterTalkingHead";
@@ -395,6 +421,72 @@ export const Root: React.FC = () => (
         durationInFrames={1}
         defaultProps={BATTLEWORLD_COVER_9X16_DEFAULT_PROPS}
         calculateMetadata={calculateBattleworldThumbMetadata}
+      />
+      <Composition
+        id="DecemberSkyVerticalShort"
+        component={DecemberSkyVerticalShort}
+        schema={decemberSkyVerticalShortSchema}
+        width={1080}
+        height={1920}
+        fps={30}
+        durationInFrames={1556}
+        defaultProps={DECEMBER_SKY_VERTICAL_DEFAULT_PROPS}
+        calculateMetadata={calculateDecemberSkyVerticalShortMetadata}
+      />
+      <Composition
+        id="DecemberSkyThumb"
+        component={DecemberSkyThumb}
+        schema={decemberSkyThumbSchema}
+        width={1920}
+        height={1080}
+        fps={30}
+        durationInFrames={1}
+        defaultProps={DECEMBER_SKY_THUMB_16X9_DEFAULT_PROPS}
+        calculateMetadata={calculateDecemberSkyThumbMetadata}
+      />
+      <Composition
+        id="DecemberSkyCoverVertical"
+        component={DecemberSkyThumb}
+        schema={decemberSkyThumbSchema}
+        width={1080}
+        height={1920}
+        fps={30}
+        durationInFrames={1}
+        defaultProps={DECEMBER_SKY_COVER_9X16_DEFAULT_PROPS}
+        calculateMetadata={calculateDecemberSkyThumbMetadata}
+      />
+      <Composition
+        id="InternetShutdownVerticalShort"
+        component={InternetShutdownVerticalShort}
+        schema={internetShutdownVerticalShortSchema}
+        width={1080}
+        height={1920}
+        fps={30}
+        durationInFrames={1588}
+        defaultProps={INTERNET_SHUTDOWN_VERTICAL_DEFAULT_PROPS}
+        calculateMetadata={calculateInternetShutdownVerticalShortMetadata}
+      />
+      <Composition
+        id="InternetShutdownThumb"
+        component={InternetShutdownThumb}
+        schema={internetShutdownThumbSchema}
+        width={1920}
+        height={1080}
+        fps={30}
+        durationInFrames={1}
+        defaultProps={INTERNET_SHUTDOWN_THUMB_16X9_DEFAULT_PROPS}
+        calculateMetadata={calculateInternetShutdownThumbMetadata}
+      />
+      <Composition
+        id="InternetShutdownCoverVertical"
+        component={InternetShutdownThumb}
+        schema={internetShutdownThumbSchema}
+        width={1080}
+        height={1920}
+        fps={30}
+        durationInFrames={1}
+        defaultProps={INTERNET_SHUTDOWN_COVER_9X16_DEFAULT_PROPS}
+        calculateMetadata={calculateInternetShutdownThumbMetadata}
       />
       <Composition
         id="SecretWarsPart2Puppets"
