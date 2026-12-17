@@ -16,15 +16,16 @@ Generated on `2026-12-11` on branch `main`. Excludes `node_modules/`, `.git/`, a
 
 | Folder | File Count (Post-Cleanup) | Disk Size (MB) | Exact Role |
 |---|---:|---:|---|
-| `pipeline/` | 180 | 5.76 MB | Python & Node orchestration scripts (`run_pipeline.py`, `audio_master.py`, `validate_clips.py`, `export_secret_wars_srt.py`, `prepare_episode.py`, `sync_anubis_short.py`, etc.), `lib/` helpers, YuNet ONNX model, and CC0/synth `sfx/` bank. |
-| `remotion-engine/src/` | 127 | 2.42 MB | Remotion 4.x TypeScript/TSX source (`Root.tsx`, `compositions/`, `explainer25d/`, `editorial/`, `toon3d/`, `anidoodle/`, `components/`, `hooks/`, `theme/`, `test/`). |
+| `pipeline/` | 180 | 5.76 MB | Python & Node orchestration scripts (`run_pipeline.py`, `audio_master.py`, `validate_clips.py`, `export_secret_wars_srt.py`, `prepare_episode.py`, `sync_anubis_short.py`, `sync_doomsday_short.py`, `sync_ironman_short.py`, etc.), `lib/` helpers, YuNet ONNX model, and CC0/synth `sfx/` bank. |
+| `remotion-engine/src/` | 127 | 2.42 MB | Remotion 4.x TypeScript/TSX source (`Root.tsx`, `compositions/`, `explainer25d/` incl. `puppets/noirMotionV2.tsx`, `DoomsdayRigs/Scenes/Thumb`, `IronManNoirRigs/Scenes/Thumb`, `editorial/`, `toon3d/`, `anidoodle/`, `components/`, `hooks/`, `theme/`, `test/` incl. `noirMotionV2.test.ts`). |
 | `remotion-engine/public/` | 70 | 1354.37 MB | Runtime media served via Remotion `staticFile()` (`audio/`, `sfx/`, `projects/`, `fonts/`). |
 | `remotion-engine/.agents/` | 255 | 0.84 MB | Official Remotion best-practices skill pack synced via `remotion-engine/skills-lock.json`. |
 | `assets/` | 16 | 79.39 MB | CLI input audio only: voice-cloning reference (`ref_voice.wav`) and raw numbered VO takes (`voiceover_doom_v3/`, `voiceover_secret_wars/`). |
 | `output/` | 194 | 3160.16 MB | Rendered masters, props JSONs, Whisper alignments, active QA stills (`anubis_short/qa/`, `qa_reports/`, `secret_wars/qa_split/`), `copy_style.mjs` reference studies (`styles/`), and `studio_bgm_previews/` (gitignored). |
-| `skill/` | 19 | 0.09 MB | Root skill library read by `studio_server.py` (`GET /api/workspace-info`); includes byte-identical mirrors of `.agents/skills/`. |
-| `.agents/` | 9 | 0.04 MB | Native Antigravity subagent specs (`.agents/agents/*.md`) and authored skills (`.agents/skills/*/SKILL.md`). |
-| `tests/` | 19 | 0.26 MB | Python unit test suite (`tests/python/test_*.py`, 46 tests via `unittest`). |
+| `docs/` | — | — | Canonical style specifications (`docs/styles/refined_comic_noir.md`, byte-for-byte mirror of `.agents/skills/refined-comic-noir/SKILL.md`). |
+| `skill/` | 19 | 0.09 MB | Root skill library read by `studio_server.py` (`GET /api/workspace-info`); includes byte-identical mirrors of `.agents/skills/` (including `skill/refined-comic-noir/SKILL.md`). |
+| `.agents/` | 9 | 0.04 MB | Native Antigravity subagent specs (`.agents/agents/*.md`) and authored skills (`.agents/skills/*/SKILL.md`, including `refined-comic-noir/SKILL.md`). |
+| `tests/` | 19 | 0.26 MB | Python unit test suite (`tests/python/test_*.py`, including `test_sync_doomsday_short.py` and `test_sync_ironman_short.py`, via `unittest`). |
 | `script/` | 2 | 0.01 MB | Voiceover narration text scripts (`doom_collector_voiceover_v1.txt`, `doom_vo_test.txt`). |
 | `.github/` | 1 | 0.00 MB | GitHub Actions CI workflow (`ci.yml`) running Python and Remotion checks. |
 | `brolls/` | 0 | 0.00 MB | Empty workspace directory reserved for B-roll video cutaways (gitignored). |
@@ -52,6 +53,19 @@ Generated on `2026-12-11` on branch `main`. Excludes `node_modules/`, `.git/`, a
 | 13 | `HybridLoreEpisode` | `remotion-engine/src/compositions/HybridLoreEpisode.tsx` | `16:9` (`1920x1080`) @ `30fps` | **Faceless Animation** *(Track 7 Hybrid)* | Schema-driven `audioSrc`, `bgmSrc`, and `shots[].src` via `resolveMediaSrc()` (defaults use procedural `IllustratedBeatStage` fallback scenes with zero external media required); studio fonts (`fonts/*`). |
 | 14 | `HybridLoreShort` | `remotion-engine/src/compositions/HybridLoreShort.tsx` | `9:16` (`1080x1920`) @ `30fps` | **Faceless Animation** *(Track 7 Hybrid)* | Schema-driven `audioSrc`, `bgmSrc`, and `shots[].src` via `resolveMediaSrc()` (defaults use procedural `IllustratedBeatStage` fallback scenes); studio fonts (`fonts/*`). |
 | 15 | `AnubisVerticalShort` | `remotion-engine/src/compositions/AnubisVerticalShort.tsx` | `9:16` (`1080x1920`) @ `30fps` | **Faceless Animation** *(Flat-Vector Puppet)* | Props (`output/anubis_short/anubis_props.json`): `audio/anubis/anubis_vo_master.wav`, `audio/anubis/anubis_bgm.wav`, 8 SFX files in `audio/anubis/sfx/*`, studio fonts (`fonts/*`); pure-code SVG rigs (`explainer25d/puppets/`). |
+
+### 2.1 Track 4 — Refined Cinematic / Grounded Comic-Noir (`refined-comic-noir`, Strictly Isolated from `flat-vector-puppet-studio`)
+
+Pure-code SVG + TypeScript/Remotion track for serious movie/lore Reels & Shorts, backed by `remotion-engine/src/explainer25d/puppets/noirMotionV2.tsx`, `remotion-engine/src/test/noirMotionV2.test.ts`, and `.agents/skills/refined-comic-noir/SKILL.md` (mirrored to `skill/refined-comic-noir/SKILL.md` and `docs/styles/refined_comic_noir.md`):
+
+| Composition ID | Source File | Aspect Ratio & FPS | Companion Rigs / Scenes / Thumbs | Pipeline Sync & Tests |
+|---|---|---|---|---|
+| `DoomsdaySecretsVerticalShort` | `remotion-engine/src/compositions/DoomsdayVerticalShort.tsx` | `9:16` (`1080x1920`) @ `30fps` | `DoomsdayRigs.tsx`, `DoomsdayScenes.tsx`, `DoomsdayThumb.tsx` | `pipeline/sync_doomsday_short.py`, `tests/python/test_sync_doomsday_short.py` |
+| `DoomsdaySecretsThumb` | `remotion-engine/src/explainer25d/puppets/DoomsdayThumb.tsx` | `16:9` (`1920x1080`, `1f`) @ `30fps` | Companion 16:9 thumbnail for `DoomsdaySecretsVerticalShort` | `remotion-engine/src/test/doomsdayShort.test.ts` |
+| `DoomsdaySecretsCoverVertical` | `remotion-engine/src/explainer25d/puppets/DoomsdayThumb.tsx` | `9:16` (`1080x1920`, `1f`) @ `30fps` | Companion 9:16 vertical cover for `DoomsdaySecretsVerticalShort` | `remotion-engine/src/test/doomsdayShort.test.ts` |
+| `IronManStarkSolutionsVerticalShort` | `remotion-engine/src/compositions/IronManVerticalShort.tsx` | `9:16` (`1080x1920`) @ `30fps` | `IronManNoirRigs.tsx`, `IronManNoirScenes.tsx`, `IronManThumb.tsx` | `pipeline/sync_ironman_short.py`, `tests/python/test_sync_ironman_short.py` |
+| `IronManStarkSolutionsThumb` | `remotion-engine/src/explainer25d/puppets/IronManThumb.tsx` | `16:9` (`1920x1080`, `1f`) @ `30fps` | Companion 16:9 thumbnail for `IronManStarkSolutionsVerticalShort` | `remotion-engine/src/test/ironManShort.test.ts` |
+| `IronManStarkSolutionsCoverVertical` | `remotion-engine/src/explainer25d/puppets/IronManThumb.tsx` | `9:16` (`1080x1920`, `1f`) @ `30fps` | Companion 9:16 vertical cover for `IronManStarkSolutionsVerticalShort` | `remotion-engine/src/test/ironManShort.test.ts` |
 
 ---
 
@@ -439,6 +453,7 @@ Every file under root `assets/`, `remotion-engine/public/` (`assets/`, `audio/`,
 | `daily-reel-pipeline` | `.agents/skills/daily-reel-pipeline/SKILL.md` | `skill/daily-reel-pipeline/SKILL.md` | `302f73b51c20` | **100% MATCH** |
 | `flat-vector-puppet-studio` | `.agents/skills/flat-vector-puppet-studio/SKILL.md` | `skill/flat-vector-puppet-studio/SKILL.md` | `7c2700c8fa58` | **100% MATCH** |
 | `lore-packaging-and-qa` | `.agents/skills/lore-packaging-and-qa/SKILL.md` | `skill/lore-packaging-and-qa/SKILL.md` | `558d7acd6ce1` | **100% MATCH** |
+| `refined-comic-noir` | `.agents/skills/refined-comic-noir/SKILL.md` | `skill/refined-comic-noir/SKILL.md` (+ `docs/styles/refined_comic_noir.md`) | `43307143fe6e` | **100% MATCH** |
 | `rover-hybrid-25d` | `.agents/skills/rover-hybrid-25d/SKILL.md` | `skill/rover-hybrid-25d/SKILL.md` | `52efb451d333` | **100% MATCH** |
 
 Additional legacy/reference skill packs present in `skill/` (scanned by `studio_server.py`) and not duplicated into `.agents/skills/`: `skill/SKILL.md`, `skill/cartoon-3d-documentary/SKILL.md`, `skill/cinematic-motion-bg/SKILL.md`, `skill/copy-video-style/{SKILL.md,style-card.md}`, `skill/matte-25d-explainer/SKILL.md`, `skill/references/{anti-slop-rules.md,reference-styles.md}`, `skill/remotion-25d-video-essay/{SKILL.md,references/*}`, `skill/sound-design-director/SKILL.md`, `skill/story-script-director/SKILL.md`, `skill/visual-qa-director/SKILL.md`, `skill/zackd-curiosity-mode/SKILL.md`.

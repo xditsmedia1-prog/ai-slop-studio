@@ -2,7 +2,7 @@
 
 [![Anti-Slop Studio CI](https://github.com/xditsmedia1-prog/ai-slop-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/xditsmedia1-prog/ai-slop-studio/actions/workflows/ci.yml)
 
-**Anti-Slop Studio** is a standalone, local-first video production workbench uniting **Remotion 4.x**, pure-code **Flat-Vector Puppet** rigs (`puppetCraft.ts`), **Procedural Comic 2.5D** (`Stage25DPro`), **Track 7 Illustrated Hybrid** (`IllustratedBeatStage`), **Anidoodle** procedural canvases & offline BGM synthesis, **Three.js / Cinema 3D (`N8AO` + `PMREM` + Bloom)**, **OpenCV YuNet** talking-head tracking, **Faster-Whisper** CPU `int8` alignment, **IndexTTS-2.5** local emotional voice cloning, **SciPy 4-stem cinema audio mastering**, and the **Huashu Anti-Slop Film Gate**—fronted by an offline **React Multi-Window Studio Workbench** (`studio-ui/` + `studio_server.py`).
+**Anti-Slop Studio** is a standalone, local-first video production workbench uniting **Remotion 4.x**, pure-code **Flat-Vector Puppet** rigs (`puppetCraft.ts`), **Refined Comic-Noir** (`refined-comic-noir`, `noirMotionV2.tsx`), **Procedural Comic 2.5D** (`Stage25DPro`), **Track 7 Illustrated Hybrid** (`IllustratedBeatStage`), **Anidoodle** procedural canvases & offline BGM synthesis, **Three.js / Cinema 3D (`N8AO` + `PMREM` + Bloom)**, **OpenCV YuNet** talking-head tracking, **Faster-Whisper** CPU `int8` alignment, **IndexTTS-2.5** local emotional voice cloning, **SciPy 4-stem cinema audio mastering**, and the **Huashu Anti-Slop Film Gate**—fronted by an offline **React Multi-Window Studio Workbench** (`studio-ui/` + `studio_server.py`).
 
 Full project inventory, asset hashes, and composition paths live in [REPO_MAP.md](REPO_MAP.md).
 
@@ -30,12 +30,13 @@ Anti-Slop Studio enforces a **strict boundary** between **Sector 1: 100% Faceles
 | **1. Flat-Vector Puppet Studio** | `.agents/skills/flat-vector-puppet-studio/SKILL.md` (`explainer25d/puppets/puppetCraft.ts`) | `AnubisVerticalShort` *(15th composition; 16:9 `PuppetStage16x9` pattern ready)* | `9:16` (`1080x1920`) @ `30fps` · `-14.0 LUFS / -1.0 dBTP` |
 | **2. Procedural Comic 2.5D & Matte / Cinema 3D** | `skill/cinematic-motion-bg/SKILL.md`, `.agents/skills/remotion-25d-video-essay/SKILL.md`, `skill/cartoon-3d-documentary/SKILL.md` (`Stage25DPro`, `ProceduralBackgrounds`, `toon3d/`) | `SecretWarsPart1`, `SecretWarsPart2`, `SecretWarsEssay`, `LoreFramed16x9Short`, `LoreFullVerticalShort`, `Doom25DEssayV2`, `Doom25DEssay`, `Doom25DProof`, `DoomPoc10s`, `DoomCollectorEssay` | `16:9` (`1920x1080`) & `9:16` (`1080x1920`) @ `30fps` · `-14.0 LUFS / -1.0 dBTP` |
 | **3. Track 7 Flat-Vector Hybrid (Tier 2)** | `.agents/skills/rover-hybrid-25d/SKILL.md` (`IllustratedBeatStage`, `CurvedCalloutLabel`, `pipeline/validate_clips.py`) | `HybridLoreEpisode`, `HybridLoreShort` | `16:9` (`1920x1080`) & `9:16` (`1080x1920`) @ `30fps` · `-14.0 LUFS / -1.0 dBTP` |
+| **4. Refined Cinematic / Grounded Comic-Noir *(4th Isolated Full-Screen Track)*** | `.agents/skills/refined-comic-noir/SKILL.md`, `skill/refined-comic-noir/SKILL.md`, `docs/styles/refined_comic_noir.md` (`explainer25d/puppets/noirMotionV2.tsx`, `DoomsdayRigs/Scenes/Thumb`, `IronManNoirRigs/Scenes/Thumb`; strictly separate from `flat-vector-puppet-studio`) | `DoomsdaySecretsVerticalShort` (`DoomsdaySecretsThumb`, `DoomsdaySecretsCoverVertical`), `IronManStarkSolutionsVerticalShort` (`IronManStarkSolutionsThumb`, `IronManStarkSolutionsCoverVertical`) | `9:16` (`1080x1920`) & `16:9` (`1920x1080` thumbs) @ `30fps` · `-14.0 LUFS / -1.0 dBTP` |
 
 ### Sector 2 — Agency Talking-Head Reels (Strictly Isolated)
 
 | Style Window / Track | Skill & Engine | Registered Compositions (`remotion-engine/src/Root.tsx`) | Format & Audio Target |
 |---|---|---|---|
-| **4. Agency Talking-Head Reels** | `.agents/skills/daily-reel-pipeline/SKILL.md` (`editorial/`, `anidoodle/`, `segment_speaker.py` GrabCut) | `MasterTalkingHead`, `StyleShowcase` (`1920x1600` style sheet) | `9:16` (`1080x1920`, dynamic) @ `30fps` · `reels_shortform` (`-14.0 LUFS / -1.0 dBTP`) |
+| **5. Agency Talking-Head Reels** | `.agents/skills/daily-reel-pipeline/SKILL.md` (`editorial/`, `anidoodle/`, `segment_speaker.py` GrabCut) | `MasterTalkingHead`, `StyleShowcase` (`1920x1600` style sheet) | `9:16` (`1080x1920`, dynamic) @ `30fps` · `reels_shortform` (`-14.0 LUFS / -1.0 dBTP`) |
 
 See [REPO_MAP.md](REPO_MAP.md#2-complete-composition-inventory-all-15-compositions-in-remotion-enginesrcroottx) for per-composition source files and exact `staticFile()` asset mappings.
 
@@ -48,10 +49,10 @@ To prevent duplicate copies and scattered assets across folders, all scripts, co
 | Artifact Type | Canonical Path | Rules |
 |---|---|---|
 | **Runtime media loaded by Remotion (`staticFile`)** | `remotion-engine/public/audio/<project>/`, `remotion-engine/public/assets/<project>/`, `remotion-engine/public/sfx/` | ONLY place Remotion runtime media here (never load runtime media from a root `assets/` folder). Root `assets/` is reserved solely for CLI input voiceover takes and `ref_voice.wav`. |
-| **Reusable visual engines** | `remotion-engine/src/explainer25d/procedural/` (comic), `remotion-engine/src/explainer25d/puppets/` (flat-vector puppets), `remotion-engine/src/explainer25d/hybrid/` (Track 7) | House reusable rigs, camera/ink helpers, and stage primitives in their domain subfolder. |
-| **Episode / Short compositions** | `remotion-engine/src/compositions/` (multi-file long-form essays grouped in `remotion-engine/src/compositions/<episode>/`) | Register all compositions in `remotion-engine/src/Root.tsx` (15 active compositions). |
+| **Reusable visual engines** | `remotion-engine/src/explainer25d/procedural/` (comic), `remotion-engine/src/explainer25d/puppets/` (flat-vector puppets + `noirMotionV2.tsx` / `DoomsdayRigs/Scenes/Thumb` / `IronManNoirRigs/Scenes/Thumb`), `remotion-engine/src/explainer25d/hybrid/` (Track 7) | House reusable rigs, camera/ink helpers, and stage primitives in their domain subfolder. |
+| **Episode / Short compositions** | `remotion-engine/src/compositions/` (multi-file long-form essays grouped in `remotion-engine/src/compositions/<episode>/`) | Register all compositions in `remotion-engine/src/Root.tsx`. |
 | **Rendered masters, QA stills & props JSONs** | `output/<project>/` (`output/<project>/qa/` for stills, `output/<project>/<project>_props.json`, `output/<project>/<project>_master.mp4`) | Never write loose QA stills or duplicate master WAVs/MP4s at `output/` root or outside `output/<project>/`. |
-| **Skills** | `.agents/skills/<name>/SKILL.md` mirrored to `skill/<name>/SKILL.md` | Author/edit in `.agents/skills/<name>/SKILL.md` and mirror byte-for-byte to `skill/<name>/SKILL.md` (which `studio_server.py` reads). |
+| **Skills & Style Docs** | `.agents/skills/<name>/SKILL.md` mirrored to `skill/<name>/SKILL.md` (+ `docs/styles/<name>.md`) | Author/edit in `.agents/skills/<name>/SKILL.md` and mirror byte-for-byte to `skill/<name>/SKILL.md` (which `studio_server.py` reads) and `docs/styles/` where applicable. |
 
 ---
 
@@ -185,6 +186,7 @@ Every request validates `Host` (`127.0.0.1:<port>` / `localhost:<port>`), and `P
 ## Rendering & CLI Workflows
 
 - **Talking-Head Editorial Reel:** `py -3.14 pipeline/run_pipeline.py --video "raw-footage/clip.mp4" --config pipeline_config.json --out output/my_reel`
+- **Refined Comic-Noir Shorts Sync & Audio Prep (`Doomsday` / `IronMan`):** `py -3.14 pipeline/sync_doomsday_short.py` & `py -3.14 pipeline/sync_ironman_short.py` (auto-discovers `*_vo_raw.*`, masters to `-14.0 LUFS / -1.0 dBTP`, runs CPU `int8` Faster-Whisper normalization; covered by `tests/python/test_sync_doomsday_short.py` & `tests/python/test_sync_ironman_short.py`, with Remotion motion unit tests in `remotion-engine/src/test/noirMotionV2.test.ts`)
 - **16:9 Essay Voiceover Prep & CPU Whisper Sync:** `py -3.14 pipeline/prepare_episode.py --episode <slug> --vo-dir assets/voiceover_<slug> --out-dir output/<slug>`
 - **Secret Wars Part 1/2 Audio Split & `.srt` Export:** `py -3.14 pipeline/split_secret_wars_parts.py` & `py -3.14 pipeline/export_secret_wars_srt.py`
 - **Track 7 Timeline Preflight:** `py -3.14 -m pipeline.validate_clips output/<project>/timeline.json --profile <16:9|9:16>`
@@ -198,6 +200,7 @@ Every request validates `Host` (`127.0.0.1:<port>` / `localhost:<port>`), and `P
 ## Skills & Subagents Cluster Reference
 
 ### Authored Skills (`.agents/skills/` Mirrored 100% Byte-for-Byte to `skill/`)
+- `refined-comic-noir/SKILL.md` *(mirrored to `skill/refined-comic-noir/SKILL.md` and `docs/styles/refined_comic_noir.md`)* — 4th isolated pure-code SVG track for serious movie/lore Reels (`noirMotionV2.tsx`, `DoomsdaySecretsVerticalShort`, `IronManStarkSolutionsVerticalShort`; strictly separate from `flat-vector-puppet-studio`)
 - `flat-vector-puppet-studio/SKILL.md` — Pure-code SVG articulated puppet shorts & 16:9 essays (`puppetCraft.ts`, autonomous script-to-scene & joint protocol)
 - `remotion-25d-video-essay/SKILL.md` (+ `references/`) — 16:9 2.5D matte documentary essays & autonomous production protocol
 - `rover-hybrid-25d/SKILL.md` — Track 7 Tier 2 illustrated hybrid + `validate_clips.py` contract
