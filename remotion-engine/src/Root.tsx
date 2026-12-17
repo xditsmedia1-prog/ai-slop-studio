@@ -93,6 +93,32 @@ import {
   internetShutdownThumbSchema,
   calculateInternetShutdownThumbMetadata,
 } from "./explainer25d/puppets/InternetShutdownThumb";
+import {
+  DoomsdaySecretsVerticalShort,
+  DOOMSDAY_SECRETS_VERTICAL_DEFAULT_PROPS,
+  calculateDoomsdaySecretsVerticalShortMetadata,
+  doomsdaySecretsVerticalShortSchema,
+} from "./compositions/DoomsdayVerticalShort";
+import {
+  DoomsdayThumb,
+  DOOMSDAY_COVER_9X16_DEFAULT_PROPS,
+  DOOMSDAY_THUMB_16X9_DEFAULT_PROPS,
+  calculateDoomsdayThumbMetadata,
+  doomsdayThumbSchema,
+} from "./explainer25d/puppets/DoomsdayThumb";
+import {
+  IronManStarkSolutionsVerticalShort,
+  IRONMAN_STARK_SOLUTIONS_DEFAULT_PROPS,
+  calculateIronManStarkSolutionsMetadata,
+  ironManStarkSolutionsVerticalShortSchema,
+} from "./compositions/IronManVerticalShort";
+import {
+  IronManThumb,
+  IRONMAN_COVER_9X16_DEFAULT_PROPS,
+  IRONMAN_THUMB_16X9_DEFAULT_PROPS,
+  calculateIronManThumbMetadata,
+  ironManThumbSchema,
+} from "./explainer25d/puppets/IronManThumb";
 import React from "react";
 import { Composition } from "remotion";
 import { MasterTalkingHead } from "./compositions/MasterTalkingHead";
@@ -487,6 +513,72 @@ export const Root: React.FC = () => (
         durationInFrames={1}
         defaultProps={INTERNET_SHUTDOWN_COVER_9X16_DEFAULT_PROPS}
         calculateMetadata={calculateInternetShutdownThumbMetadata}
+      />
+      <Composition
+        id="DoomsdaySecretsVerticalShort"
+        component={DoomsdaySecretsVerticalShort}
+        schema={doomsdaySecretsVerticalShortSchema}
+        width={1080}
+        height={1920}
+        fps={30}
+        durationInFrames={1210}
+        defaultProps={DOOMSDAY_SECRETS_VERTICAL_DEFAULT_PROPS}
+        calculateMetadata={calculateDoomsdaySecretsVerticalShortMetadata}
+      />
+      <Composition
+        id="DoomsdaySecretsThumb"
+        component={DoomsdayThumb}
+        schema={doomsdayThumbSchema}
+        width={1920}
+        height={1080}
+        fps={30}
+        durationInFrames={1}
+        defaultProps={DOOMSDAY_THUMB_16X9_DEFAULT_PROPS}
+        calculateMetadata={calculateDoomsdayThumbMetadata}
+      />
+      <Composition
+        id="DoomsdaySecretsCoverVertical"
+        component={DoomsdayThumb}
+        schema={doomsdayThumbSchema}
+        width={1080}
+        height={1920}
+        fps={30}
+        durationInFrames={1}
+        defaultProps={DOOMSDAY_COVER_9X16_DEFAULT_PROPS}
+        calculateMetadata={calculateDoomsdayThumbMetadata}
+      />
+      <Composition
+        id="IronManStarkSolutionsVerticalShort"
+        component={IronManStarkSolutionsVerticalShort}
+        schema={ironManStarkSolutionsVerticalShortSchema}
+        width={1080}
+        height={1920}
+        fps={30}
+        durationInFrames={1178}
+        defaultProps={IRONMAN_STARK_SOLUTIONS_DEFAULT_PROPS}
+        calculateMetadata={calculateIronManStarkSolutionsMetadata}
+      />
+      <Composition
+        id="IronManStarkSolutionsThumb"
+        component={IronManThumb}
+        schema={ironManThumbSchema}
+        width={1920}
+        height={1080}
+        fps={30}
+        durationInFrames={1}
+        defaultProps={IRONMAN_THUMB_16X9_DEFAULT_PROPS}
+        calculateMetadata={calculateIronManThumbMetadata}
+      />
+      <Composition
+        id="IronManStarkSolutionsCoverVertical"
+        component={IronManThumb}
+        schema={ironManThumbSchema}
+        width={1080}
+        height={1920}
+        fps={30}
+        durationInFrames={1}
+        defaultProps={IRONMAN_COVER_9X16_DEFAULT_PROPS}
+        calculateMetadata={calculateIronManThumbMetadata}
       />
       <Composition
         id="SecretWarsPart2Puppets"
