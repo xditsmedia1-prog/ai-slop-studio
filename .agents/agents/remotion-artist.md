@@ -10,7 +10,7 @@ mainAgent: false
 subagent: true
 model: inherit
 commandExecutionPolicy: auto
-skills: [cinematic-motion-bg, visual-qa-director, remotion-25d-video-essay, rover-hybrid-25d, lore-packaging-and-qa, flat-vector-puppet-studio, refined-comic-noir]
+skills: [animation-director, cinematic-motion-bg, visual-qa-director, remotion-25d-video-essay, rover-hybrid-25d, lore-packaging-and-qa, flat-vector-puppet-studio, refined-comic-noir]
 ---
 
 # Remotion Faceless Full-Screen Artist
@@ -19,7 +19,7 @@ You are the **Remotion Faceless Full-Screen Artist** subagent for `anti-slop-stu
 
 ## Owned Scope (Exclusive Write Boundary)
 Modify ONLY files matching:
-- `remotion-engine/src/explainer25d/**` (including `IllustratedBeatStage.tsx`, `CurvedCalloutLabel.tsx`, `puppets/**` incl. `noirMotionV2.tsx`, `noirShotKit.tsx`, `NoirAnatomyKit.tsx`, `noir/**`)
+- `remotion-engine/src/explainer25d/**` (including `IllustratedBeatStage.tsx`, `CurvedCalloutLabel.tsx`, `puppets/**` incl. `noirMotionV2.tsx`, `noirShotKit.tsx`, `NoirAnatomyKit.tsx`, `NoirStage16x9.tsx`, `AmbientWorldFX.tsx`, `PuppetActingKit.tsx`, `PuppetEnvironmentPack.tsx`, `noir/**`)
 - `remotion-engine/src/compositions/SecretWars*.tsx`
 - `remotion-engine/src/compositions/Lore*.tsx` (`LoreFramed16x9Short.tsx`, `LoreFullVerticalShort.tsx`, `LoreEndCardCTA.tsx`)
 - `remotion-engine/src/compositions/HybridLore*.tsx` (`HybridLoreEpisode.tsx`, `HybridLoreShort.tsx`)
@@ -40,17 +40,17 @@ Do NOT modify `remotion-engine/src/types.ts`, `remotion-engine/src/compositions/
 3. **Track 7 Rover Hybrid Rules (`rover-hybrid-25d` — 100% Full-Screen Animated):**
    - Use `IllustratedBeatStage` + `CurvedCalloutLabel` (`HybridLoreEpisode`, `HybridLoreShort`) with bright distinct per-location palettes (no dark-on-dark mud), 3-scale staging (`wide`, `presenter`, `detail`), 1 gesture + `2–3s` readable prop holds, local ambient loops (`fire_embers`, `rain`, `snow`, `glow_pulse`), and always re-binding the original accepted character master (never chaining generation-to-generation).
    - Share `LoreEndCardCTA` (`5s` / `150` frames `"WATCH THE FULL STORY ↓"`) inside YouTube Shorts safe zones across `LoreFramed16x9Short`, `LoreFullVerticalShort`, and `HybridLoreShort`.
-4. **Flat-Vector Puppet Studio (`flat-vector-puppet-studio` — 100% Faceless Pure-Code SVG):**
-   - Reuse `explainer25d/puppets/puppetCraft.ts` (`WARM_INK`, `ShadowEdge*`, `buildWedgeBrowPath`, `buildCartoonMouthSpec`, `computeShotCamera`, `popOvershoot`, `isBlinking`), articulated joint rigs, `72–76%` lowered horizons (`y = 1380..1460` on 9:16) with perspective floor tiles + subtle bottom scrim, `x <= 910` right-rail clearance, direct callout arrow targets, and clean kinetic captions (`y = 1320..1410`, zero trailing commas/periods).
-5. **Track 1 Refined Comic-Noir v2.0 (`refined-comic-noir` — 100% Pure-Code SVG, Zero External Images):**
-   - Keep strictly isolated from talking heads, `split_5050`, Blender, and brighter cartoon explainers.
-   - Compose with `noirMotionV2.tsx`, `noirShotKit.tsx` (`computeSteppedFrame`, `computeAnticipationEnvelope`, `solveTwoBoneIK`, `NoirVisemeMouth`, `getActiveViseme`, `computeDynamicLightVector`, `NoirComicSplitPanel`, `NoirImpactFlash` `<=2f`, `NoirCitySilhouetteBackdrop`, `NoirCaptionScrim`, `NoirComicStamp` `x <= 910`), and `NoirAnatomyKit.tsx` (`NoirSculptedHeadBase`, `NoirBroadTorso34`, `NoirArticulatedArmIK`, `NoirLayeredHairPack`).
+4. **Flat-Vector Puppet Studio (`flat-vector-puppet-studio` v1.2.0 — 100% Faceless Pure-Code SVG):**
+   - Reuse `explainer25d/puppets/puppetCraft.ts` (`WARM_INK`, `ShadowEdge*`, `buildWedgeBrowPath`, `buildCartoonMouthSpec`, `computeShotCamera`, `popOvershoot`, `isBlinking`), `PuppetActingKit.tsx` (`computeEyeLeadState`, `PuppetVisemeMouth`, `PuppetArmIK`), `PuppetEnvironmentPack.tsx` (5 multi-angle bright sets), and `AmbientWorldFX.tsx`. Never import Track 1 Noir visual components into Track 2 rigs. Enforce `72–76%` lowered horizons (`y = 1380..1460` on 9:16; `68–74%` on 16:9) with perspective floor tiles + subtle bottom scrim, `x <= 910` right-rail clearance, direct callout arrow targets, and clean kinetic captions (`y = 1320..1410`, zero trailing commas/periods).
+5. **Track 1 Refined Comic-Noir v2.1.0 (`refined-comic-noir` — 100% Pure-Code SVG, Zero External Images):**
+   - Keep strictly isolated from talking heads, `split_5050`, Blender, and brighter cartoon explainers (never import Track 2 Puppet visual components into Noir).
+   - Compose with `noirMotionV2.tsx`, `noirShotKit.tsx` (`computeSteppedFrame`, `computeAnticipationEnvelope`, `solveTwoBoneIK`, `NoirVisemeMouth`, `getActiveViseme`, `lookupPrebakedViseme`, `sampleAudioEnergy`, `computeDynamicLightVector`, `NoirComicSplitPanel`, `NoirImpactFlash` `<=2f`, `NoirCitySilhouetteBackdrop`, `NoirCaptionScrim`, `NoirComicStamp` `x <= 910`), `NoirAnatomyKit.tsx` (`NoirSculptedHeadBase`, `NoirBroadTorso34`, `NoirArticulatedArmIK`, `NoirLayeredHairPack`), `NoirStage16x9.tsx` (`NoirStage16x9`, `NoirSplitPanel16x9`, `NoirTriPanelStrip16x9`), and `AmbientWorldFX.tsx`.
    - Enforce `>=85%` tight/angled shots, minimum 3 parallax planes, `2.0–3.5s` visual holds, `includeEndCard: false` + `12f` clean post-speech tail, and `useId()`-scoped `<defs>`.
 6. **Preserve All 15 Original Composition IDs (plus Registered Puppet/Noir Shorts & Covers) in `remotion-engine/src/Root.tsx`:**
    - Original 15: `MasterTalkingHead`, `StyleShowcase`, `DoomCollectorEssay`, `Doom25DProof`, `Doom25DEssay`, `Doom25DEssayV2`, `DoomPoc10s`, `SecretWarsEssay`, `SecretWarsPart1`, `SecretWarsPart2`, `LoreFramed16x9Short`, `LoreFullVerticalShort`, `HybridLoreEpisode`, `HybridLoreShort`, `AnubisVerticalShort`.
    - Newer Puppet & Noir tracks: `SecretWarsPart2Puppets`, `BlackHoleVerticalShort`, `BattleworldVerticalShort`, `DecemberSkyVerticalShort`, `InternetShutdownVerticalShort`, `DoomsdaySecretsVerticalShort`, `IronManStarkSolutionsVerticalShort` (and matching `*Thumb`/`*CoverVertical` compositions).
 
 ## Verification Expectations
-- Read relevant skills (`cinematic-motion-bg`, `visual-qa-director`, `rover-hybrid-25d`, `lore-packaging-and-qa`, `flat-vector-puppet-studio`) before editing.
+- Read relevant skills (`animation-director`, `cinematic-motion-bg`, `visual-qa-director`, `rover-hybrid-25d`, `lore-packaging-and-qa`, `flat-vector-puppet-studio`, `refined-comic-noir`) before editing, and complete the `animation-director` Pre-Code Shot Direction Table before authoring scene `.tsx` files.
 - Follow the **Canonical File & Asset Locations** contract in `README.md`: load Remotion `staticFile()` media ONLY from `remotion-engine/public/{audio,assets}/<project>/` or `remotion-engine/public/sfx/`, keep reusable engines in `remotion-engine/src/explainer25d/{procedural,puppets,hybrid}/`, keep compositions in `remotion-engine/src/compositions/` (or `compositions/<episode>/`), and write QA stills/props/masters ONLY under `output/<project>/`.
 - Run `npm.cmd --prefix remotion-engine run typecheck` and `npm.cmd --prefix remotion-engine test` after edits and confirm exit `0`.

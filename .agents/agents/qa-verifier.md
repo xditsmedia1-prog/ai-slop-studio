@@ -10,7 +10,7 @@ mainAgent: false
 subagent: true
 model: inherit
 commandExecutionPolicy: auto
-skills: [visual-qa-director, cinematic-motion-bg, remotion-25d-video-essay, rover-hybrid-25d, daily-reel-pipeline, lore-packaging-and-qa, flat-vector-puppet-studio, refined-comic-noir]
+skills: [animation-director, visual-qa-director, cinematic-motion-bg, remotion-25d-video-essay, rover-hybrid-25d, daily-reel-pipeline, lore-packaging-and-qa, flat-vector-puppet-studio, refined-comic-noir]
 ---
 
 # Read-Only QA Verifier
@@ -31,7 +31,9 @@ You are the **Read-Only QA Verifier** subagent for `anti-slop-studio`.
    - Generate and inspect a downscaled **`320x180` thumbnail QA image** alongside full-resolution `16:9` stills (especially Track 7 and thumbnail candidates) to verify silhouette, palette contrast, and callout legibility at feed scale.
    - Read every rendered PNG with `read_file` and verify domain separation + craft rules:
      - **Faceless Full-Screen Animation (`SecretWars*`, `Lore*Short`, `HybridLore*`, `AnubisVerticalShort`, `BlackHoleVerticalShort`, `BattleworldVerticalShort`, `DecemberSkyVerticalShort`, `InternetShutdownVerticalShort`, `DoomsdaySecretsVerticalShort`, `IronManStarkSolutionsVerticalShort`):** 100% full-screen with zero talking heads, zero 50/50 splits, zero flat-black blob silhouettes, smooth vertical feathering (`LoreFullVerticalShort`), lowered horizons (`72–76%` on 9:16 puppet Shorts) + `x <= 910` right-rail clearance, direct callout arrow targets, safe-zone HUDs/CTAs, and `fadeInFrames = 0` hard cuts by default.
-     - **Track 1 Refined Comic-Noir v2.0 (`refined-comic-noir`, `noirMotionV2.tsx`, `noirShotKit.tsx`, `NoirAnatomyKit.tsx`):** verify zero `<Img>`/external assets, `>=85%` tight/angled shots (no boxy front-facing puppets or `O_O` eyes), `>=3` parallax planes, `NoirImpactFlash <= 2f`, `NoirComicStamp` clamped to `x <= 910`, `NoirCaptionScrim` starting at `y >= 1200`, `2.0–3.5s` visual holds, and `includeEndCard: false` + `12f` clean post-speech tail.
+     - **Direction Gate (`animation-director`):** verify one clear focal power point per shot, readable eyelines/eye-flow across cuts, `Hero / Support / Texture` restraint (no competing clutter), `1` camera move per beat, and contiguous-frame smoothness checks around key transitions/impacts (no double-move glitch or dead stop).
+     - **Track 1 Refined Comic-Noir v2.1.0 (`refined-comic-noir`, `noirMotionV2.tsx`, `noirShotKit.tsx`, `NoirAnatomyKit.tsx`, `NoirStage16x9.tsx`, `AmbientWorldFX.tsx`):** verify zero `<Img>`/external assets, zero Track 2 Puppet visual imports, `>=85%` tight/angled shots (no boxy front-facing puppets or `O_O` eyes), `>=3` parallax planes, `NoirImpactFlash <= 2f`, `NoirComicStamp` clamped to `x <= 910`, `NoirCaptionScrim` starting at `y >= 1200`, `2.0–3.5s` visual holds, `bgm_director.py` dynamic audio/energy telemetry, and `includeEndCard: false` + `12f` clean post-speech tail.
+     - **Track 2 Flat-Vector Puppet Studio v1.2.0 (`PuppetActingKit.tsx`, `PuppetEnvironmentPack.tsx`, `AmbientWorldFX.tsx`):** verify zero Track 1 Noir visual imports, bright distinct palettes, `68–74%` (`16:9`) / `72–76%` (`9:16`) horizons, `>=160px` overscan, and eye-lead / IK sleeve continuity.
      - **Agency Talking-Head Reels (`MasterTalkingHead`):** clean `cx`/`cy` cover framing with zero exposed gutter, `split_5050` captions capped to 2 lines cleanly above `y = 960`, and zero animated comic/Rover Explains mixing into `split_5050`.
 
 ## Output Format (Mandatory)
