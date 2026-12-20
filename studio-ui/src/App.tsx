@@ -199,8 +199,8 @@ export const App: React.FC = () => {
           </div>
           <h1>Anti-Slop Studio Multi-Window Workbench</h1>
           <p className="studio-subtitle">
-            Strict separation between <strong>100% Faceless Full-Screen Animation</strong> (Flat-Vector Puppets,
-            Procedural Comic 2.5D, Track 7 Hybrid) and <strong>Agency Talking-Head Reels</strong>.
+            Strict separation between <strong>100% Faceless Full-Screen Animation</strong> (Refined Comic-Noir v2.0,
+            Flat-Vector Puppets, Procedural Comic 2.5D, Track 7 Hybrid) and <strong>Agency Talking-Head Reels</strong>.
           </p>
         </div>
 
@@ -274,7 +274,7 @@ export const App: React.FC = () => {
                   ["style-window", `01 · ${activeWindow.title}`],
                   ["visual", "02 · Visual Stack & Film Gate"],
                   ["audio", "03 · Audio, SFX & BGM"],
-                  ["explorer", "04 · All 15 Compositions & Skills"],
+                  ["explorer", `04 · All ${allCompositions.length} Compositions & Skills`],
                   ["tools", "05 · Preflight & CLI Builder"],
                 ] as Array<[WorkbenchSectionId, string]>
               ).map(([id, label]) => (

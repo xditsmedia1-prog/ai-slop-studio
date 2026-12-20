@@ -8,6 +8,33 @@ import type {
 
 export const DEFAULT_STYLE_WINDOWS: StyleWindowSpec[] = [
   {
+    id: "refined-comic-noir",
+    sector: "faceless",
+    sectorLabel: "Sector 1 · 100% Faceless Full-Screen Animation",
+    title: "Refined Comic-Noir v2.0",
+    badge: "TRACK 1 · PURE-CODE SVG + IK",
+    summary:
+      "Serious movie/lore Reels powered by noirMotionV2, noirShotKit (2-bone IK, 9-shape visemes, <=2f impact flash, diagonal splits, 3-plane parallax), and NoirAnatomyKit chiaroscuro close-ups.",
+    boundaryWarning:
+      "100% faceless pure-code SVG Track 1 ONLY. Zero external PNGs, zero talking heads, zero 50/50 splits, zero O_O eyes.",
+    skillName: "refined-comic-noir",
+    skillPath: ".agents/skills/refined-comic-noir/SKILL.md",
+    skillMirrorPath: "skill/refined-comic-noir/SKILL.md",
+    canonicalAudioDir: "remotion-engine/public/audio/<project>/",
+    canonicalAssetsDir: "remotion-engine/src/explainer25d/puppets/",
+    canonicalOutputDir: "output/<project>/",
+    compositionIds: [
+      "DoomsdaySecretsVerticalShort",
+      "DoomsdaySecretsThumb",
+      "DoomsdaySecretsCoverVertical",
+      "IronManStarkSolutionsVerticalShort",
+      "IronManStarkSolutionsThumb",
+      "IronManStarkSolutionsCoverVertical",
+    ],
+    defaultComposition: "IronManStarkSolutionsVerticalShort",
+    defaultProjectSlug: "doomsday_short_2",
+  },
+  {
     id: "flat-vector-puppet-studio",
     sector: "faceless",
     sectorLabel: "Sector 1 · 100% Faceless Full-Screen Animation",
@@ -23,7 +50,23 @@ export const DEFAULT_STYLE_WINDOWS: StyleWindowSpec[] = [
     canonicalAudioDir: "remotion-engine/public/audio/<project>/",
     canonicalAssetsDir: "remotion-engine/src/explainer25d/puppets/",
     canonicalOutputDir: "output/<project>/",
-    compositionIds: ["AnubisVerticalShort", "SecretWarsPart2Puppets", "SecretWarsPart2Thumb"],
+    compositionIds: [
+      "AnubisVerticalShort",
+      "BlackHoleVerticalShort",
+      "BlackHoleThumb",
+      "BlackHoleCoverVertical",
+      "BattleworldVerticalShort",
+      "BattleworldThumb",
+      "BattleworldCoverVertical",
+      "DecemberSkyVerticalShort",
+      "DecemberSkyThumb",
+      "DecemberSkyCoverVertical",
+      "InternetShutdownVerticalShort",
+      "InternetShutdownThumb",
+      "InternetShutdownCoverVertical",
+      "SecretWarsPart2Puppets",
+      "SecretWarsPart2Thumb",
+    ],
     defaultComposition: "AnubisVerticalShort",
     defaultProjectSlug: "anubis_short",
   },
@@ -101,7 +144,25 @@ export const DEFAULT_STYLE_WINDOWS: StyleWindowSpec[] = [
 ];
 
 export const DEFAULT_COMPOSITIONS: CompositionInfo[] = [
+  { id: "DoomsdaySecretsVerticalShort", width: 1080, height: 1920, fps: 30, durationInFrames: 1210, durationSeconds: 40.3, dynamicMetadata: true, styleWindowId: "refined-comic-noir", sector: "faceless", aspectRatio: "9:16", projectSlug: "doomsday_short" },
+  { id: "DoomsdaySecretsThumb", width: 1920, height: 1080, fps: 30, durationInFrames: 1, durationSeconds: 0.0, dynamicMetadata: true, styleWindowId: "refined-comic-noir", sector: "faceless", aspectRatio: "16:9", projectSlug: "doomsday_short" },
+  { id: "DoomsdaySecretsCoverVertical", width: 1080, height: 1920, fps: 30, durationInFrames: 1, durationSeconds: 0.0, dynamicMetadata: true, styleWindowId: "refined-comic-noir", sector: "faceless", aspectRatio: "9:16", projectSlug: "doomsday_short" },
+  { id: "IronManStarkSolutionsVerticalShort", width: 1080, height: 1920, fps: 30, durationInFrames: 1178, durationSeconds: 39.3, dynamicMetadata: true, styleWindowId: "refined-comic-noir", sector: "faceless", aspectRatio: "9:16", projectSlug: "doomsday_short_2" },
+  { id: "IronManStarkSolutionsThumb", width: 1920, height: 1080, fps: 30, durationInFrames: 1, durationSeconds: 0.0, dynamicMetadata: true, styleWindowId: "refined-comic-noir", sector: "faceless", aspectRatio: "16:9", projectSlug: "doomsday_short_2" },
+  { id: "IronManStarkSolutionsCoverVertical", width: 1080, height: 1920, fps: 30, durationInFrames: 1, durationSeconds: 0.0, dynamicMetadata: true, styleWindowId: "refined-comic-noir", sector: "faceless", aspectRatio: "9:16", projectSlug: "doomsday_short_2" },
   { id: "AnubisVerticalShort", width: 1080, height: 1920, fps: 30, durationInFrames: 1275, durationSeconds: 42.5, dynamicMetadata: true, styleWindowId: "flat-vector-puppet-studio", sector: "faceless", aspectRatio: "9:16", projectSlug: "anubis_short" },
+  { id: "BlackHoleVerticalShort", width: 1080, height: 1920, fps: 30, durationInFrames: 1624, durationSeconds: 54.1, dynamicMetadata: true, styleWindowId: "flat-vector-puppet-studio", sector: "faceless", aspectRatio: "9:16", projectSlug: "black_hole_short" },
+  { id: "BlackHoleThumb", width: 1920, height: 1080, fps: 30, durationInFrames: 1, durationSeconds: 0.0, dynamicMetadata: true, styleWindowId: "flat-vector-puppet-studio", sector: "faceless", aspectRatio: "16:9", projectSlug: "black_hole_short" },
+  { id: "BlackHoleCoverVertical", width: 1080, height: 1920, fps: 30, durationInFrames: 1, durationSeconds: 0.0, dynamicMetadata: true, styleWindowId: "flat-vector-puppet-studio", sector: "faceless", aspectRatio: "9:16", projectSlug: "black_hole_short" },
+  { id: "BattleworldVerticalShort", width: 1080, height: 1920, fps: 30, durationInFrames: 1518, durationSeconds: 50.6, dynamicMetadata: true, styleWindowId: "flat-vector-puppet-studio", sector: "faceless", aspectRatio: "9:16", projectSlug: "battleworld_short" },
+  { id: "BattleworldThumb", width: 1920, height: 1080, fps: 30, durationInFrames: 1, durationSeconds: 0.0, dynamicMetadata: true, styleWindowId: "flat-vector-puppet-studio", sector: "faceless", aspectRatio: "16:9", projectSlug: "battleworld_short" },
+  { id: "BattleworldCoverVertical", width: 1080, height: 1920, fps: 30, durationInFrames: 1, durationSeconds: 0.0, dynamicMetadata: true, styleWindowId: "flat-vector-puppet-studio", sector: "faceless", aspectRatio: "9:16", projectSlug: "battleworld_short" },
+  { id: "DecemberSkyVerticalShort", width: 1080, height: 1920, fps: 30, durationInFrames: 1556, durationSeconds: 51.9, dynamicMetadata: true, styleWindowId: "flat-vector-puppet-studio", sector: "faceless", aspectRatio: "9:16", projectSlug: "december_sky_short" },
+  { id: "DecemberSkyThumb", width: 1920, height: 1080, fps: 30, durationInFrames: 1, durationSeconds: 0.0, dynamicMetadata: true, styleWindowId: "flat-vector-puppet-studio", sector: "faceless", aspectRatio: "16:9", projectSlug: "december_sky_short" },
+  { id: "DecemberSkyCoverVertical", width: 1080, height: 1920, fps: 30, durationInFrames: 1, durationSeconds: 0.0, dynamicMetadata: true, styleWindowId: "flat-vector-puppet-studio", sector: "faceless", aspectRatio: "9:16", projectSlug: "december_sky_short" },
+  { id: "InternetShutdownVerticalShort", width: 1080, height: 1920, fps: 30, durationInFrames: 1588, durationSeconds: 52.9, dynamicMetadata: true, styleWindowId: "flat-vector-puppet-studio", sector: "faceless", aspectRatio: "9:16", projectSlug: "internet_shutdown_short" },
+  { id: "InternetShutdownThumb", width: 1920, height: 1080, fps: 30, durationInFrames: 1, durationSeconds: 0.0, dynamicMetadata: true, styleWindowId: "flat-vector-puppet-studio", sector: "faceless", aspectRatio: "16:9", projectSlug: "internet_shutdown_short" },
+  { id: "InternetShutdownCoverVertical", width: 1080, height: 1920, fps: 30, durationInFrames: 1, durationSeconds: 0.0, dynamicMetadata: true, styleWindowId: "flat-vector-puppet-studio", sector: "faceless", aspectRatio: "9:16", projectSlug: "internet_shutdown_short" },
   { id: "SecretWarsPart2Puppets", width: 1920, height: 1080, fps: 30, durationInFrames: 17760, durationSeconds: 592.0, dynamicMetadata: false, styleWindowId: "flat-vector-puppet-studio", sector: "faceless", aspectRatio: "16:9", projectSlug: "secret_wars_part2_puppets" },
   { id: "SecretWarsPart2Thumb", width: 1920, height: 1080, fps: 30, durationInFrames: 1, durationSeconds: 0.0, dynamicMetadata: false, styleWindowId: "flat-vector-puppet-studio", sector: "faceless", aspectRatio: "16:9", projectSlug: "secret_wars_part2_puppets" },
   { id: "SecretWarsPart1", width: 1920, height: 1080, fps: 30, durationInFrames: 23360, durationSeconds: 778.7, dynamicMetadata: false, styleWindowId: "procedural-comic-25d", sector: "faceless", aspectRatio: "16:9", projectSlug: "secret_wars" },
@@ -243,6 +304,24 @@ export function applyStylePresetToConfig(
   targetComp?: string
 ): { config: PipelineConfig; composition: string; recipe: string } {
   const next = structuredClone(prev);
+  if (windowId === "refined-comic-noir") {
+    const isThumb = Boolean(targetComp && targetComp.endsWith("Thumb"));
+    next.project = isThumb
+      ? { aspect: "16:9", width: 1920, height: 1080, fps: 30 }
+      : { aspect: "9:16", width: 1080, height: 1920, fps: 30 };
+    next.visualSystem.editorialPreset = "aubergine-print";
+    next.visualSystem.palette = "huashu-ink";
+    next.motionAndArt.proceduralEngine = "halftone";
+    next.captions.style = "MINIMAL";
+    next.audio.deliveryPreset = "reels_shortform";
+    next.audio.targetLufs = -14.0;
+    next.audio.truePeakLimit = -1.0;
+    return {
+      config: next,
+      composition: targetComp || "IronManStarkSolutionsVerticalShort",
+      recipe: "puppet-short",
+    };
+  }
   if (windowId === "flat-vector-puppet-studio") {
     const is16x9 = targetComp === "SecretWarsPart2Puppets" || targetComp === "SecretWarsPart2Thumb";
     next.project = is16x9

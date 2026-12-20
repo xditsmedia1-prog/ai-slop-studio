@@ -2,14 +2,14 @@
 
 [![Anti-Slop Studio CI](https://github.com/xditsmedia1-prog/ai-slop-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/xditsmedia1-prog/ai-slop-studio/actions/workflows/ci.yml)
 
-**Anti-Slop Studio** is a standalone, local-first video production workbench uniting **Remotion 4.x**, pure-code **Flat-Vector Puppet** rigs (`puppetCraft.ts`), **Refined Comic-Noir** (`refined-comic-noir`, `noirMotionV2.tsx`), **Procedural Comic 2.5D** (`Stage25DPro`), **Track 7 Illustrated Hybrid** (`IllustratedBeatStage`), **Anidoodle** procedural canvases & offline BGM synthesis, **Three.js / Cinema 3D (`N8AO` + `PMREM` + Bloom)**, **OpenCV YuNet** talking-head tracking, **Faster-Whisper** CPU `int8` alignment, **IndexTTS-2.5** local emotional voice cloning, **SciPy 4-stem cinema audio mastering**, and the **Huashu Anti-Slop Film Gate**—fronted by an offline **React Multi-Window Studio Workbench** (`studio-ui/` + `studio_server.py`).
+**Anti-Slop Studio** is a standalone, local-first video production workbench uniting **Remotion 4.x**, **Refined Comic-Noir v2.0** (`refined-comic-noir`, `noirMotionV2.tsx`, `noirShotKit.tsx`, `NoirAnatomyKit.tsx`), pure-code **Flat-Vector Puppet** rigs (`puppetCraft.ts`), **Procedural Comic 2.5D** (`Stage25DPro`), **Track 7 Illustrated Hybrid** (`IllustratedBeatStage`), **Anidoodle** procedural canvases & offline BGM synthesis, **Three.js / Cinema 3D (`N8AO` + `PMREM` + Bloom)**, **OpenCV YuNet** talking-head tracking, **Faster-Whisper** CPU `int8` alignment, **IndexTTS-2.5** local emotional voice cloning, **SciPy 4-stem cinema audio mastering**, and the **Huashu Anti-Slop Film Gate**—fronted by an offline **React Multi-Window Studio Workbench** (`studio-ui/` + `studio_server.py`).
 
 Full project inventory, asset hashes, and composition paths live in [REPO_MAP.md](REPO_MAP.md).
 
 ---
 
 ## Table of Contents
-1. [4 Production Tracks & 15 Compositions](#4-production-tracks--15-compositions)
+1. [5 Style Windows & 35 Compositions](#5-style-windows--35-compositions)
 2. [Canonical File & Asset Locations](#canonical-file--asset-locations)
 3. [Complete Step-by-Step Installation Guide](#complete-step-by-step-installation-guide)
 4. [React Multi-Window Workbench (`studio_server.py`)](#react-multi-window-workbench-studio_serverpy)
@@ -19,7 +19,7 @@ Full project inventory, asset hashes, and composition paths live in [REPO_MAP.md
 
 ---
 
-## 4 Production Tracks & 15 Compositions
+## 5 Style Windows & 35 Compositions
 
 Anti-Slop Studio enforces a **strict boundary** between **Sector 1: 100% Faceless Full-Screen Animation** and **Sector 2: Agency Talking-Head Reels** (never mix animated lore or puppets into `split_5050` talking-head panels):
 
@@ -27,10 +27,10 @@ Anti-Slop Studio enforces a **strict boundary** between **Sector 1: 100% Faceles
 
 | Style Window / Track | Skill & Engine | Registered Compositions (`remotion-engine/src/Root.tsx`) | Format & Audio Target |
 |---|---|---|---|
-| **1. Flat-Vector Puppet Studio** | `.agents/skills/flat-vector-puppet-studio/SKILL.md` (`explainer25d/puppets/puppetCraft.ts`) | `AnubisVerticalShort` *(15th composition; 16:9 `PuppetStage16x9` pattern ready)* | `9:16` (`1080x1920`) @ `30fps` · `-14.0 LUFS / -1.0 dBTP` |
+| **1. Flat-Vector Puppet Studio** | `.agents/skills/flat-vector-puppet-studio/SKILL.md` (`explainer25d/puppets/puppetCraft.ts`) | `AnubisVerticalShort`, `BlackHoleVerticalShort`, `BattleworldVerticalShort`, `DecemberSkyVerticalShort`, `InternetShutdownVerticalShort`, `SecretWarsPart2Puppets` (+ matching `*Thumb` / `*CoverVertical`) | `9:16` (`1080x1920`) & `16:9` (`1920x1080`) @ `30fps` · `-14.0 LUFS / -1.0 dBTP` |
 | **2. Procedural Comic 2.5D & Matte / Cinema 3D** | `skill/cinematic-motion-bg/SKILL.md`, `.agents/skills/remotion-25d-video-essay/SKILL.md`, `skill/cartoon-3d-documentary/SKILL.md` (`Stage25DPro`, `ProceduralBackgrounds`, `toon3d/`) | `SecretWarsPart1`, `SecretWarsPart2`, `SecretWarsEssay`, `LoreFramed16x9Short`, `LoreFullVerticalShort`, `Doom25DEssayV2`, `Doom25DEssay`, `Doom25DProof`, `DoomPoc10s`, `DoomCollectorEssay` | `16:9` (`1920x1080`) & `9:16` (`1080x1920`) @ `30fps` · `-14.0 LUFS / -1.0 dBTP` |
 | **3. Track 7 Flat-Vector Hybrid (Tier 2)** | `.agents/skills/rover-hybrid-25d/SKILL.md` (`IllustratedBeatStage`, `CurvedCalloutLabel`, `pipeline/validate_clips.py`) | `HybridLoreEpisode`, `HybridLoreShort` | `16:9` (`1920x1080`) & `9:16` (`1080x1920`) @ `30fps` · `-14.0 LUFS / -1.0 dBTP` |
-| **4. Refined Cinematic / Grounded Comic-Noir *(4th Isolated Full-Screen Track)*** | `.agents/skills/refined-comic-noir/SKILL.md`, `skill/refined-comic-noir/SKILL.md`, `docs/styles/refined_comic_noir.md` (`explainer25d/puppets/noirMotionV2.tsx`, `DoomsdayRigs/Scenes/Thumb`, `IronManNoirRigs/Scenes/Thumb`; strictly separate from `flat-vector-puppet-studio`) | `DoomsdaySecretsVerticalShort` (`DoomsdaySecretsThumb`, `DoomsdaySecretsCoverVertical`), `IronManStarkSolutionsVerticalShort` (`IronManStarkSolutionsThumb`, `IronManStarkSolutionsCoverVertical`) | `9:16` (`1080x1920`) & `16:9` (`1920x1080` thumbs) @ `30fps` · `-14.0 LUFS / -1.0 dBTP` |
+| **4. Refined Comic-Noir v2.0 *(Track 1 Isolated Full-Screen)*** | `.agents/skills/refined-comic-noir/SKILL.md`, `skill/refined-comic-noir/SKILL.md`, `docs/styles/refined_comic_noir.md` (`noirMotionV2.tsx`, `noirShotKit.tsx`, `NoirAnatomyKit.tsx`, `DoomsdayRigs/Scenes/Thumb`, `IronManNoirRigs/Scenes/Thumb`) | `DoomsdaySecretsVerticalShort` (`DoomsdaySecretsThumb`, `DoomsdaySecretsCoverVertical`), `IronManStarkSolutionsVerticalShort` (`IronManStarkSolutionsThumb`, `IronManStarkSolutionsCoverVertical`) | `9:16` (`1080x1920`) & `16:9` (`1920x1080` thumbs) @ `30fps` · `-14.0 LUFS / -1.0 dBTP` |
 
 ### Sector 2 — Agency Talking-Head Reels (Strictly Isolated)
 
@@ -49,7 +49,7 @@ To prevent duplicate copies and scattered assets across folders, all scripts, co
 | Artifact Type | Canonical Path | Rules |
 |---|---|---|
 | **Runtime media loaded by Remotion (`staticFile`)** | `remotion-engine/public/audio/<project>/`, `remotion-engine/public/assets/<project>/`, `remotion-engine/public/sfx/` | ONLY place Remotion runtime media here (never load runtime media from a root `assets/` folder). Root `assets/` is reserved solely for CLI input voiceover takes and `ref_voice.wav`. |
-| **Reusable visual engines** | `remotion-engine/src/explainer25d/procedural/` (comic), `remotion-engine/src/explainer25d/puppets/` (flat-vector puppets + `noirMotionV2.tsx` / `DoomsdayRigs/Scenes/Thumb` / `IronManNoirRigs/Scenes/Thumb`), `remotion-engine/src/explainer25d/hybrid/` (Track 7) | House reusable rigs, camera/ink helpers, and stage primitives in their domain subfolder. |
+| **Reusable visual engines** | `remotion-engine/src/explainer25d/procedural/` (comic), `remotion-engine/src/explainer25d/puppets/` (flat-vector puppets + Track 1 `noirMotionV2.tsx` / `noirShotKit.tsx` / `NoirAnatomyKit.tsx` / `Doomsday*` / `IronManNoir*`), `remotion-engine/src/explainer25d/hybrid/` (Track 7) | House reusable rigs, camera/ink helpers, and stage primitives in their domain subfolder. |
 | **Episode / Short compositions** | `remotion-engine/src/compositions/` (multi-file long-form essays grouped in `remotion-engine/src/compositions/<episode>/`) | Register all compositions in `remotion-engine/src/Root.tsx`. |
 | **Rendered masters, QA stills & props JSONs** | `output/<project>/` (`output/<project>/qa/` for stills, `output/<project>/<project>_props.json`, `output/<project>/<project>_master.mp4`) | Never write loose QA stills or duplicate master WAVs/MP4s at `output/` root or outside `output/<project>/`. |
 | **Skills & Style Docs** | `.agents/skills/<name>/SKILL.md` mirrored to `skill/<name>/SKILL.md` (+ `docs/styles/<name>.md`) | Author/edit in `.agents/skills/<name>/SKILL.md` and mirror byte-for-byte to `skill/<name>/SKILL.md` (which `studio_server.py` reads) and `docs/styles/` where applicable. |
@@ -139,11 +139,11 @@ Pop-Location
 
 ### 10. Full Test & CI Verification Commands
 ```powershell
-# Python byte-compile & unit tests (48+ tests)
+# Python byte-compile & unit tests (65 tests)
 py -3.14 -m compileall -q studio_server.py pipeline tests/python
 py -3.14 -m unittest discover -s tests/python -v
 
-# Remotion lockfile, UI build, TypeScript & unit tests (29 tests)
+# Remotion lockfile, UI build, TypeScript & unit tests (103 tests)
 npm.cmd --prefix remotion-engine ci --dry-run
 npm.cmd --prefix remotion-engine run build:ui
 npm.cmd --prefix remotion-engine run typecheck
@@ -156,15 +156,16 @@ npm.cmd --prefix remotion-engine test
 
 `studio_server.py` serves `studio_picker.html` (mounting `studio-ui/dist/studio-ui.js` & `studio-ui/dist/studio-ui.css`) exclusively on `127.0.0.1` (`8788` default).
 
-### 4 Dedicated Style Windows (`studio-ui/`)
+### 5 Dedicated Style Windows (`studio-ui/`)
 - **Sector 1 — 100% Faceless Full-Screen Animation:**
-  1. **Flat-Vector Puppet Studio** (`flat-vector-puppet-studio`, `AnubisVerticalShort`)
-  2. **Procedural Comic 2.5D** (`cinematic-motion-bg`, `SecretWars*`, `Lore*Short`, `Doom*`)
-  3. **Track 7 Flat-Vector Hybrid** (`rover-hybrid-25d`, `HybridLoreEpisode`, `HybridLoreShort`)
+  1. **Refined Comic-Noir v2.0** (`refined-comic-noir`, `DoomsdaySecrets*`, `IronManStarkSolutions*`, `noirMotionV2.tsx`, `noirShotKit.tsx`, `NoirAnatomyKit.tsx`)
+  2. **Flat-Vector Puppet Studio** (`flat-vector-puppet-studio`, `AnubisVerticalShort`, `BlackHole*`, `Battleworld*`, `DecemberSky*`, `InternetShutdown*`, `SecretWarsPart2Puppets`)
+  3. **Procedural Comic 2.5D** (`cinematic-motion-bg`, `SecretWars*`, `Lore*Short`, `Doom*`)
+  4. **Track 7 Flat-Vector Hybrid** (`rover-hybrid-25d`, `HybridLoreEpisode`, `HybridLoreShort`)
 - **Sector 2 — Agency Talking-Head Reels (Strictly Isolated):**
-  4. **Agency Talking-Head Reels** (`daily-reel-pipeline`, `MasterTalkingHead`, `StyleShowcase`)
+  5. **Agency Talking-Head Reels** (`daily-reel-pipeline`, `MasterTalkingHead`, `StyleShowcase`)
 
-Each window exposes its active skill path, canonical folder contract, sector boundary banner, registered compositions with one-click Studio/QA-still/render CLI commands, and a live read-only QA Stills Gallery (`/api/studio/qa-still`), alongside tabs for Visual Stack & Film Gate, Audio/SFX/BGM Synthesizer, All 15 Compositions & Skills, and Preflight & CLI Builder.
+Each window exposes its active skill path, canonical folder contract, sector boundary banner, registered compositions with one-click Studio/QA-still/render CLI commands, and a live read-only QA Stills Gallery (`/api/studio/qa-still`), alongside tabs for Visual Stack & Film Gate, Audio/SFX/BGM Synthesizer, All Compositions & Skills, and Preflight & CLI Builder.
 
 ### HTTP Routes & Loopback Hardening
 Every request validates `Host` (`127.0.0.1:<port>` / `localhost:<port>`), and `POST` routes enforce same-origin `Origin`, `Sec-Fetch-Site`, `Content-Type: application/json`, a `262,144`-byte (`256 KB`) body cap, small-body socket draining (preventing Windows `WinError 10053` TCP `RST`), atomic `os.replace()` writes, and `60s`–`90s` subprocess timeouts:
@@ -174,7 +175,7 @@ Every request validates `Host` (`127.0.0.1:<port>` / `localhost:<port>`), and `P
 | `GET /` · `GET /studio-ui/studio-ui.{js,css}` | Serves `studio_picker.html` and offline React Workbench assets from `studio-ui/dist/`. |
 | `GET /api/config` · `POST /api/config` | Reads or atomically validates & persists `pipeline_config.json`. |
 | `GET /api/workspace-info` | Scans `skill/**/SKILL.md`, `Root.tsx`, `pipeline/sfx/`, `output/studio_bgm_previews/`, and local binaries. |
-| `GET /api/studio/catalog` | Returns the 4 Style Windows, 15 compositions, `.agents ↔ skill` SHA-256 parity status, and QA still index. |
+| `GET /api/studio/catalog` | Returns the 5 Style Windows, 35+ compositions, `.agents ↔ skill` SHA-256 parity status, and QA still index. |
 | `GET /api/studio/qa-still?path=...` | Read-only QA image endpoint restricted strictly inside `output/` (rejects path traversal with `403`). |
 | `GET /api/showcase-still` | Serves `output/showcase_preview/styleshowcase_still.jpg` when rendered. |
 | `POST /api/bgm/preview` | Runs `node render_anidoodle_bgm.mjs` (`10–60s`, seedable, 60s timeout) into `output/studio_bgm_previews/`. |
@@ -186,7 +187,7 @@ Every request validates `Host` (`127.0.0.1:<port>` / `localhost:<port>`), and `P
 ## Rendering & CLI Workflows
 
 - **Talking-Head Editorial Reel:** `py -3.14 pipeline/run_pipeline.py --video "raw-footage/clip.mp4" --config pipeline_config.json --out output/my_reel`
-- **Refined Comic-Noir Shorts Sync & Audio Prep (`Doomsday` / `IronMan`):** `py -3.14 pipeline/sync_doomsday_short.py` & `py -3.14 pipeline/sync_ironman_short.py` (auto-discovers `*_vo_raw.*`, masters to `-14.0 LUFS / -1.0 dBTP`, runs CPU `int8` Faster-Whisper normalization; covered by `tests/python/test_sync_doomsday_short.py` & `tests/python/test_sync_ironman_short.py`, with Remotion motion unit tests in `remotion-engine/src/test/noirMotionV2.test.ts`)
+- **Refined Comic-Noir v2.0 Shorts Sync & Shared Core:** `pipeline/sync_short_core.py` provides shared VO discovery/mastering (`-14.0 LUFS / -1.0 dBTP`, `0.15s` lead-in, `75–80 Hz` HPF, `1.8:1` comp), CPU `int8` Faster-Whisper `spokenWords`, noun normalization, 100%-coverage captions, J-cut SFX pre-laps, `12f` clean tails, and atomic BOM-free JSON writes (tested by `tests/python/test_sync_short_core.py`). Existing short scripts: `py -3.14 pipeline/sync_doomsday_short.py` & `py -3.14 pipeline/sync_ironman_short.py` (`remotion-engine/src/test/noirMotionV2.test.ts` + `noirShotKit.test.ts`).
 - **16:9 Essay Voiceover Prep & CPU Whisper Sync:** `py -3.14 pipeline/prepare_episode.py --episode <slug> --vo-dir assets/voiceover_<slug> --out-dir output/<slug>`
 - **Secret Wars Part 1/2 Audio Split & `.srt` Export:** `py -3.14 pipeline/split_secret_wars_parts.py` & `py -3.14 pipeline/export_secret_wars_srt.py`
 - **Track 7 Timeline Preflight:** `py -3.14 -m pipeline.validate_clips output/<project>/timeline.json --profile <16:9|9:16>`
@@ -200,7 +201,7 @@ Every request validates `Host` (`127.0.0.1:<port>` / `localhost:<port>`), and `P
 ## Skills & Subagents Cluster Reference
 
 ### Authored Skills (`.agents/skills/` Mirrored 100% Byte-for-Byte to `skill/`)
-- `refined-comic-noir/SKILL.md` *(mirrored to `skill/refined-comic-noir/SKILL.md` and `docs/styles/refined_comic_noir.md`)* — 4th isolated pure-code SVG track for serious movie/lore Reels (`noirMotionV2.tsx`, `DoomsdaySecretsVerticalShort`, `IronManStarkSolutionsVerticalShort`; strictly separate from `flat-vector-puppet-studio`)
+- `refined-comic-noir/SKILL.md` *(v2.0, byte-identical mirror in `skill/refined-comic-noir/SKILL.md` and `docs/styles/refined_comic_noir.md`)* — Standalone Track 1 pure-code SVG track for serious movie/lore Reels (`noirMotionV2.tsx`, `noirShotKit.tsx`, `NoirAnatomyKit.tsx`, `DoomsdaySecretsVerticalShort`, `IronManStarkSolutionsVerticalShort`; strictly separate from `flat-vector-puppet-studio`)
 - `flat-vector-puppet-studio/SKILL.md` — Pure-code SVG articulated puppet shorts & 16:9 essays (`puppetCraft.ts`, autonomous script-to-scene & joint protocol)
 - `remotion-25d-video-essay/SKILL.md` (+ `references/`) — 16:9 2.5D matte documentary essays & autonomous production protocol
 - `rover-hybrid-25d/SKILL.md` — Track 7 Tier 2 illustrated hybrid + `validate_clips.py` contract
@@ -210,7 +211,7 @@ Every request validates `Host` (`127.0.0.1:<port>` / `localhost:<port>`), and `P
 *(Additional specialized skill packs in `skill/` scanned by `studio_server.py`: `SKILL.md`, `cartoon-3d-documentary`, `cinematic-motion-bg`, `copy-video-style`, `matte-25d-explainer`, `sound-design-director`, `story-script-director`, `visual-qa-director`, `zackd-curiosity-mode`. Official Remotion Agent Skills live in `remotion-engine/.agents/skills/`.)*
 
 ### Subagent Boundaries (`.agents/agents/*.md`)
-- `remotion-artist.md` — Owns 100% faceless full-screen compositions (`SecretWars*`, `Lore*Short`, `HybridLore*`, `AnubisVerticalShort`, `explainer25d/**`, `Root.tsx`)
+- `remotion-artist.md` — Owns 100% faceless full-screen compositions (`SecretWars*`, `Lore*Short`, `HybridLore*`, puppet & Track 1 `refined-comic-noir` v2.0 Shorts/Covers, `explainer25d/**`, `Root.tsx`)
 - `reels-engineer.md` — Owns talking-head & agency reel engine (`MasterTalkingHead.tsx`, `types.ts`, `editorial/**`, `remotion-engine/package.json`, `remotion-engine/src/test/**`, `.github/workflows/ci.yml`)
 - `pipeline-engineer.md` — Owns Python media/audio/QA pipeline (`pipeline/**`, `pipeline_config.json`, `requirements-*.txt`, `tests/python/`)
 - `security-workbench.md` — Owns local loopback workbench (`studio_server.py`, `studio_picker.html`, `studio-ui/**`, `README.md`, `tests/python/test_studio_server.py`)

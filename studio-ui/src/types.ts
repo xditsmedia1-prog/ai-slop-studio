@@ -1,4 +1,5 @@
 export type StyleWindowId =
+  | "refined-comic-noir"
   | "flat-vector-puppet-studio"
   | "procedural-comic-25d"
   | "track7-flat-vector-hybrid"

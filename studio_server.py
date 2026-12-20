@@ -5,7 +5,7 @@ CC0/cinematic audio previews, generated Anidoodle BGM WAV previews (`output/stud
 and exposes loopback-hardened JSON APIs for:
   - GET/POST /api/config          Read or atomically save validated pipeline_config.json
   - GET /api/workspace-info       Dynamic inventory of skills, Remotion compositions, SFX bank, & environment checks
-  - GET /api/studio/catalog       Multi-window style catalog, 15 compositions, skills parity & QA still index
+  - GET /api/studio/catalog       Multi-window style catalog, compositions, skills parity & QA still index
   - GET /api/studio/qa-still      Read-only QA image reader restricted strictly inside output/
   - GET /api/showcase-still       Optional rendered StyleShowcase frame
   - POST /api/bgm/preview         Synthesize deterministic BGM preview WAV via render_anidoodle_bgm.mjs
@@ -480,7 +480,25 @@ def _parse_skill_frontmatter(skill_md: Path) -> dict[str, Any]:
 
 
 COMPOSITION_WINDOW_MAP: dict[str, tuple[str, str, str]] = {
+    "DoomsdaySecretsVerticalShort": ("refined-comic-noir", "faceless", "doomsday_short"),
+    "DoomsdaySecretsThumb": ("refined-comic-noir", "faceless", "doomsday_short"),
+    "DoomsdaySecretsCoverVertical": ("refined-comic-noir", "faceless", "doomsday_short"),
+    "IronManStarkSolutionsVerticalShort": ("refined-comic-noir", "faceless", "doomsday_short_2"),
+    "IronManStarkSolutionsThumb": ("refined-comic-noir", "faceless", "doomsday_short_2"),
+    "IronManStarkSolutionsCoverVertical": ("refined-comic-noir", "faceless", "doomsday_short_2"),
     "AnubisVerticalShort": ("flat-vector-puppet-studio", "faceless", "anubis_short"),
+    "BlackHoleVerticalShort": ("flat-vector-puppet-studio", "faceless", "black_hole_short"),
+    "BlackHoleThumb": ("flat-vector-puppet-studio", "faceless", "black_hole_short"),
+    "BlackHoleCoverVertical": ("flat-vector-puppet-studio", "faceless", "black_hole_short"),
+    "BattleworldVerticalShort": ("flat-vector-puppet-studio", "faceless", "battleworld_short"),
+    "BattleworldThumb": ("flat-vector-puppet-studio", "faceless", "battleworld_short"),
+    "BattleworldCoverVertical": ("flat-vector-puppet-studio", "faceless", "battleworld_short"),
+    "DecemberSkyVerticalShort": ("flat-vector-puppet-studio", "faceless", "december_sky_short"),
+    "DecemberSkyThumb": ("flat-vector-puppet-studio", "faceless", "december_sky_short"),
+    "DecemberSkyCoverVertical": ("flat-vector-puppet-studio", "faceless", "december_sky_short"),
+    "InternetShutdownVerticalShort": ("flat-vector-puppet-studio", "faceless", "internet_shutdown_short"),
+    "InternetShutdownThumb": ("flat-vector-puppet-studio", "faceless", "internet_shutdown_short"),
+    "InternetShutdownCoverVertical": ("flat-vector-puppet-studio", "faceless", "internet_shutdown_short"),
     "SecretWarsPart2Puppets": ("flat-vector-puppet-studio", "faceless", "secret_wars_part2_puppets"),
     "SecretWarsPart2Thumb": ("flat-vector-puppet-studio", "faceless", "secret_wars_part2_puppets"),
     "SecretWarsPart1": ("procedural-comic-25d", "faceless", "secret_wars"),
@@ -612,7 +630,16 @@ def _collect_compositions() -> list[dict[str, Any]]:
 
 def _infer_qa_window(rel_path: str) -> str:
     low = rel_path.lower()
-    if "anubis" in low or "puppets" in low:
+    if "doomsday_short" in low or "ironman" in low or "noir" in low:
+        return "refined-comic-noir"
+    if (
+        "anubis" in low
+        or "puppets" in low
+        or "black_hole" in low
+        or "battleworld" in low
+        or "december_sky" in low
+        or "internet_shutdown" in low
+    ):
         return "flat-vector-puppet-studio"
     if "hybrid_" in low:
         return "track7-flat-vector-hybrid"
@@ -705,6 +732,25 @@ def _collect_studio_catalog() -> dict[str, Any]:
         return [q for q in qa_stills if q.get("styleWindowId") == wid]
 
     style_windows = [
+        {
+            "id": "refined-comic-noir",
+            "sector": "faceless",
+            "sectorLabel": "Sector 1 · 100% Faceless Full-Screen Animation",
+            "title": "Refined Comic-Noir v2.0",
+            "badge": "TRACK 1 · PURE-CODE SVG + IK",
+            "summary": "Serious movie/lore Reels powered by noirMotionV2, noirShotKit (2-bone IK, 9-shape visemes, <=2f impact flash, diagonal splits, 3-plane parallax), and NoirAnatomyKit chiaroscuro close-ups.",
+            "boundaryWarning": "100% faceless pure-code SVG Track 1 ONLY. Zero external PNGs, zero talking heads, zero 50/50 splits, zero O_O eyes.",
+            "skillName": "refined-comic-noir",
+            "skillPath": ".agents/skills/refined-comic-noir/SKILL.md",
+            "skillMirrorPath": "skill/refined-comic-noir/SKILL.md",
+            "canonicalAudioDir": "remotion-engine/public/audio/<project>/",
+            "canonicalAssetsDir": "remotion-engine/src/explainer25d/puppets/",
+            "canonicalOutputDir": "output/<project>/",
+            "compositionIds": _window_comps("refined-comic-noir"),
+            "defaultComposition": "IronManStarkSolutionsVerticalShort",
+            "defaultProjectSlug": "doomsday_short_2",
+            "qaStills": _window_stills("refined-comic-noir"),
+        },
         {
             "id": "flat-vector-puppet-studio",
             "sector": "faceless",
