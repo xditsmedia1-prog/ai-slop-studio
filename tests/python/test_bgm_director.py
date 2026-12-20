@@ -6,6 +6,7 @@ import tempfile
 import unittest
 import wave
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 
@@ -48,9 +49,11 @@ class TestBgmDirector(unittest.TestCase):
             mood_dir.mkdir(parents=True)
             t = np.arange(bgm_director.SR, dtype=np.float64) / bgm_director.SR
             sig = np.stack([np.sin(2 * np.pi * 440 * t) * 0.4, np.sin(2 * np.pi * 440 * t) * 0.4], axis=1)
-            _write_test_wav(mood_dir / "01_custom_hero.wav", sig.astype(np.float32))
+            sig_f32 = sig.astype(np.float32)
+            _write_test_wav(mood_dir / "01_custom_hero.wav", sig_f32)
 
-            stem, source = bgm_director.resolve_mood_stem("hero_march", duration_sec=1.5, bgm_dir=bgm_dir)
+            with mock.patch.object(bgm_director.audio_master, "decode_audio_stereo", return_value=sig_f32):
+                stem, source = bgm_director.resolve_mood_stem("hero_march", duration_sec=1.5, bgm_dir=bgm_dir)
             self.assertEqual(source, "dropin:hero_march/01_custom_hero.wav")
             self.assertEqual(stem.shape, (int(round(1.5 * bgm_director.SR)), 2))
             self.assertTrue(np.all(np.isfinite(stem)))
