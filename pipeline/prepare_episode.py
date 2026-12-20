@@ -404,6 +404,7 @@ def main() -> None:
     ap.add_argument("--target-lufs", type=float, default=DEFAULT_TARGET_LUFS)
     ap.add_argument("--true-peak", type=float, default=DEFAULT_TRUE_PEAK)
     ap.add_argument("--whisper-model", default="base.en")
+    ap.add_argument("--bgm-timeline", default=None, help="Optional bgm_timeline.json to synthesize dynamic BGM & audio_energy.json")
     args = ap.parse_args()
 
     vo_dir = (ROOT / args.vo_dir).resolve() if not Path(args.vo_dir).is_absolute() else Path(args.vo_dir)
@@ -435,6 +436,18 @@ def main() -> None:
 
     segs, words = run_whisper_cpu(out_master_wav, args.whisper_model, args.fps)
 
+    # Pre-bake sorted non-overlapping 9-shape viseme spans for O(log N) lookup in Remotion
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from pipeline.sync_short_core import build_viseme_timeline, write_json_utf8_no_bom
+
+    viseme_spans = build_viseme_timeline(words, fps=args.fps, lead_frames=1, min_hold_frames=2)
+    out_visemes = out_dir / "viseme_timeline.json"
+    write_json_utf8_no_bom(
+        out_visemes,
+        {"episode": args.episode, "fps": args.fps, "visemeSpans": viseme_spans},
+    )
+
     outro_start_sec = acts_meta[-1]["endSec"] if acts_meta else args.intro_sec
     total_frames = int(round(total_dur * args.fps))
     outro_start_frame = int(round(outro_start_sec * args.fps))
@@ -454,10 +467,29 @@ def main() -> None:
         "acts": acts_meta,
         "segments": segs,
         "words": words,
+        "visemeSpans": viseme_spans,
     }
-    out_alignment.write_text(json.dumps(alignment_payload, indent=2), encoding="utf-8")
+    write_json_utf8_no_bom(out_alignment, alignment_payload)
     remotion_alignment.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(out_alignment, remotion_alignment)
+
+    # Optional dynamic vibe-switching multi-BGM synthesis & audio_energy.json telemetry
+    bgm_info = ""
+    if args.bgm_timeline:
+        from pipeline.bgm_director import build_dynamic_bgm_from_file
+
+        tl_path = (ROOT / args.bgm_timeline).resolve() if not Path(args.bgm_timeline).is_absolute() else Path(args.bgm_timeline)
+        out_bgm_wav = public_audio_dir / "bgm_dynamic_master.wav"
+        out_energy = out_dir / "audio_energy.json"
+        energy = build_dynamic_bgm_from_file(
+            timeline_path=tl_path,
+            out_wav=out_bgm_wav,
+            out_energy=out_energy,
+            duration_sec=total_dur,
+            vo_path=out_master_wav,
+            fps=args.fps,
+        )
+        bgm_info = f"Dynamic BGM: {out_bgm_wav} ({len(energy['segments'])} mood cues) | Energy -> {out_energy}"
 
     catalog = build_audio_catalog(out_catalog)
 
@@ -468,7 +500,9 @@ def main() -> None:
     print(f"Master WAV (public): {public_master_wav}")
     print(f"Duration: {mins:02d}:{secs:05.2f} ({total_dur:.3f}s / {total_frames} frames @ {args.fps}fps)")
     print(f"Loudness: {lufs:.1f} LUFS | True Peak: {tp:.1f} dBTP")
-    print(f"Whisper: {len(segs)} segments, {len(words)} words -> {out_alignment} & {remotion_alignment}")
+    print(f"Whisper: {len(segs)} segments, {len(words)} words, {len(viseme_spans)} visemes -> {out_alignment} & {out_visemes}")
+    if bgm_info:
+        print(bgm_info)
     print(f"Catalog: {catalog['sfxTotal']} SFX files, {len(catalog['bgmStems'])} BGM stems -> {out_catalog}")
 
 

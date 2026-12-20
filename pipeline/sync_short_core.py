@@ -465,6 +465,127 @@ def compute_clean_tail_frames(
     return max(0, int(last_word_end_frame)) + int(tail_frames)
 
 
+def word_to_viseme_sequence(raw_word: str) -> list[str]:
+    """Map a spoken word into Preston Blair / Rhubarb 9-shape visemes (X, A-H)
+    matching ``classifyPhonemeCluster`` in ``noirShotKit.tsx``."""
+    clean = re.sub(r"[^a-z]", "", str(raw_word).lower())
+    if not clean:
+        return ["X"]
+
+    shapes: list[str] = []
+    i = 0
+    while i < len(clean):
+        two = clean[i : i + 2]
+        ch = clean[i]
+        if two == "th":
+            v = "H"
+            i += 2
+        elif two in ("oo", "ou", "ow"):
+            v = "F"
+            i += 2
+        elif two in ("ee", "ea", "ie"):
+            v = "C"
+            i += 2
+        elif two in ("ah", "au", "aw"):
+            v = "D"
+            i += 2
+        elif two in ("ch", "sh"):
+            v = "B"
+            i += 2
+        else:
+            i += 1
+            if ch in ("m", "b", "p"):
+                v = "A"
+            elif ch in ("f", "v"):
+                v = "G"
+            elif ch == "l":
+                v = "H"
+            elif ch == "o":
+                v = "E"
+            elif ch in ("u", "w"):
+                v = "F"
+            elif ch == "a":
+                v = "D"
+            elif ch == "e":
+                v = "C"
+            else:
+                v = "B"
+
+        if not shapes or shapes[-1] != v:
+            shapes.append(v)
+
+    return shapes if shapes else ["B"]
+
+
+def build_viseme_timeline(
+    words: Sequence[Mapping[str, Any]],
+    fps: int = DEFAULT_FPS,
+    lead_frames: int = 1,
+    min_hold_frames: int = 2,
+) -> list[dict[str, Any]]:
+    """Pre-bake sorted, non-overlapping 9-shape viseme spans for O(log N) lookup in Remotion.
+
+    Each entry has ``{"viseme": "D", "startFrame": 12, "endFrame": 15}``.
+    Applies ``lead_frames`` anticipation (default 1f) and enforces ``min_hold_frames`` (>= 2f
+    whenever span duration permits).
+    """
+    if not words:
+        return []
+
+    safe_fps = max(1, int(fps))
+    safe_lead = max(0, int(lead_frames))
+    min_hold = max(1, int(min_hold_frames))
+
+    normalized: list[tuple[int, int, str]] = []
+    for w in words:
+        tok = str(w.get("word", "")).strip()
+        if not tok:
+            continue
+        raw_sf = int(w["startFrame"]) if "startFrame" in w else int(round(float(w.get("start", 0.0)) * safe_fps))
+        raw_ef = (
+            int(w["endFrame"])
+            if "endFrame" in w
+            else max(raw_sf + 1, int(round(float(w.get("end", 0.0)) * safe_fps)))
+        )
+        sf = max(0, raw_sf - safe_lead)
+        ef = max(sf + 1, raw_ef - safe_lead)
+        normalized.append((sf, ef, tok))
+
+    normalized.sort(key=lambda item: (item[0], item[1]))
+
+    spans: list[dict[str, Any]] = []
+    prev_end = 0
+    for sf, ef, tok in normalized:
+        start_f = max(prev_end, sf)
+        if ef <= start_f:
+            continue
+        total = ef - start_f
+        raw_shapes = word_to_viseme_sequence(tok)
+        max_slots = max(1, total // min_hold)
+        if len(raw_shapes) <= max_slots:
+            chosen = raw_shapes
+        else:
+            chosen = [
+                raw_shapes[min(len(raw_shapes) - 1, (k * len(raw_shapes)) // max_slots)]
+                for k in range(max_slots)
+            ]
+
+        base_dur = total // len(chosen)
+        rem = total - base_dur * len(chosen)
+        cursor = start_f
+        for k, vis in enumerate(chosen):
+            dur = base_dur + (1 if k < rem else 0)
+            spans.append({
+                "viseme": vis,
+                "startFrame": cursor,
+                "endFrame": cursor + dur,
+            })
+            cursor += dur
+        prev_end = cursor
+
+    return spans
+
+
 def write_json_utf8_no_bom(path: Path | str, payload: Any) -> Path:
     """Atomically write JSON strictly as UTF-8 without BOM (safe for Windows PowerShell 5.1)."""
     dst = Path(path)
