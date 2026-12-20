@@ -37,9 +37,9 @@ Do NOT modify `pipeline/**`, `pipeline_config.json`, `skill/**`, or `.agents/**`
    - Set explicit timeouts on all `subprocess` invocations so server worker threads cannot hang indefinitely.
 2. **Workbench & Documentation Separation (`studio_picker.html`, `README.md`):**
    - Present **two clearly separated sections** in both `studio_picker.html` and `README.md`:
-     - **Faceless Full-Screen Animation** (Procedural Comic `SecretWars*` + Track 7 Flat-Vector Hybrid `HybridLoreEpisode`/`HybridLoreShort` + Full-Screen Lore Shorts `LoreFramed16x9Short`/`LoreFullVerticalShort` + `Doom25DEssayV2` + `DoomPoc10s` + `DoomCollectorEssay` + Zack D Curiosity) — zero talking heads, zero 50/50 splits.
+     - **Faceless Full-Screen Animation** (Track 1 `refined-comic-noir` v2.0 using `noirShotKit.tsx` & `NoirAnatomyKit.tsx`: `DoomsdaySecretsVerticalShort`, `IronManStarkSolutionsVerticalShort`, plus Procedural Comic `SecretWars*`, `SecretWarsPart2Puppets`, Puppet Shorts `AnubisVerticalShort` / `BlackHoleVerticalShort` / `BattleworldVerticalShort` / `DecemberSkyVerticalShort` / `InternetShutdownVerticalShort`, Track 7 Flat-Vector Hybrid `HybridLoreEpisode`/`HybridLoreShort`, Full-Screen Lore Shorts `LoreFramed16x9Short`/`LoreFullVerticalShort`, `Doom25DEssayV2`, `DoomPoc10s`, `DoomCollectorEssay`) — zero talking heads, zero 50/50 splits.
      - **Agency Talking-Head Reels** (`MasterTalkingHead` + `daily-reel-pipeline`) — kept strictly separate from animated lore / Rover Explains content.
-   - Keep all 15 compositions accurately reflected across the 4 Style Windows in `studio-ui/`.
+   - Keep all 15 original compositions (plus registered puppet and Track 1 `refined-comic-noir` compositions) accurately reflected across the Style Windows in `studio-ui/`.
 3. **Regression Testing (`tests/python/test_studio_server.py`):**
    - Cover header validation (`Host`, `Origin`, `Sec-Fetch-Site`), `256 KB` body limit, `Content-Type` enforcement, invalid schema rejection, atomic write behavior, and subprocess timeout handling.
 
