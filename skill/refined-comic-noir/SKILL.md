@@ -1,9 +1,10 @@
 ---
 name: refined-comic-noir
-description: Standalone pure-code SVG + TypeScript/Remotion Track 1 style skill (v2.0) for cinematic movie/lore Reels (Doomsday, Iron Man, Secret Wars, Steve Rogers). Strictly isolated from flat-vector-puppet-studio, cinematic-motion-bg, rover-hybrid-25d, talking-head reels, and external image assets.
+description: Standalone pure-code SVG + TypeScript/Remotion Track 1 style skill (v2.1.0) for cinematic movie/lore Reels & 16:9 widescreen episodes (Doomsday, Iron Man, Secret Wars, Steve Rogers). Strictly isolated from flat-vector-puppet-studio, cinematic-motion-bg, rover-hybrid-25d, talking-head reels, and external image assets.
+version: 2.1.0
 ---
 
-# Refined Comic-Noir Style (`refined-comic-noir` v2.0)
+# Refined Comic-Noir Style (`refined-comic-noir` v2.1.0)
 
 ## 1. Strict Track 1 Isolation & Pure-Code Contract
 - **Isolated Production Track:** `refined-comic-noir` is the **standalone Track 1 faceless full-screen animation track** for serious movie/lore Reels & Shorts. Keep it completely separate from brighter 2D cartoon `flat-vector-puppet-studio` explainers, `cinematic-motion-bg`, `rover-hybrid-25d`, and Blender workflows.
@@ -30,7 +31,7 @@ description: Standalone pure-code SVG + TypeScript/Remotion Track 1 style skill 
 
 ## 4. Acting Physics, Lip Sync & Combat Impact Chain
 - **Hybrid "On 2s" Acting:** Posterize character acting poses onto 2s via `computeSteppedFrame(frame, 2)` (15fps acting cadence) layered over smooth 30fps cameras, parallax planes, and embers.
-- **9-Shape Viseme Lip Sync:** Drive mouths with Preston Blair / Rhubarb viseme shapes (`"X" | "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H"`) via `mapWordToVisemes` (min `2f` hold), `getActiveViseme` (`1f` audio lead), and `<NoirVisemeMouth />`.
+- **9-Shape Viseme Lip Sync:** Drive mouths with Preston Blair / Rhubarb viseme shapes (`"X" | "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H"`) via `mapWordToVisemes` (min `2f` hold), `getActiveViseme` (`1f` audio lead), or pre-baked `O(log N)` binary search `lookupPrebakedViseme(spans, frame)` over `viseme_timeline.json`, rendered via `<NoirVisemeMouth />`.
 - **Analytical 2-Bone IK:** Solve character reaches, guards, and weapon swings with `solveTwoBoneIK` rendered through `buildTaperedLimbWithShadow` + sculpted hand poses (`"fist" | "open" | "point" | "grip"`).
 - **Combat & Reveal Impact Chain:** Never hold upright neutral poses during blasts or hits. Always chain:
   1. `3–4f` anticipation (`computeAnticipationEnvelope`: `0 -> -pullback -> overshoot -> 1.0`).
@@ -51,12 +52,16 @@ description: Standalone pure-code SVG + TypeScript/Remotion Track 1 style skill 
 - **Shared Audio Pipeline (`pipeline/sync_short_core.py`):**
   - Auto-discover `*_vo_raw.*` in `remotion-engine/public/audio/<project>/` via `discover_raw_vo`.
   - Master VO via `master_short_vo`: `0.15s` lead-in padding (never clip first syllable), `75–80 Hz` high-pass, gentle `1.8:1` downward RMS compression, `-14.0 LUFS / -1.0 dBTP`, `48 kHz` stereo `pcm_s16le`.
-  - Align CPU `int8` Faster-Whisper (`device="cpu", compute_type="int8"`) via `transcribe_words_cpu` emitting `spokenWords` (`{ word, startFrame, endFrame, start, end }`) ready for `getActiveViseme`, normalized with `normalize_movie_nouns` and 100%-coverage verified captions via `build_verified_captions`.
-  - Shift eligible beat-transition risers/impacts earlier by `4–6f` via `apply_jcut_sfx_prelap` (J-cut pre-laps, clamped `>= 0`), and execute a sharp BGM drop (`~0.02`) immediately before the final twist.
+  - Align CPU `int8` Faster-Whisper (`device="cpu", compute_type="int8"`) via `transcribe_words_cpu` emitting `spokenWords` (`{ word, startFrame, endFrame, start, end }`) and pre-baked `viseme_timeline.json` (`build_viseme_timeline` / `word_to_viseme_sequence`), normalized with `normalize_movie_nouns` and 100%-coverage verified captions via `build_verified_captions`.
+  - Score multi-mood episodes & Shorts through `pipeline/bgm_director.py` (`mystery_pulse`, `lore_wonder`, `hero_march`, `dread_doom`, `combat_surge`, `twist_drop`) using drop-in `pipeline/bgm/<mood>/` overrides or deterministic NumPy/SciPy fallback beds, `crossfade` / J-cut `impact_cut` / `silence_drop` (`-26 dB`) transitions, dialogue-aware vocal-pocket EQ (`-5 dB`, `380–2800 Hz`) + speech ducking, and `audio_energy.json` consumed by `sampleAudioEnergy`.
+  - Shift eligible beat-transition risers/impacts earlier by `4–6f` via `apply_jcut_sfx_prelap` (J-cut pre-laps, clamped `>= 0`), and execute a sharp BGM drop (`~0.02` / `-26 dB`) immediately before the final twist.
   - Persist JSON outputs strictly as atomic UTF-8 without BOM via `write_json_utf8_no_bom`.
 
 ## 6. Companion Modules
 - `remotion-engine/src/explainer25d/puppets/noirMotionV2.tsx` — spring presets, follow-through lag, impact shake, snap punch, parallax depth factors, tapered limbs, `NoirGrainBoilOverlay`, `NoirRimVignette`, `NoirAmbientShadow`, `NoirActionSmearArc`.
-- `remotion-engine/src/explainer25d/puppets/noirShotKit.tsx` — `computeSteppedFrame`, `computeAnticipationEnvelope`, `solveTwoBoneIK`, 9-shape viseme engine (`NoirVisemeMouth`, `mapWordToVisemes`, `getActiveViseme`), `computeDynamicLightVector`, `NoirComicSplitPanel`, `NoirImpactFlash`, `NoirCitySilhouetteBackdrop`, `NoirCaptionScrim`, `NoirComicStamp`.
+- `remotion-engine/src/explainer25d/puppets/noirShotKit.tsx` — `computeSteppedFrame`, `computeAnticipationEnvelope`, `solveTwoBoneIK`, 9-shape viseme engine (`NoirVisemeMouth`, `mapWordToVisemes`, `getActiveViseme`, `lookupPrebakedViseme`), `AudioEnergyProfile` / `sampleAudioEnergy`, `computeDynamicLightVector`, `NoirComicSplitPanel`, `NoirImpactFlash`, `NoirCitySilhouetteBackdrop`, `NoirCaptionScrim`, `NoirComicStamp`.
 - `remotion-engine/src/explainer25d/puppets/NoirAnatomyKit.tsx` — `NoirSculptedHeadBase`, `NoirBroadTorso34`, `NoirArticulatedArmIK`, `NoirLayeredHairPack`.
-- `pipeline/sync_short_core.py` — shared Short VO discovery/mastering, CPU `int8` Whisper alignment, noun normalization, verified captions, J-cut SFX pre-laps, clean tail math, and BOM-free atomic JSON writes.
+- `remotion-engine/src/explainer25d/puppets/NoirStage16x9.tsx` — widescreen `1920x1080` 4-plane Graphic-Novel Noir stage (`NoirStage16x9`, `NoirSplitPanel16x9`, `NoirTriPanelStrip16x9` with staggered `computeAnticipationEnvelope` slams, audio-reactive rim spill, optional ghosted `SABLE EXPLAINS` watermark at `y = 50`).
+- `remotion-engine/src/explainer25d/puppets/AmbientWorldFX.tsx` — shared deterministic SVG micro-life VFX (`volumetric_rays`, `ember_drift`, `rain_streaks`, `ash_fall`, `smoke_plumes`, `cracked_lens`, `tactical_hud_rings`) supporting both `16:9` and `9:16` with `>= 180px` overscan.
+- `pipeline/sync_short_core.py` & `pipeline/bgm_director.py` — shared Short VO discovery/mastering, CPU `int8` Whisper alignment, `build_viseme_timeline` pre-bake, dynamic multi-mood BGM rendering + `audio_energy.json` telemetry, J-cut SFX pre-laps, clean tail math, and BOM-free atomic JSON writes.
+- `pipeline/prepare_episode.py` — long-form episode pipeline with automatic `viseme_timeline.json` export and optional `--bgm-timeline <json>` dynamic scoring hook.

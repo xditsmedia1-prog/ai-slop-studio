@@ -1,7 +1,7 @@
 ---
 name: flat-vector-puppet-studio
 description: Standalone pure-code SVG flat-vector puppet animation style for 100% faceless full-screen 9:16 Shorts (1080x1920) and 16:9 YouTube essays (1920x1080) using puppetCraft.ts and articulated joint rigs. Completely separate from dark comic cinematic-motion-bg, AI-keyframe rover-hybrid-25d, and agency talking-head daily-reel-pipeline.
-version: 1.1.0
+version: 1.2.0
 ---
 
 # Flat-Vector Puppet Studio Skill
@@ -40,7 +40,16 @@ Always reuse and extend the puppet core rather than reinventing ink or camera ma
    - **Continuous Shot Camera (`computeShotCamera`):** Every shot maintains continuous motion (`>= 2%` drift/creep) plus eased push-ins, pull-backs, or arcs whose velocity peaks around `~40%` of the move duration and settles onto key story words (zero static holds `> 3.5s`).
    - **Overshoot & Staggered Blinks:** Use `popOvershoot` (`0.72 -> 1.12 -> 0.96 -> 1.0`) for prop entrances and `isBlinking(frame, seed)` for 3-frame blinks every `~95–120` frames staggered per character.
 
-3. **Articulated Joint Rigs & Anti-Lego Anatomy Ban (`AnubisPuppetRig.tsx`, `MythologyCastRigs.tsx`, `BattleworldPuppetRigs.tsx` pattern):**
+3. **v2.0 Acting & Environment Parity (`PuppetActingKit.tsx`, `PuppetEnvironmentPack.tsx`, `AmbientWorldFX.tsx`):**
+   - **Strict Track Isolation:** Never import Track 1 Noir visual components (`NoirAnatomyKit`, `NoirStage16x9`, `NoirVisemeMouth`, etc.) into Track 2 cartoon rigs; preserve bright storybook palettes and `#241726` warm ink.
+   - **`PuppetActingKit.tsx`:**
+     - `computeEyeLeadState(frame, triggerFrame, fromGazeX, toGazeX, headTurnDeg)` — classic timing where eyes dart **3 frames before** the head turns, plus a `2–3f` delayed follow-through angle for hair/collars/capes.
+     - `<PuppetVisemeMouth />` — bright, bold 9-shape Preston Blair cartoon mouth (`X`, `A–H`) with 2-tone cel tongue/teeth and cheek squash-and-stretch on wide vowels (`D`/`E`); works directly with `getActiveViseme` and `O(log N)` `lookupPrebakedViseme`.
+     - `<PuppetArmIK />` — analytical 2-bone IK cartoon arm using rounded-joint seamless tapered sleeves, `1.8x–2.2x` heavier bottom-right `#241726` shadow ink, wrist cuff, and 4 hand poses (`"mitten" | "point" | "fist" | "grip"`).
+   - **`PuppetEnvironmentPack.tsx`:** 5 reusable, bright 3-plane (`0.55x / 1.0x / 1.35x`) pure-code SVG cartoon location sets supporting `16:9` (horizon `68–74%`) and `9:16` (horizon `72–76%`) with `>= 160px` overscan bleed and `overflow: "visible"`: `lab_bench`, `city_street`, `cosmic_rift`, `throne_hall`, `control_room`. Rotate `framingAngle` across `"wide" | "ots" | "low_angle" | "macro_prop"`.
+   - **`AmbientWorldFX.tsx`:** Shared composable deterministic SVG micro-life (`volumetric_rays`, `ember_drift`, `rain_streaks`, `ash_fall`, `smoke_plumes`, `cracked_lens`, `tactical_hud_rings`) tinted strictly to Track 2's bright scene palette.
+
+4. **Articulated Joint Rigs & Anti-Lego Anatomy Ban (`AnubisPuppetRig.tsx`, `MythologyCastRigs.tsx`, `BattleworldPuppetRigs.tsx` pattern):**
    - **NEVER ship "Playmobil rectangle + floating circle + straight-rod arm" rigs.** Every hero AND secondary character (`Sue / kids / background cast`) MUST implement:
      - **Tapered, sculpted torso & armor plating** + visible **shaded neck bridge/collar** (never perched marble heads on flat shoulders)
      - **Two-segment bent-elbow arms** (`shoulder -> upper arm -> bent elbow joint -> forearm -> wrist cuff -> thumb-and-mitten palm or knuckle-lined fist`) using unified bottom-right shadow ink (`1.8x–2.2x` heavier `#241726`) with zero elbow seams
@@ -64,7 +73,7 @@ Always reuse and extend the puppet core rather than reinventing ink or camera ma
 
 ## 4. Audio, Whisper Sync & `-14.0 LUFS` Mastering
 
-- Drive compositions with a strict Zod schema accepting optional `audioSrc`, `bgmSrc` (`bgmVolume ~ 0.16`), `sfxCues`, `beatFrames`, and `captions` so local TTS (`pipeline/local_tts.py`) + CPU `int8` Faster-Whisper word alignment drop directly into `--props` with zero scene geometry edits.
+- Drive compositions with a strict Zod schema accepting optional `audioSrc`, `bgmSrc` (`bgmVolume ~ 0.16`), `sfxCues`, `beatFrames`, `visemeSpans`, `energyProfile`, and `captions` so local TTS (`pipeline/local_tts.py`), CPU `int8` Faster-Whisper word alignment (`pipeline/sync_short_core.py`), and dynamic multi-mood BGM scoring (`pipeline/bgm_director.py`: `mystery_pulse`, `lore_wonder`, `hero_march`, `dread_doom`, `combat_surge`, `twist_drop` + `audio_energy.json` telemetry) drop directly into `--props` with zero scene geometry edits.
 - Master final audio through `pipeline/audio_master.py` targeting **`-14.0 LUFS` integrated loudness / `-1.0 dBTP` true peak**. Because Remotion's final AAC mix sums `audioSrc` + `bgmSrc` + `sfxCues` (which can push raw MP4 true peak slightly above `-1.0 dBTP`), always run an `ebur128=peak=true` verification pass on the rendered MP4 and apply an audio-only lossless-video `-c:v copy` 2-pass `loudnorm=I=-14.0:TP=-1.5:LRA=7` pass whenever raw true peak exceeds `-1.0 dBTP`.
 - **Canonical File & Asset Locations (`README.md`):** Place runtime audio/SFX ONLY inside `remotion-engine/public/audio/<project>/` (or `remotion-engine/public/sfx/`), reusable puppet modules in `remotion-engine/src/explainer25d/puppets/`, compositions in `remotion-engine/src/compositions/`, and rendered masters, QA stills (`output/<project>/qa/`), and `<project>_props.json` ONLY inside `output/<project>/`. Mirror any skill edits from `.agents/skills/<name>/SKILL.md` to `skill/<name>/SKILL.md`.
 
