@@ -64,17 +64,42 @@ class TestSyncDoomsdayShort(unittest.TestCase):
         self.assertEqual([w["word"] for w in repaired], ["one", "Stark", "he", "forgot", "to", "kill?"])
 
     def test_prepare_sfx_bank_copies_existing_assets(self) -> None:
-        with tempfile.TemporaryDirectory() as td:
-            orig_dir = sync_dd.DOOMSDAY_SFX_DIR
+        # Real tracked CC0 .ogg assets must remain present in git; _synth_*.wav files are gitignored.
+        tracked_rel_paths = [
+            "impact/fs-177242-cinematic-impact.ogg",
+            "glitch/kenney-interface-glitch-002.ogg",
+            "impact/fs-222517-dramatic-hit.ogg",
+            "impact/kenney-sci-lowfrequency-explosion-000.ogg",
+            "whoosh/fs-264777-swoosh.ogg",
+        ]
+        for rel in tracked_rel_paths:
+            self.assertTrue((sync_dd.PIPELINE_SFX_DIR / rel).exists(), rel)
+
+        all_rel_paths = tracked_rel_paths + [
+            "cinematic/_synth_force_lightning.wav",
+            "cinematic/_synth_mask_seal.wav",
+            "cinematic/_synth_podracer_pass.wav",
+        ]
+        with tempfile.TemporaryDirectory() as src_td, tempfile.TemporaryDirectory() as dst_td:
+            fake_src = Path(src_td)
+            for rel in all_rel_paths:
+                p = fake_src / rel
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_bytes(b"sfx")
+
+            orig_src = sync_dd.PIPELINE_SFX_DIR
+            orig_dst = sync_dd.DOOMSDAY_SFX_DIR
             try:
-                sync_dd.DOOMSDAY_SFX_DIR = Path(td)
+                sync_dd.PIPELINE_SFX_DIR = fake_src
+                sync_dd.DOOMSDAY_SFX_DIR = Path(dst_td)
                 rel_map = sync_dd.prepare_sfx_bank()
                 self.assertEqual(len(rel_map), 8)
                 for key, rel_path in rel_map.items():
                     self.assertTrue(rel_path.startswith("audio/doomsday_short/sfx/"), key)
-                    self.assertTrue((Path(td) / Path(rel_path).name).exists(), rel_path)
+                    self.assertTrue((Path(dst_td) / Path(rel_path).name).exists(), rel_path)
             finally:
-                sync_dd.DOOMSDAY_SFX_DIR = orig_dir
+                sync_dd.PIPELINE_SFX_DIR = orig_src
+                sync_dd.DOOMSDAY_SFX_DIR = orig_dst
 
 
 if __name__ == "__main__":

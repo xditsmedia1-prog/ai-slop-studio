@@ -32,8 +32,12 @@ class TestSyncIronManShort(unittest.TestCase):
             p_primary.write_bytes(b"wav")
             self.assertEqual(sync_im.discover_raw_vo([d1, d2, d3]), p_primary)
 
-        # Also verify the real primary file exists on disk
-        self.assertTrue(sync_im.discover_raw_vo().exists())
+        # Local raw VO is gitignored; validate it when present without breaking clean CI runners.
+        if any(
+            (sync_im.IRONMAN_AUDIO_DIR / f"ironman_vo_raw{ext}").exists()
+            for ext in (".wav", ".mp3", ".m4a")
+        ):
+            self.assertTrue(sync_im.discover_raw_vo().exists())
 
     def test_beat_boundaries_and_100_percent_whisper_coverage(self) -> None:
         sample_script = (
@@ -154,17 +158,42 @@ class TestSyncIronManShort(unittest.TestCase):
         self.assertIn("JR", flat_caps)
 
     def test_prepare_sfx_bank_copies_existing_assets(self) -> None:
-        with tempfile.TemporaryDirectory() as td:
-            orig_dir = sync_im.IRONMAN_SFX_DIR
+        # Real tracked CC0 .ogg assets must remain present in git; _synth_*.wav files are gitignored.
+        tracked_rel_paths = [
+            "impact/fs-177242-cinematic-impact.ogg",
+            "glitch/kenney-interface-glitch-002.ogg",
+            "impact/fs-222517-dramatic-hit.ogg",
+            "impact/kenney-sci-lowfrequency-explosion-000.ogg",
+            "whoosh/fs-264777-swoosh.ogg",
+        ]
+        for rel in tracked_rel_paths:
+            self.assertTrue((sync_im.PIPELINE_SFX_DIR / rel).exists(), rel)
+
+        all_rel_paths = tracked_rel_paths + [
+            "cinematic/_synth_podracer_pass.wav",
+            "cinematic/_synth_mask_seal.wav",
+            "cinematic/_synth_act_swell_dark.wav",
+        ]
+        with tempfile.TemporaryDirectory() as src_td, tempfile.TemporaryDirectory() as dst_td:
+            fake_src = Path(src_td)
+            for rel in all_rel_paths:
+                p = fake_src / rel
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_bytes(b"sfx")
+
+            orig_src = sync_im.PIPELINE_SFX_DIR
+            orig_dst = sync_im.IRONMAN_SFX_DIR
             try:
-                sync_im.IRONMAN_SFX_DIR = Path(td)
+                sync_im.PIPELINE_SFX_DIR = fake_src
+                sync_im.IRONMAN_SFX_DIR = Path(dst_td)
                 rel_map = sync_im.prepare_sfx_bank()
                 self.assertEqual(len(rel_map), 8)
                 for key, rel_path in rel_map.items():
                     self.assertTrue(rel_path.startswith("audio/doomsday_short_2/sfx/"), key)
-                    self.assertTrue((Path(td) / Path(rel_path).name).exists(), rel_path)
+                    self.assertTrue((Path(dst_td) / Path(rel_path).name).exists(), rel_path)
             finally:
-                sync_im.IRONMAN_SFX_DIR = orig_dir
+                sync_im.PIPELINE_SFX_DIR = orig_src
+                sync_im.IRONMAN_SFX_DIR = orig_dst
 
 
 if __name__ == "__main__":
