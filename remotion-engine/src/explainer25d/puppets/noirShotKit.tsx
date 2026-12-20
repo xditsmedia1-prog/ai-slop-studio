@@ -335,6 +335,77 @@ export function getActiveViseme(
   return "X";
 }
 
+/**
+ * O(log N) binary-search lookup over pre-baked sorted non-overlapping `VisemeSpan[]`
+ * emitted by `pipeline/sync_short_core.py` (`build_viseme_timeline`).
+ * Returns `"X"` outside active spans.
+ */
+export function lookupPrebakedViseme(
+  spans: readonly VisemeSpan[] | undefined,
+  frame: number,
+): VisemeId {
+  if (!spans || spans.length === 0 || !Number.isFinite(frame)) {
+    return "X";
+  }
+
+  let lo = 0;
+  let hi = spans.length - 1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    const span = spans[mid];
+    if (frame < span.startFrame) {
+      hi = mid - 1;
+    } else if (frame >= span.endFrame) {
+      lo = mid + 1;
+    } else {
+      return span.viseme;
+    }
+  }
+  return "X";
+}
+
+export interface AudioEnergyProfile {
+  fps: number;
+  totalFrames: number;
+  rms: readonly number[];
+  bass: readonly number[];
+  presence: readonly number[];
+  activeMoodByFrame?: readonly string[];
+}
+
+export interface AudioEnergySample {
+  rms: number;
+  bass: number;
+  presence: number;
+}
+
+/**
+ * Safe clamped `[0..1]` per-frame sampler for `audio_energy.json` emitted by
+ * `pipeline/bgm_director.py`. Falls back to `{ rms: 0, bass: 0, presence: 0 }`.
+ */
+export function sampleAudioEnergy(
+  profile: AudioEnergyProfile | undefined,
+  frame: number,
+): AudioEnergySample {
+  if (!profile || !Number.isFinite(frame)) {
+    return { rms: 0, bass: 0, presence: 0 };
+  }
+  const idx = Math.floor(frame);
+  if (idx < 0) {
+    return { rms: 0, bass: 0, presence: 0 };
+  }
+  const safeAt = (arr: readonly number[] | undefined): number => {
+    if (!arr || idx >= arr.length) return 0;
+    const v = arr[idx];
+    return Number.isFinite(v) ? clamp(v, 0, 1) : 0;
+  };
+  return {
+    rms: safeAt(profile.rms),
+    bass: safeAt(profile.bass),
+    presence: safeAt(profile.presence),
+  };
+}
+
 export type NoirMouthMood = "neutral" | "stern" | "furious" | "shocked" | "smirk";
 
 export interface NoirVisemeMouthProps {
