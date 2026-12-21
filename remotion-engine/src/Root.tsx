@@ -123,7 +123,22 @@ import {
   DoomsdayExplainedEssay,
   DOOMSDAY_EXPLAINED_TOTAL_FRAMES,
 } from "./compositions/doomsdayExplained/DoomsdayExplainedEssay";
-import { DoomsdayExplainedThumb } from "./compositions/doomsdayExplained/DoomsdayExplainedThumb";
+import {
+  DoomsdayExplainedThumb,
+  DoomsdayExplainedGodEmperorThumb,
+  DoomsdayExplainedCoverVertical,
+} from "./compositions/doomsdayExplained/DoomsdayExplainedThumb";
+import {
+  SpiderMan1127VerticalShort,
+  SPIDERMAN_1127_DEFAULT_PROPS,
+  calculateSpiderMan1127Metadata,
+  spiderMan1127VerticalShortSchema,
+} from "./compositions/spiderman1127Short/SpiderMan1127VerticalShort";
+import { SPIDERMAN_1127_TOTAL_FRAMES } from "./compositions/spiderman1127Short/timelineData";
+import {
+  SpiderMan1127CoverVertical,
+  SpiderMan1127Thumb16x9,
+} from "./compositions/spiderman1127Short/SpiderMan1127Thumb";
 import React from "react";
 import { Composition } from "remotion";
 import { MasterTalkingHead } from "./compositions/MasterTalkingHead";
@@ -616,6 +631,49 @@ export const Root: React.FC = () => (
       <Composition
         id="DoomsdayExplainedThumb"
         component={DoomsdayExplainedThumb}
+        width={1920}
+        height={1080}
+        fps={30}
+        durationInFrames={1}
+      />
+      <Composition
+        id="DoomsdayExplainedThumbGodEmperor"
+        component={DoomsdayExplainedGodEmperorThumb}
+        width={1920}
+        height={1080}
+        fps={30}
+        durationInFrames={1}
+      />
+      <Composition
+        id="DoomsdayExplainedCoverVertical"
+        component={DoomsdayExplainedCoverVertical}
+        width={1080}
+        height={1920}
+        fps={30}
+        durationInFrames={1}
+      />
+      <Composition
+        id="SpiderMan1127VerticalShort"
+        component={SpiderMan1127VerticalShort}
+        schema={spiderMan1127VerticalShortSchema}
+        width={1080}
+        height={1920}
+        fps={30}
+        durationInFrames={SPIDERMAN_1127_TOTAL_FRAMES}
+        defaultProps={SPIDERMAN_1127_DEFAULT_PROPS}
+        calculateMetadata={calculateSpiderMan1127Metadata}
+      />
+      <Composition
+        id="SpiderMan1127CoverVertical"
+        component={SpiderMan1127CoverVertical}
+        width={1080}
+        height={1920}
+        fps={30}
+        durationInFrames={1}
+      />
+      <Composition
+        id="SpiderMan1127Thumb16x9"
+        component={SpiderMan1127Thumb16x9}
         width={1920}
         height={1080}
         fps={30}
