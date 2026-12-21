@@ -1,66 +1,73 @@
 ---
 name: sound-design-director
-description: 4-stem cinema audio mastering architecture for anti-slop-studio using native SciPy STFT vocal "ears", dynamic vocal-pocket EQ, per-environment stereo ambience beds, CC0/cinematic/procedural foley cues, silence-before-impact cutouts, varied Act stingers, Climax major-key resolution, and EBU R128 loudness normalization.
+description: Cinema audio mastering and dynamic multi-mood scoring architecture (v3.0.0) locking pipeline/bgm_director.py, silence_drop twist beats, beat-locked SFX mix levels/counts, and pipeline/audio_master.py 4-stem STFT vocal-pocket EQ + EBU R128 normalization.
+version: 3.0.0
 ---
 
-# Sound Design Director (`pipeline/audio_master.py`)
+# Sound Design Director (`bgm_director.py` + `audio_master.py` v3.0.0)
 
-This skill documents the reusable **4-stem cinema audio mastering engine** in [`pipeline/audio_master.py`](../../pipeline/audio_master.py). It upgrades talking-head and narrative documentary videos to clean theatrical mixing while staying **100% backward compatible** with existing single-track talking-head CLI calls.
+This skill locks the two complementary audio engines in `anti-slop-studio`:
+- **`pipeline/bgm_director.py`** — dynamic multi-mood score generator for Track 1/2 faceless essays & Shorts (`bgm_dynamic_master.wav` + `audio_energy.json`).
+- **`pipeline/audio_master.py`** — 4-stem theatrical cinema mastering engine with SciPy STFT vocal "ears", dynamic vocal-pocket EQ, ambience beds, foley cues, and EBU R128 loudness normalization.
 
-## 1. The 4-Stem Bus Architecture
+---
+
+## 1. Dynamic Multi-Mood Scoring (`pipeline/bgm_director.py` — v3.0 Lock)
+- **Drop-In Priority:** Place copyright-safe `.wav`/`.mp3`/`.ogg` stems under `pipeline/bgm/<mood>/` (**highest priority**).
+- **Upgraded Deterministic Synth Fallback:** When a mood folder is empty, `synthesize_mood_stem()` renders rich 48 kHz stereo musical beds — **sub-brass additive swells + orchestral perfect fifths + heavy filtered war-drum pulses** (taiko sub + skin) for `dread_doom` / `combat_surge` / `hero_march`, never flat single-tone drones.
+- **6 Mood Buckets:** `mystery_pulse` (74 BPM), `lore_wonder` (68 BPM), `hero_march` (96 BPM), `dread_doom` (62 BPM), `combat_surge` (124 BPM), `twist_drop` (`-26 dB` floor).
+- **3 Transitions:** equal-power `crossfade`, J-cut `impact_cut` (manifest + onset aligned), and **`silence_drop`** (`-26 dB` drop, `~0.05` linear).
+- **Mandatory Outputs:** `bgm_dynamic_master.wav` (`48 kHz` stereo `pcm_s16le`) + BOM-free **`audio_energy.json`** driving `AmbientWorldFX` and rim-light pulses via `sampleAudioEnergy`.
+- **Mandatory `silence_drop` Beats:** Emit explicit **`silence_drop`** transitions right before **every major twist/reveal** and **final punchline** so dry narration lands alone before the score blooms back.
+
+```powershell
+py -3.14 pipeline/bgm_director.py `
+  --timeline output/<project>/bgm_timeline.json `
+  --vo remotion-engine/public/audio/<project>/<project>_master_vo.wav `
+  --out-wav remotion-engine/public/audio/<project>/bgm_dynamic_master.wav `
+  --out-energy remotion-engine/public/audio/<project>/audio_energy.json `
+  --fps 30
+```
+
+---
+
+## 2. Beat-Locked Transient SFX Mix Standards (v3.0 Lock)
+Verify every essay and Short cue array in automated unit tests:
+
+| Cue Category | Remotion Volume Range | Notes |
+| --- | --- | --- |
+| **Hero impacts, explosions, stabs, reveals** | **`0.34–0.46`** | Lock to exact impact/flash frame (`flashFrame`) |
+| **Whooshes, risers, ticks, clicks** | **`0.20–0.28`** | J-cut risers `4–6f` early (`apply_jcut_sfx_prelap`) |
+| **Hard Ceiling (Speech Clarity)** | **`<= 0.50` cap** | Protects **`-14.0 LUFS / -1.0 dBTP`** VO intelligibility |
+
+- **Minimum Cue Density:**
+  - **10+ min essays:** **`>= 45` cues** distributed across every act (no empty final acts).
+  - **45–60s Shorts:** **`>= 10` cues** aligned to whip cuts, reveals, and punchlines.
+- **Asset Verification:** Every referenced `cue.file` must exist under `remotion-engine/public/` with `0 <= cue.from < outroStart`.
+
+---
+
+## 3. 4-Stem Cinema Mastering (`pipeline/audio_master.py`)
 
 | Stem | Source | Signal Processing | Level / Target |
-|---|---|---|---|
-| **Stem 1 — Dialogue** | `--voice-source` WAV or video audio stream | `highpass_dialogue()` (75 Hz 4th-order Butterworth HPF) + SciPy STFT vocal presence analysis (`300–3400 Hz`) | Anchor stem (`-16.0 LUFS` master target) |
-| **Stem 2 — Environment Ambience** | `--props <json>` `shots[].environment` -> `pipeline/sfx/ambience/<env>.ogg\|wav\|mp3` or procedural bed | Band-shaped stereo room tone with `0.4s` equal-power crossfades on environment switches (`imperial_corridor`, `chancellor_office`, etc.) | `-28 dB` base bed, `-4 dB` speech duck |
-| **Stem 3 — Action & Foley SFX** | `--cues <json>` (`"file"`, `"gain_db"`, `"max_dur_s"`) | Resolves CC0 `pipeline/sfx/<relpath>`, drop-in `pipeline/sfx/cinematic/<name>.wav`, or cached `_synth_<name>.wav`; `30ms` linear fade-out | Cue-specific `-13 dB` to `-4 dB` |
-| **Stem 4 — BGM / Evolving Score** | `--music <file\|dir>` or `--cinematic-score` (`--ambient-drone` alias) | 65 Hz HPF (zero mud) + felt-piano motifs + `apply_vocal_pocket_eq()` + STFT speech ducking + silence drops + Climax major-key swell | `-20.5 dB` base score + warm highs |
+| --- | --- | --- | --- |
+| **Stem 1 — Dialogue** | `--voice-source` WAV or video audio | `highpass_dialogue()` (75 Hz 4th-order Butterworth HPF) + SciPy STFT vocal presence (`300–3400 Hz`) | Anchor stem (`-16.0 LUFS` documentary / `-14.0 LUFS` Shorts) |
+| **Stem 2 — Environment Ambience** | `--props <json>` `shots[].environment` -> `pipeline/sfx/ambience/<env>.ogg\|wav\|mp3` or synth bed | Band-shaped stereo room tone, `0.4s` equal-power crossfades | `-28 dB` base, `-4 dB` speech duck |
+| **Stem 3 — Action & Foley SFX** | `--cues <json>` (`file`, `gain_db`, `max_dur_s`) | CC0 `pipeline/sfx/`, drop-in `pipeline/sfx/cinematic/<name>.wav`, or cached `_synth_<name>.wav`; `30ms` fade-out | `-13 dB` to `-4 dB` |
+| **Stem 4 — BGM / Score** | `--music <file\|dir>` or `--cinematic-score` | `65 Hz` HPF + felt-piano motifs + `apply_vocal_pocket_eq()` + STFT speech ducking + silence drops + Climax major-key resolution | `-20.5 dB` base score |
 
-> **Mastering Gate:** Mixed stereo buffer is normalized via iterative FFmpeg `ebur128` two-pass measurement/adjustment to **`-16.0 LUFS`** with peaks clamped **`<= -4.0 dBFS`**.
-
----
-
-## 2. Dynamic Score Pacing Rules (10-Minute Narrative Mixing)
-
-1. **Zero Low-Mid Drone Fatigue:** Never run a flat, muddy sine drone for 10 minutes. Apply a `65 Hz` 3rd-order Butterworth high-pass filter, keep pad timbre light (`780 Hz` low-pass), and layer sparse moody felt-piano single-note/arpeggio motifs (`25ms` attack, `1.35` decay) synced to section harmony (`D minor -> Bb major7 -> C minor`).
-2. **Silence-Before-Impact Cutouts (`silenceDrop: true` / `type: "silence_drop"`):** Emit explicit `"silence_drop"` markers in `cues.json` at emotional gut-punch lines (e.g., `"He won half a ticket."`, `"Sit with that for a second."`, `"He listened."`, `"He heard medicine."`). `synthesize_cinematic_score()` smoothly dips the musical bed by **`-22 dB`** (to `~ -42 dB`) across `1.0s` so the dry voice lands alone before the score blooms back.
-3. **Varied Act Transition Stingers:** Never slam the exact same harsh bass boom on every Act card. Rotate nuanced transitions matching tone (`impact/fs-177242-cinematic-impact.ogg` on Cold Open, `cinematic/act_chime_warm.wav` on somber felt beats, `cinematic/act_swell_dark.wav` on dread beats, `cinematic/heartbeat_thump.wav` on panic Act turns).
-4. **Climax Major-Key Emotional Resolution:** Over the final redemption stretch (last `~28s`, when Luke tosses his green saber and chains break), modulate smoothly out of dark minor tension into a **warm, hopeful major-key resolution (`Eb major7 -> Ab major9 -> Bb`)**.
-
----
-
-## 3. SciPy STFT Vocal "Ears" & Dynamic Vocal-Pocket EQ
-
-1. **`compute_vocal_presence()`**: Uses `scipy.signal.stft` at `48 kHz` (`nperseg=1024`, `noverlap=512`), or optional lazy `librosa`, focused strictly on `300–3400 Hz` (50 ms attack / 280 ms release).
-2. **`apply_vocal_pocket_eq()`**: Splits music around `380–2800 Hz` via 4th-order Butterworth SOS filters and dynamically attenuates only the competing midrange pocket by `-5.0 dB` under active dialogue.
-
----
-
-## 4. Drop-In SFX & Procedural Foley Overrides (`pipeline/sfx/cinematic/`)
-
-`resolve_cinematic_foley()` checks real drop-in files under `pipeline/sfx/cinematic/` first (`EditAtlas/sfx` or `elevenlabs/skills`) before falling back to procedural synthesis cached as `_synth_<name>.wav`:
-- `cinematic/blaster_ricochet.wav` — downward plasma sweep + metallic zing ping
-- `cinematic/saber_ignite.wav` — plasma snap burst + detuned dual hum
-- `cinematic/iron_clank.wav` — heavy clank noise + inharmonic metallic modes
-- `cinematic/medical_pip.wav` — clean `1850 Hz` telemetry pip
-- `cinematic/force_lightning.wav` — high-voltage `1.2s` crackling arc bursts
-- `cinematic/mask_seal.wav` — pneumatic hiss + heavy metallic latch clunk (`0.9s`)
-- `cinematic/heartbeat_thump.wav` — deep double lub-dub chest pulse (`0.8s`)
-- `cinematic/bomb_tick.wav` — metallic proximity double-tick (`0.45s`)
-- `cinematic/podracer_pass.wav` — twin-turbine Doppler whoosh sweeping L->R (`0.95s`)
-- `cinematic/act_chime_warm.wav` & `cinematic/act_swell_dark.wav` — soft varied Act stingers
-
----
-
-## 5. CLI Usage & Cross-Skill Pluggability
+- **STFT Vocal "Ears" & Pocket EQ:** `compute_vocal_presence()` (`48 kHz`, `nperseg=1024`, `noverlap=512`, `300–3400 Hz`, 50 ms attack / 280 ms release); `apply_vocal_pocket_eq()` carves `-5.0 dB` at `380–2800 Hz` under active speech.
+- **Varied Act Stingers:** Rotate tone-matched stingers (`impact/fs-177242-cinematic-impact.ogg`, `cinematic/act_chime_warm.wav`, `cinematic/act_swell_dark.wav`, `cinematic/heartbeat_thump.wav`) — never repeat the same harsh boom on every Act card.
+- **Climax Major-Key Resolution:** For redemption finales, smoothly modulate minor tension to warm major resolution (`Eb major7 → Ab major9 → Bb`).
+- **Two-Pass Loudness Gate:** Iterative FFmpeg `ebur128` normalization to target LUFS (`-16.0 LUFS` / `<= -4.0 dBFS` documentary master; `-14.0 LUFS` / `-1.0 dBTP` Shorts VO).
 
 ```powershell
 py -3.14 pipeline/audio_master.py `
-  --video output/vader_case_study/vader_3d_FULL_raw.mp4 `
-  --voice-source output/vader_case_study/vader_vo_master.wav `
-  --cues output/vader_case_study/cues.json `
-  --props output/vader_case_study/vader_3d_props.json `
+  --video output/<project>/<raw>.mp4 `
+  --voice-source output/<project>/<vo_master>.wav `
+  --cues output/<project>/cues.json `
+  --props output/<project>/props.json `
   --cinematic-score `
-  --out output/vader_case_study/vader_3d_FULL_MASTER.mp4 `
+  --out output/<project>/<master>.mp4 `
   --target-lufs -16.0
 ```
