@@ -10,9 +10,10 @@ Apply to **100% faceless full-screen** `16:9` lore essays (`DoomsdayExplainedEss
 
 ---
 
-## 1. High-Contrast 3-Element Thumbnails (Ban Dark-on-Dark `1.8%` CTR Mud)
-- **3-Element Rule:** (1) luminous, high-contrast backdrop separation (amber, emerald, or bright editorial color key), (2) one dominant rim-lit subject silhouette/face-off, (3) one focal prop or `<= 3`-word hook badge. Zero watermark on thumbnails; keep `16:9` bottom-right duration corner (`x >= 1620, y >= 900`) clean.
-- **Mandatory `320x180` Readability Gate:** Always inspect a **`320x180` downscaled preview** beside full-res stills. Reject and boost luminance contrast if silhouette, prop, or badge blurs into the background.
+## 1. High-Contrast Dual-Aspect Quality Thumbnails (Ban Flat Sunburst Mud)
+- **Mandatory Both Aspects on Every Video:** Ship and save **both** a **`16:9` landscape** thumbnail (`output/<project>/<project>_thumb_16x9.png`, `1920x1080`) **and** a **`9:16` vertical** cover (`output/<project>/<project>_cover_9x16.png`, `1080x1920`) for every essay and Short.
+- **3-Element Atmospheric Standard:** (1) rich atmospheric painted/depth-lit backdrop (fractured planets, lightning, volumetric glow, or environmental depth — prefer `GOD EMPEROR` ensemble/lineup or atmospheric storytelling framing over bare flat sunburst stripes), (2) dominant rim-lit subject silhouette or zero-overlap cast lineup, (3) bold `<= 3`-word hook headline. Zero watermark on thumbnails; keep `16:9` bottom-right duration corner (`x >= 1620, y >= 900`) clean and keep `9:16` critical elements inside the Instagram `3:4` center grid crop (`y = 240..1680`).
+- **Mandatory `320px` Readability Gate:** Always inspect a **`320x180` (`16:9`) / `320x569` (`9:16`) downscaled preview** beside full-res stills (plus `3:4` crop check on `9:16`). Reject and refine any overlap, clipping, or low-contrast silhouette.
 
 ## 2. Title & `.srt` Packaging Standards
 - **Titles Strictly `< 55` Characters:** Front-load concrete stakes so mobile/browse views never truncate.
