@@ -1,0 +1,2766 @@
+{
+  "episode": "spiderman_1127_short",
+  "fps": 30,
+  "masterAudio": "audio/spiderman_1127_short/spiderman_1127_short_master_vo.wav",
+  "introSec": 0.15,
+  "actGapSec": 0.65,
+  "outroSec": 0.4,
+  "outroStartSec": 44.128,
+  "outroStartFrame": 1324,
+  "totalDurationSec": 44.528,
+  "totalFrames30fps": 1336,
+  "loudness": {
+    "integratedLufs": -14.0,
+    "truePeakDbtp": -1.1
+  },
+  "acts": [
+    {
+      "act": 1,
+      "id": "01_short_vo",
+      "file": "01_short_vo.wav",
+      "rawDurationSec": 44.03,
+      "durationSec": 43.978,
+      "startSec": 0.15,
+      "endSec": 44.128,
+      "startFrame": 4,
+      "endFrame": 1324,
+      "durationInFrames": 1320
+    }
+  ],
+  "segments": [
+    {
+      "start": 0.0,
+      "end": 5.94,
+      "startFrame": 0,
+      "endFrame": 178,
+      "text": "Wait, if Tobey Maguire's Spider-Man already lives on Earth 96283, then who is wearing this"
+    },
+    {
+      "start": 5.94,
+      "end": 12.04,
+      "startFrame": 178,
+      "endFrame": 361,
+      "text": "metallic suit on Earth 1127? Look closely at the skyline behind him. The marquee doesn't say"
+    },
+    {
+      "start": 12.04,
+      "end": 17.64,
+      "startFrame": 361,
+      "endFrame": 529,
+      "text": "daily bugle. It says weekly bugle. Goblin gliders are tearing through a burning New York, and this"
+    },
+    {
+      "start": 17.64,
+      "end": 22.52,
+      "startFrame": 529,
+      "endFrame": 676,
+      "text": "Peter Parker isn't wearing cloth. He's armored for war. Because when the spell healed his villains,"
+    },
+    {
+      "start": 22.9,
+      "end": 27.02,
+      "startFrame": 687,
+      "endFrame": 811,
+      "text": "it didn't erase the original timeline. It split reality into two branches."
+    },
+    {
+      "start": 27.58,
+      "end": 33.48,
+      "startFrame": 827,
+      "endFrame": 1004,
+      "text": "Earth 96283 moved on in peace. Earth 127 was left behind to rot in an incursion,"
+    },
+    {
+      "start": 33.84,
+      "end": 38.08,
+      "startFrame": 1015,
+      "endFrame": 1142,
+      "text": "until Dr. Doom came collecting survivors for battle world. And the terrifying part?"
+    },
+    {
+      "start": 38.58,
+      "end": 42.34,
+      "startFrame": 1157,
+      "endFrame": 1270,
+      "text": "This isn't even the only Peter Parker Doom locked in his vault. Watch the full"
+    },
+    {
+      "start": 42.34,
+      "end": 44.04,
+      "startFrame": 1270,
+      "endFrame": 1321,
+      "text": "Avengers Doomsday Breakdown linked below."
+    }
+  ],
+  "words": [
+    {
+      "word": "Wait,",
+      "start": 0.0,
+      "end": 0.26,
+      "startFrame": 0,
+      "endFrame": 8
+    },
+    {
+      "word": "if",
+      "start": 0.78,
+      "end": 0.94,
+      "startFrame": 23,
+      "endFrame": 28
+    },
+    {
+      "word": "Tobey",
+      "start": 0.94,
+      "end": 1.24,
+      "startFrame": 28,
+      "endFrame": 37
+    },
+    {
+      "word": "Maguire's",
+      "start": 1.24,
+      "end": 1.72,
+      "startFrame": 37,
+      "endFrame": 52
+    },
+    {
+      "word": "Spider",
+      "start": 1.72,
+      "end": 1.92,
+      "startFrame": 52,
+      "endFrame": 58
+    },
+    {
+      "word": "-Man",
+      "start": 1.92,
+      "end": 2.2,
+      "startFrame": 58,
+      "endFrame": 66
+    },
+    {
+      "word": "already",
+      "start": 2.2,
+      "end": 2.58,
+      "startFrame": 66,
+      "endFrame": 77
+    },
+    {
+      "word": "lives",
+      "start": 2.58,
+      "end": 2.88,
+      "startFrame": 77,
+      "endFrame": 86
+    },
+    {
+      "word": "on",
+      "start": 2.88,
+      "end": 3.06,
+      "startFrame": 86,
+      "endFrame": 92
+    },
+    {
+      "word": "Earth",
+      "start": 3.06,
+      "end": 3.26,
+      "startFrame": 92,
+      "endFrame": 98
+    },
+    {
+      "word": "96283,",
+      "start": 3.26,
+      "end": 4.12,
+      "startFrame": 98,
+      "endFrame": 124
+    },
+    {
+      "word": "then",
+      "start": 4.72,
+      "end": 4.8,
+      "startFrame": 142,
+      "endFrame": 144
+    },
+    {
+      "word": "who",
+      "start": 4.8,
+      "end": 5.12,
+      "startFrame": 144,
+      "endFrame": 154
+    },
+    {
+      "word": "is",
+      "start": 5.12,
+      "end": 5.4,
+      "startFrame": 154,
+      "endFrame": 162
+    },
+    {
+      "word": "wearing",
+      "start": 5.4,
+      "end": 5.72,
+      "startFrame": 162,
+      "endFrame": 172
+    },
+    {
+      "word": "this",
+      "start": 5.72,
+      "end": 5.94,
+      "startFrame": 172,
+      "endFrame": 178
+    },
+    {
+      "word": "metallic",
+      "start": 5.94,
+      "end": 6.28,
+      "startFrame": 178,
+      "endFrame": 188
+    },
+    {
+      "word": "suit",
+      "start": 6.28,
+      "end": 6.82,
+      "startFrame": 188,
+      "endFrame": 205
+    },
+    {
+      "word": "on",
+      "start": 6.82,
+      "end": 7.04,
+      "startFrame": 205,
+      "endFrame": 211
+    },
+    {
+      "word": "Earth",
+      "start": 7.04,
+      "end": 7.32,
+      "startFrame": 211,
+      "endFrame": 220
+    },
+    {
+      "word": "1127?",
+      "start": 7.32,
+      "end": 8.34,
+      "startFrame": 220,
+      "endFrame": 250
+    },
+    {
+      "word": "Look",
+      "start": 8.8,
+      "end": 9.0,
+      "startFrame": 264,
+      "endFrame": 270
+    },
+    {
+      "word": "closely",
+      "start": 9.0,
+      "end": 9.32,
+      "startFrame": 270,
+      "endFrame": 280
+    },
+    {
+      "word": "at",
+      "start": 9.32,
+      "end": 9.66,
+      "startFrame": 280,
+      "endFrame": 290
+    },
+    {
+      "word": "the",
+      "start": 9.66,
+      "end": 9.76,
+      "startFrame": 290,
+      "endFrame": 293
+    },
+    {
+      "word": "skyline",
+      "start": 9.76,
+      "end": 10.06,
+      "startFrame": 293,
+      "endFrame": 302
+    },
+    {
+      "word": "behind",
+      "start": 10.06,
+      "end": 10.54,
+      "startFrame": 302,
+      "endFrame": 316
+    },
+    {
+      "word": "him.",
+      "start": 10.54,
+      "end": 10.76,
+      "startFrame": 316,
+      "endFrame": 323
+    },
+    {
+      "word": "The",
+      "start": 11.14,
+      "end": 11.16,
+      "startFrame": 334,
+      "endFrame": 335
+    },
+    {
+      "word": "marquee",
+      "start": 11.16,
+      "end": 11.34,
+      "startFrame": 335,
+      "endFrame": 340
+    },
+    {
+      "word": "doesn't",
+      "start": 11.34,
+      "end": 11.86,
+      "startFrame": 340,
+      "endFrame": 356
+    },
+    {
+      "word": "say",
+      "start": 11.86,
+      "end": 12.04,
+      "startFrame": 356,
+      "endFrame": 361
+    },
+    {
+      "word": "daily",
+      "start": 12.04,
+      "end": 12.36,
+      "startFrame": 361,
+      "endFrame": 371
+    },
+    {
+      "word": "bugle.",
+      "start": 12.36,
+      "end": 12.88,
+      "startFrame": 371,
+      "endFrame": 386
+    },
+    {
+      "word": "It",
+      "start": 13.26,
+      "end": 13.28,
+      "startFrame": 398,
+      "endFrame": 398
+    },
+    {
+      "word": "says",
+      "start": 13.28,
+      "end": 13.5,
+      "startFrame": 398,
+      "endFrame": 405
+    },
+    {
+      "word": "weekly",
+      "start": 13.5,
+      "end": 13.82,
+      "startFrame": 405,
+      "endFrame": 415
+    },
+    {
+      "word": "bugle.",
+      "start": 13.82,
+      "end": 14.5,
+      "startFrame": 415,
+      "endFrame": 435
+    },
+    {
+      "word": "Goblin",
+      "start": 14.84,
+      "end": 14.98,
+      "startFrame": 445,
+      "endFrame": 449
+    },
+    {
+      "word": "gliders",
+      "start": 14.98,
+      "end": 15.42,
+      "startFrame": 449,
+      "endFrame": 463
+    },
+    {
+      "word": "are",
+      "start": 15.42,
+      "end": 15.62,
+      "startFrame": 463,
+      "endFrame": 469
+    },
+    {
+      "word": "tearing",
+      "start": 15.62,
+      "end": 15.92,
+      "startFrame": 469,
+      "endFrame": 478
+    },
+    {
+      "word": "through",
+      "start": 15.92,
+      "end": 16.28,
+      "startFrame": 478,
+      "endFrame": 488
+    },
+    {
+      "word": "a",
+      "start": 16.28,
+      "end": 16.42,
+      "startFrame": 488,
+      "endFrame": 493
+    },
+    {
+      "word": "burning",
+      "start": 16.42,
+      "end": 16.72,
+      "startFrame": 493,
+      "endFrame": 502
+    },
+    {
+      "word": "New",
+      "start": 16.72,
+      "end": 17.0,
+      "startFrame": 502,
+      "endFrame": 510
+    },
+    {
+      "word": "York,",
+      "start": 17.0,
+      "end": 17.26,
+      "startFrame": 510,
+      "endFrame": 518
+    },
+    {
+      "word": "and",
+      "start": 17.42,
+      "end": 17.48,
+      "startFrame": 523,
+      "endFrame": 524
+    },
+    {
+      "word": "this",
+      "start": 17.48,
+      "end": 17.64,
+      "startFrame": 524,
+      "endFrame": 529
+    },
+    {
+      "word": "Peter",
+      "start": 17.64,
+      "end": 17.84,
+      "startFrame": 529,
+      "endFrame": 535
+    },
+    {
+      "word": "Parker",
+      "start": 17.84,
+      "end": 18.12,
+      "startFrame": 535,
+      "endFrame": 544
+    },
+    {
+      "word": "isn't",
+      "start": 18.12,
+      "end": 18.6,
+      "startFrame": 544,
+      "endFrame": 558
+    },
+    {
+      "word": "wearing",
+      "start": 18.6,
+      "end": 18.8,
+      "startFrame": 558,
+      "endFrame": 564
+    },
+    {
+      "word": "cloth.",
+      "start": 18.8,
+      "end": 19.04,
+      "startFrame": 564,
+      "endFrame": 571
+    },
+    {
+      "word": "He's",
+      "start": 19.54,
+      "end": 19.72,
+      "startFrame": 586,
+      "endFrame": 592
+    },
+    {
+      "word": "armored",
+      "start": 19.72,
+      "end": 19.96,
+      "startFrame": 592,
+      "endFrame": 599
+    },
+    {
+      "word": "for",
+      "start": 19.96,
+      "end": 20.28,
+      "startFrame": 599,
+      "endFrame": 608
+    },
+    {
+      "word": "war.",
+      "start": 20.28,
+      "end": 20.54,
+      "startFrame": 608,
+      "endFrame": 616
+    },
+    {
+      "word": "Because",
+      "start": 20.96,
+      "end": 21.14,
+      "startFrame": 629,
+      "endFrame": 634
+    },
+    {
+      "word": "when",
+      "start": 21.14,
+      "end": 21.42,
+      "startFrame": 634,
+      "endFrame": 643
+    },
+    {
+      "word": "the",
+      "start": 21.42,
+      "end": 21.54,
+      "startFrame": 643,
+      "endFrame": 646
+    },
+    {
+      "word": "spell",
+      "start": 21.54,
+      "end": 21.76,
+      "startFrame": 646,
+      "endFrame": 653
+    },
+    {
+      "word": "healed",
+      "start": 21.76,
+      "end": 22.1,
+      "startFrame": 653,
+      "endFrame": 663
+    },
+    {
+      "word": "his",
+      "start": 22.1,
+      "end": 22.32,
+      "startFrame": 663,
+      "endFrame": 670
+    },
+    {
+      "word": "villains,",
+      "start": 22.32,
+      "end": 22.52,
+      "startFrame": 670,
+      "endFrame": 676
+    },
+    {
+      "word": "it",
+      "start": 22.9,
+      "end": 23.04,
+      "startFrame": 687,
+      "endFrame": 691
+    },
+    {
+      "word": "didn't",
+      "start": 23.04,
+      "end": 23.34,
+      "startFrame": 691,
+      "endFrame": 700
+    },
+    {
+      "word": "erase",
+      "start": 23.34,
+      "end": 23.58,
+      "startFrame": 700,
+      "endFrame": 707
+    },
+    {
+      "word": "the",
+      "start": 23.58,
+      "end": 23.84,
+      "startFrame": 707,
+      "endFrame": 715
+    },
+    {
+      "word": "original",
+      "start": 23.84,
+      "end": 24.02,
+      "startFrame": 715,
+      "endFrame": 721
+    },
+    {
+      "word": "timeline.",
+      "start": 24.02,
+      "end": 24.48,
+      "startFrame": 721,
+      "endFrame": 734
+    },
+    {
+      "word": "It",
+      "start": 25.0,
+      "end": 25.1,
+      "startFrame": 750,
+      "endFrame": 753
+    },
+    {
+      "word": "split",
+      "start": 25.1,
+      "end": 25.38,
+      "startFrame": 753,
+      "endFrame": 761
+    },
+    {
+      "word": "reality",
+      "start": 25.38,
+      "end": 25.68,
+      "startFrame": 761,
+      "endFrame": 770
+    },
+    {
+      "word": "into",
+      "start": 25.68,
+      "end": 26.2,
+      "startFrame": 770,
+      "endFrame": 786
+    },
+    {
+      "word": "two",
+      "start": 26.2,
+      "end": 26.52,
+      "startFrame": 786,
+      "endFrame": 796
+    },
+    {
+      "word": "branches.",
+      "start": 26.52,
+      "end": 27.02,
+      "startFrame": 796,
+      "endFrame": 811
+    },
+    {
+      "word": "Earth",
+      "start": 27.52,
+      "end": 27.8,
+      "startFrame": 826,
+      "endFrame": 834
+    },
+    {
+      "word": "96283",
+      "start": 27.8,
+      "end": 28.56,
+      "startFrame": 834,
+      "endFrame": 857
+    },
+    {
+      "word": "moved",
+      "start": 28.56,
+      "end": 29.08,
+      "startFrame": 857,
+      "endFrame": 872
+    },
+    {
+      "word": "on",
+      "start": 29.08,
+      "end": 29.36,
+      "startFrame": 872,
+      "endFrame": 881
+    },
+    {
+      "word": "in",
+      "start": 29.36,
+      "end": 29.56,
+      "startFrame": 881,
+      "endFrame": 887
+    },
+    {
+      "word": "peace.",
+      "start": 29.56,
+      "end": 29.78,
+      "startFrame": 887,
+      "endFrame": 893
+    },
+    {
+      "word": "Earth",
+      "start": 30.4,
+      "end": 30.56,
+      "startFrame": 912,
+      "endFrame": 917
+    },
+    {
+      "word": "127",
+      "start": 30.56,
+      "end": 30.74,
+      "startFrame": 917,
+      "endFrame": 922
+    },
+    {
+      "word": "was",
+      "start": 30.74,
+      "end": 31.56,
+      "startFrame": 922,
+      "endFrame": 947
+    },
+    {
+      "word": "left",
+      "start": 31.56,
+      "end": 31.78,
+      "startFrame": 947,
+      "endFrame": 953
+    },
+    {
+      "word": "behind",
+      "start": 31.78,
+      "end": 32.22,
+      "startFrame": 953,
+      "endFrame": 967
+    },
+    {
+      "word": "to",
+      "start": 32.22,
+      "end": 32.4,
+      "startFrame": 967,
+      "endFrame": 972
+    },
+    {
+      "word": "rot",
+      "start": 32.4,
+      "end": 32.66,
+      "startFrame": 972,
+      "endFrame": 980
+    },
+    {
+      "word": "in",
+      "start": 32.66,
+      "end": 32.9,
+      "startFrame": 980,
+      "endFrame": 987
+    },
+    {
+      "word": "an",
+      "start": 32.9,
+      "end": 33.0,
+      "startFrame": 987,
+      "endFrame": 990
+    },
+    {
+      "word": "incursion,",
+      "start": 33.0,
+      "end": 33.48,
+      "startFrame": 990,
+      "endFrame": 1004
+    },
+    {
+      "word": "until",
+      "start": 33.84,
+      "end": 34.06,
+      "startFrame": 1015,
+      "endFrame": 1022
+    },
+    {
+      "word": "Dr.",
+      "start": 34.06,
+      "end": 34.4,
+      "startFrame": 1022,
+      "endFrame": 1032
+    },
+    {
+      "word": "Doom",
+      "start": 34.64,
+      "end": 34.64,
+      "startFrame": 1039,
+      "endFrame": 1039
+    },
+    {
+      "word": "came",
+      "start": 34.64,
+      "end": 34.94,
+      "startFrame": 1039,
+      "endFrame": 1048
+    },
+    {
+      "word": "collecting",
+      "start": 34.94,
+      "end": 35.26,
+      "startFrame": 1048,
+      "endFrame": 1058
+    },
+    {
+      "word": "survivors",
+      "start": 35.26,
+      "end": 35.56,
+      "startFrame": 1058,
+      "endFrame": 1067
+    },
+    {
+      "word": "for",
+      "start": 35.56,
+      "end": 36.1,
+      "startFrame": 1067,
+      "endFrame": 1083
+    },
+    {
+      "word": "battle",
+      "start": 36.1,
+      "end": 36.34,
+      "startFrame": 1083,
+      "endFrame": 1090
+    },
+    {
+      "word": "world.",
+      "start": 36.34,
+      "end": 36.54,
+      "startFrame": 1090,
+      "endFrame": 1096
+    },
+    {
+      "word": "And",
+      "start": 37.06,
+      "end": 37.22,
+      "startFrame": 1112,
+      "endFrame": 1117
+    },
+    {
+      "word": "the",
+      "start": 37.22,
+      "end": 37.3,
+      "startFrame": 1117,
+      "endFrame": 1119
+    },
+    {
+      "word": "terrifying",
+      "start": 37.3,
+      "end": 37.6,
+      "startFrame": 1119,
+      "endFrame": 1128
+    },
+    {
+      "word": "part?",
+      "start": 37.6,
+      "end": 38.08,
+      "startFrame": 1128,
+      "endFrame": 1142
+    },
+    {
+      "word": "This",
+      "start": 38.58,
+      "end": 38.64,
+      "startFrame": 1157,
+      "endFrame": 1159
+    },
+    {
+      "word": "isn't",
+      "start": 38.64,
+      "end": 38.98,
+      "startFrame": 1159,
+      "endFrame": 1169
+    },
+    {
+      "word": "even",
+      "start": 38.98,
+      "end": 39.18,
+      "startFrame": 1169,
+      "endFrame": 1175
+    },
+    {
+      "word": "the",
+      "start": 39.18,
+      "end": 39.28,
+      "startFrame": 1175,
+      "endFrame": 1178
+    },
+    {
+      "word": "only",
+      "start": 39.28,
+      "end": 39.54,
+      "startFrame": 1178,
+      "endFrame": 1186
+    },
+    {
+      "word": "Peter",
+      "start": 39.54,
+      "end": 39.92,
+      "startFrame": 1186,
+      "endFrame": 1198
+    },
+    {
+      "word": "Parker",
+      "start": 39.92,
+      "end": 40.22,
+      "startFrame": 1198,
+      "endFrame": 1207
+    },
+    {
+      "word": "Doom",
+      "start": 40.22,
+      "end": 40.62,
+      "startFrame": 1207,
+      "endFrame": 1219
+    },
+    {
+      "word": "locked",
+      "start": 40.62,
+      "end": 40.88,
+      "startFrame": 1219,
+      "endFrame": 1226
+    },
+    {
+      "word": "in",
+      "start": 40.88,
+      "end": 41.12,
+      "startFrame": 1226,
+      "endFrame": 1234
+    },
+    {
+      "word": "his",
+      "start": 41.12,
+      "end": 41.24,
+      "startFrame": 1234,
+      "endFrame": 1237
+    },
+    {
+      "word": "vault.",
+      "start": 41.24,
+      "end": 41.48,
+      "startFrame": 1237,
+      "endFrame": 1244
+    },
+    {
+      "word": "Watch",
+      "start": 41.9,
+      "end": 42.0,
+      "startFrame": 1257,
+      "endFrame": 1260
+    },
+    {
+      "word": "the",
+      "start": 42.0,
+      "end": 42.18,
+      "startFrame": 1260,
+      "endFrame": 1265
+    },
+    {
+      "word": "full",
+      "start": 42.18,
+      "end": 42.34,
+      "startFrame": 1265,
+      "endFrame": 1270
+    },
+    {
+      "word": "Avengers",
+      "start": 42.34,
+      "end": 42.62,
+      "startFrame": 1270,
+      "endFrame": 1279
+    },
+    {
+      "word": "Doomsday",
+      "start": 42.62,
+      "end": 42.94,
+      "startFrame": 1279,
+      "endFrame": 1288
+    },
+    {
+      "word": "Breakdown",
+      "start": 42.94,
+      "end": 43.54,
+      "startFrame": 1288,
+      "endFrame": 1306
+    },
+    {
+      "word": "linked",
+      "start": 43.54,
+      "end": 43.72,
+      "startFrame": 1306,
+      "endFrame": 1312
+    },
+    {
+      "word": "below.",
+      "start": 43.72,
+      "end": 44.04,
+      "startFrame": 1312,
+      "endFrame": 1321
+    }
+  ],
+  "visemeSpans": [
+    {
+      "viseme": "F",
+      "startFrame": 0,
+      "endFrame": 3
+    },
+    {
+      "viseme": "D",
+      "startFrame": 3,
+      "endFrame": 5
+    },
+    {
+      "viseme": "B",
+      "startFrame": 5,
+      "endFrame": 7
+    },
+    {
+      "viseme": "B",
+      "startFrame": 22,
+      "endFrame": 25
+    },
+    {
+      "viseme": "G",
+      "startFrame": 25,
+      "endFrame": 27
+    },
+    {
+      "viseme": "B",
+      "startFrame": 27,
+      "endFrame": 30
+    },
+    {
+      "viseme": "E",
+      "startFrame": 30,
+      "endFrame": 32
+    },
+    {
+      "viseme": "A",
+      "startFrame": 32,
+      "endFrame": 34
+    },
+    {
+      "viseme": "C",
+      "startFrame": 34,
+      "endFrame": 36
+    },
+    {
+      "viseme": "A",
+      "startFrame": 36,
+      "endFrame": 39
+    },
+    {
+      "viseme": "D",
+      "startFrame": 39,
+      "endFrame": 41
+    },
+    {
+      "viseme": "B",
+      "startFrame": 41,
+      "endFrame": 43
+    },
+    {
+      "viseme": "F",
+      "startFrame": 43,
+      "endFrame": 45
+    },
+    {
+      "viseme": "B",
+      "startFrame": 45,
+      "endFrame": 47
+    },
+    {
+      "viseme": "C",
+      "startFrame": 47,
+      "endFrame": 49
+    },
+    {
+      "viseme": "B",
+      "startFrame": 49,
+      "endFrame": 51
+    },
+    {
+      "viseme": "B",
+      "startFrame": 51,
+      "endFrame": 53
+    },
+    {
+      "viseme": "A",
+      "startFrame": 53,
+      "endFrame": 55
+    },
+    {
+      "viseme": "C",
+      "startFrame": 55,
+      "endFrame": 57
+    },
+    {
+      "viseme": "A",
+      "startFrame": 57,
+      "endFrame": 60
+    },
+    {
+      "viseme": "D",
+      "startFrame": 60,
+      "endFrame": 63
+    },
+    {
+      "viseme": "B",
+      "startFrame": 63,
+      "endFrame": 65
+    },
+    {
+      "viseme": "D",
+      "startFrame": 65,
+      "endFrame": 68
+    },
+    {
+      "viseme": "H",
+      "startFrame": 68,
+      "endFrame": 70
+    },
+    {
+      "viseme": "B",
+      "startFrame": 70,
+      "endFrame": 72
+    },
+    {
+      "viseme": "C",
+      "startFrame": 72,
+      "endFrame": 74
+    },
+    {
+      "viseme": "B",
+      "startFrame": 74,
+      "endFrame": 76
+    },
+    {
+      "viseme": "H",
+      "startFrame": 76,
+      "endFrame": 79
+    },
+    {
+      "viseme": "B",
+      "startFrame": 79,
+      "endFrame": 81
+    },
+    {
+      "viseme": "G",
+      "startFrame": 81,
+      "endFrame": 83
+    },
+    {
+      "viseme": "C",
+      "startFrame": 83,
+      "endFrame": 85
+    },
+    {
+      "viseme": "E",
+      "startFrame": 85,
+      "endFrame": 88
+    },
+    {
+      "viseme": "B",
+      "startFrame": 88,
+      "endFrame": 91
+    },
+    {
+      "viseme": "C",
+      "startFrame": 91,
+      "endFrame": 93
+    },
+    {
+      "viseme": "B",
+      "startFrame": 93,
+      "endFrame": 95
+    },
+    {
+      "viseme": "H",
+      "startFrame": 95,
+      "endFrame": 97
+    },
+    {
+      "viseme": "X",
+      "startFrame": 97,
+      "endFrame": 123
+    },
+    {
+      "viseme": "H",
+      "startFrame": 141,
+      "endFrame": 143
+    },
+    {
+      "viseme": "F",
+      "startFrame": 143,
+      "endFrame": 147
+    },
+    {
+      "viseme": "B",
+      "startFrame": 147,
+      "endFrame": 150
+    },
+    {
+      "viseme": "E",
+      "startFrame": 150,
+      "endFrame": 153
+    },
+    {
+      "viseme": "B",
+      "startFrame": 153,
+      "endFrame": 161
+    },
+    {
+      "viseme": "F",
+      "startFrame": 161,
+      "endFrame": 165
+    },
+    {
+      "viseme": "C",
+      "startFrame": 165,
+      "endFrame": 168
+    },
+    {
+      "viseme": "B",
+      "startFrame": 168,
+      "endFrame": 171
+    },
+    {
+      "viseme": "H",
+      "startFrame": 171,
+      "endFrame": 174
+    },
+    {
+      "viseme": "B",
+      "startFrame": 174,
+      "endFrame": 177
+    },
+    {
+      "viseme": "A",
+      "startFrame": 177,
+      "endFrame": 179
+    },
+    {
+      "viseme": "C",
+      "startFrame": 179,
+      "endFrame": 181
+    },
+    {
+      "viseme": "B",
+      "startFrame": 181,
+      "endFrame": 183
+    },
+    {
+      "viseme": "D",
+      "startFrame": 183,
+      "endFrame": 185
+    },
+    {
+      "viseme": "H",
+      "startFrame": 185,
+      "endFrame": 187
+    },
+    {
+      "viseme": "B",
+      "startFrame": 187,
+      "endFrame": 193
+    },
+    {
+      "viseme": "F",
+      "startFrame": 193,
+      "endFrame": 199
+    },
+    {
+      "viseme": "B",
+      "startFrame": 199,
+      "endFrame": 204
+    },
+    {
+      "viseme": "E",
+      "startFrame": 204,
+      "endFrame": 207
+    },
+    {
+      "viseme": "B",
+      "startFrame": 207,
+      "endFrame": 210
+    },
+    {
+      "viseme": "C",
+      "startFrame": 210,
+      "endFrame": 213
+    },
+    {
+      "viseme": "B",
+      "startFrame": 213,
+      "endFrame": 216
+    },
+    {
+      "viseme": "H",
+      "startFrame": 216,
+      "endFrame": 219
+    },
+    {
+      "viseme": "X",
+      "startFrame": 219,
+      "endFrame": 249
+    },
+    {
+      "viseme": "H",
+      "startFrame": 263,
+      "endFrame": 265
+    },
+    {
+      "viseme": "F",
+      "startFrame": 265,
+      "endFrame": 267
+    },
+    {
+      "viseme": "B",
+      "startFrame": 267,
+      "endFrame": 269
+    },
+    {
+      "viseme": "B",
+      "startFrame": 269,
+      "endFrame": 271
+    },
+    {
+      "viseme": "H",
+      "startFrame": 271,
+      "endFrame": 273
+    },
+    {
+      "viseme": "E",
+      "startFrame": 273,
+      "endFrame": 275
+    },
+    {
+      "viseme": "C",
+      "startFrame": 275,
+      "endFrame": 277
+    },
+    {
+      "viseme": "H",
+      "startFrame": 277,
+      "endFrame": 279
+    },
+    {
+      "viseme": "D",
+      "startFrame": 279,
+      "endFrame": 284
+    },
+    {
+      "viseme": "B",
+      "startFrame": 284,
+      "endFrame": 289
+    },
+    {
+      "viseme": "H",
+      "startFrame": 289,
+      "endFrame": 292
+    },
+    {
+      "viseme": "B",
+      "startFrame": 292,
+      "endFrame": 295
+    },
+    {
+      "viseme": "H",
+      "startFrame": 295,
+      "endFrame": 297
+    },
+    {
+      "viseme": "B",
+      "startFrame": 297,
+      "endFrame": 299
+    },
+    {
+      "viseme": "C",
+      "startFrame": 299,
+      "endFrame": 301
+    },
+    {
+      "viseme": "A",
+      "startFrame": 301,
+      "endFrame": 306
+    },
+    {
+      "viseme": "C",
+      "startFrame": 306,
+      "endFrame": 311
+    },
+    {
+      "viseme": "B",
+      "startFrame": 311,
+      "endFrame": 315
+    },
+    {
+      "viseme": "B",
+      "startFrame": 315,
+      "endFrame": 319
+    },
+    {
+      "viseme": "A",
+      "startFrame": 319,
+      "endFrame": 322
+    },
+    {
+      "viseme": "H",
+      "startFrame": 333,
+      "endFrame": 334
+    },
+    {
+      "viseme": "A",
+      "startFrame": 334,
+      "endFrame": 337
+    },
+    {
+      "viseme": "B",
+      "startFrame": 337,
+      "endFrame": 339
+    },
+    {
+      "viseme": "B",
+      "startFrame": 339,
+      "endFrame": 343
+    },
+    {
+      "viseme": "E",
+      "startFrame": 343,
+      "endFrame": 347
+    },
+    {
+      "viseme": "C",
+      "startFrame": 347,
+      "endFrame": 351
+    },
+    {
+      "viseme": "B",
+      "startFrame": 351,
+      "endFrame": 355
+    },
+    {
+      "viseme": "B",
+      "startFrame": 355,
+      "endFrame": 358
+    },
+    {
+      "viseme": "D",
+      "startFrame": 358,
+      "endFrame": 360
+    },
+    {
+      "viseme": "B",
+      "startFrame": 360,
+      "endFrame": 362
+    },
+    {
+      "viseme": "D",
+      "startFrame": 362,
+      "endFrame": 364
+    },
+    {
+      "viseme": "B",
+      "startFrame": 364,
+      "endFrame": 366
+    },
+    {
+      "viseme": "H",
+      "startFrame": 366,
+      "endFrame": 368
+    },
+    {
+      "viseme": "B",
+      "startFrame": 368,
+      "endFrame": 370
+    },
+    {
+      "viseme": "A",
+      "startFrame": 370,
+      "endFrame": 373
+    },
+    {
+      "viseme": "F",
+      "startFrame": 373,
+      "endFrame": 376
+    },
+    {
+      "viseme": "B",
+      "startFrame": 376,
+      "endFrame": 379
+    },
+    {
+      "viseme": "H",
+      "startFrame": 379,
+      "endFrame": 382
+    },
+    {
+      "viseme": "C",
+      "startFrame": 382,
+      "endFrame": 385
+    },
+    {
+      "viseme": "B",
+      "startFrame": 397,
+      "endFrame": 398
+    },
+    {
+      "viseme": "B",
+      "startFrame": 398,
+      "endFrame": 400
+    },
+    {
+      "viseme": "D",
+      "startFrame": 400,
+      "endFrame": 402
+    },
+    {
+      "viseme": "B",
+      "startFrame": 402,
+      "endFrame": 404
+    },
+    {
+      "viseme": "F",
+      "startFrame": 404,
+      "endFrame": 406
+    },
+    {
+      "viseme": "C",
+      "startFrame": 406,
+      "endFrame": 408
+    },
+    {
+      "viseme": "B",
+      "startFrame": 408,
+      "endFrame": 410
+    },
+    {
+      "viseme": "H",
+      "startFrame": 410,
+      "endFrame": 412
+    },
+    {
+      "viseme": "B",
+      "startFrame": 412,
+      "endFrame": 414
+    },
+    {
+      "viseme": "A",
+      "startFrame": 414,
+      "endFrame": 418
+    },
+    {
+      "viseme": "F",
+      "startFrame": 418,
+      "endFrame": 422
+    },
+    {
+      "viseme": "B",
+      "startFrame": 422,
+      "endFrame": 426
+    },
+    {
+      "viseme": "H",
+      "startFrame": 426,
+      "endFrame": 430
+    },
+    {
+      "viseme": "C",
+      "startFrame": 430,
+      "endFrame": 434
+    },
+    {
+      "viseme": "B",
+      "startFrame": 444,
+      "endFrame": 446
+    },
+    {
+      "viseme": "A",
+      "startFrame": 446,
+      "endFrame": 448
+    },
+    {
+      "viseme": "B",
+      "startFrame": 448,
+      "endFrame": 451
+    },
+    {
+      "viseme": "H",
+      "startFrame": 451,
+      "endFrame": 454
+    },
+    {
+      "viseme": "B",
+      "startFrame": 454,
+      "endFrame": 457
+    },
+    {
+      "viseme": "C",
+      "startFrame": 457,
+      "endFrame": 460
+    },
+    {
+      "viseme": "B",
+      "startFrame": 460,
+      "endFrame": 462
+    },
+    {
+      "viseme": "D",
+      "startFrame": 462,
+      "endFrame": 464
+    },
+    {
+      "viseme": "B",
+      "startFrame": 464,
+      "endFrame": 466
+    },
+    {
+      "viseme": "C",
+      "startFrame": 466,
+      "endFrame": 468
+    },
+    {
+      "viseme": "B",
+      "startFrame": 468,
+      "endFrame": 471
+    },
+    {
+      "viseme": "C",
+      "startFrame": 471,
+      "endFrame": 474
+    },
+    {
+      "viseme": "B",
+      "startFrame": 474,
+      "endFrame": 477
+    },
+    {
+      "viseme": "H",
+      "startFrame": 477,
+      "endFrame": 480
+    },
+    {
+      "viseme": "B",
+      "startFrame": 480,
+      "endFrame": 483
+    },
+    {
+      "viseme": "F",
+      "startFrame": 483,
+      "endFrame": 485
+    },
+    {
+      "viseme": "B",
+      "startFrame": 485,
+      "endFrame": 487
+    },
+    {
+      "viseme": "D",
+      "startFrame": 487,
+      "endFrame": 492
+    },
+    {
+      "viseme": "A",
+      "startFrame": 492,
+      "endFrame": 495
+    },
+    {
+      "viseme": "F",
+      "startFrame": 495,
+      "endFrame": 498
+    },
+    {
+      "viseme": "B",
+      "startFrame": 498,
+      "endFrame": 501
+    },
+    {
+      "viseme": "B",
+      "startFrame": 501,
+      "endFrame": 504
+    },
+    {
+      "viseme": "C",
+      "startFrame": 504,
+      "endFrame": 507
+    },
+    {
+      "viseme": "F",
+      "startFrame": 507,
+      "endFrame": 509
+    },
+    {
+      "viseme": "B",
+      "startFrame": 509,
+      "endFrame": 512
+    },
+    {
+      "viseme": "E",
+      "startFrame": 512,
+      "endFrame": 515
+    },
+    {
+      "viseme": "B",
+      "startFrame": 515,
+      "endFrame": 517
+    },
+    {
+      "viseme": "D",
+      "startFrame": 522,
+      "endFrame": 523
+    },
+    {
+      "viseme": "H",
+      "startFrame": 523,
+      "endFrame": 526
+    },
+    {
+      "viseme": "B",
+      "startFrame": 526,
+      "endFrame": 528
+    },
+    {
+      "viseme": "A",
+      "startFrame": 528,
+      "endFrame": 530
+    },
+    {
+      "viseme": "C",
+      "startFrame": 530,
+      "endFrame": 532
+    },
+    {
+      "viseme": "C",
+      "startFrame": 532,
+      "endFrame": 534
+    },
+    {
+      "viseme": "A",
+      "startFrame": 534,
+      "endFrame": 537
+    },
+    {
+      "viseme": "D",
+      "startFrame": 537,
+      "endFrame": 539
+    },
+    {
+      "viseme": "B",
+      "startFrame": 539,
+      "endFrame": 541
+    },
+    {
+      "viseme": "C",
+      "startFrame": 541,
+      "endFrame": 543
+    },
+    {
+      "viseme": "B",
+      "startFrame": 543,
+      "endFrame": 557
+    },
+    {
+      "viseme": "F",
+      "startFrame": 557,
+      "endFrame": 559
+    },
+    {
+      "viseme": "C",
+      "startFrame": 559,
+      "endFrame": 561
+    },
+    {
+      "viseme": "B",
+      "startFrame": 561,
+      "endFrame": 563
+    },
+    {
+      "viseme": "B",
+      "startFrame": 563,
+      "endFrame": 566
+    },
+    {
+      "viseme": "H",
+      "startFrame": 566,
+      "endFrame": 568
+    },
+    {
+      "viseme": "E",
+      "startFrame": 568,
+      "endFrame": 570
+    },
+    {
+      "viseme": "B",
+      "startFrame": 585,
+      "endFrame": 587
+    },
+    {
+      "viseme": "C",
+      "startFrame": 587,
+      "endFrame": 589
+    },
+    {
+      "viseme": "B",
+      "startFrame": 589,
+      "endFrame": 591
+    },
+    {
+      "viseme": "D",
+      "startFrame": 591,
+      "endFrame": 594
+    },
+    {
+      "viseme": "A",
+      "startFrame": 594,
+      "endFrame": 596
+    },
+    {
+      "viseme": "B",
+      "startFrame": 596,
+      "endFrame": 598
+    },
+    {
+      "viseme": "G",
+      "startFrame": 598,
+      "endFrame": 601
+    },
+    {
+      "viseme": "E",
+      "startFrame": 601,
+      "endFrame": 604
+    },
+    {
+      "viseme": "B",
+      "startFrame": 604,
+      "endFrame": 607
+    },
+    {
+      "viseme": "F",
+      "startFrame": 607,
+      "endFrame": 610
+    },
+    {
+      "viseme": "D",
+      "startFrame": 610,
+      "endFrame": 613
+    },
+    {
+      "viseme": "B",
+      "startFrame": 613,
+      "endFrame": 615
+    },
+    {
+      "viseme": "A",
+      "startFrame": 628,
+      "endFrame": 631
+    },
+    {
+      "viseme": "D",
+      "startFrame": 631,
+      "endFrame": 633
+    },
+    {
+      "viseme": "F",
+      "startFrame": 633,
+      "endFrame": 636
+    },
+    {
+      "viseme": "B",
+      "startFrame": 636,
+      "endFrame": 638
+    },
+    {
+      "viseme": "C",
+      "startFrame": 638,
+      "endFrame": 640
+    },
+    {
+      "viseme": "B",
+      "startFrame": 640,
+      "endFrame": 642
+    },
+    {
+      "viseme": "H",
+      "startFrame": 642,
+      "endFrame": 645
+    },
+    {
+      "viseme": "B",
+      "startFrame": 645,
+      "endFrame": 648
+    },
+    {
+      "viseme": "A",
+      "startFrame": 648,
+      "endFrame": 650
+    },
+    {
+      "viseme": "C",
+      "startFrame": 650,
+      "endFrame": 652
+    },
+    {
+      "viseme": "B",
+      "startFrame": 652,
+      "endFrame": 654
+    },
+    {
+      "viseme": "C",
+      "startFrame": 654,
+      "endFrame": 656
+    },
+    {
+      "viseme": "H",
+      "startFrame": 656,
+      "endFrame": 658
+    },
+    {
+      "viseme": "C",
+      "startFrame": 658,
+      "endFrame": 660
+    },
+    {
+      "viseme": "B",
+      "startFrame": 660,
+      "endFrame": 662
+    },
+    {
+      "viseme": "B",
+      "startFrame": 662,
+      "endFrame": 669
+    },
+    {
+      "viseme": "G",
+      "startFrame": 669,
+      "endFrame": 671
+    },
+    {
+      "viseme": "B",
+      "startFrame": 671,
+      "endFrame": 673
+    },
+    {
+      "viseme": "D",
+      "startFrame": 673,
+      "endFrame": 675
+    },
+    {
+      "viseme": "B",
+      "startFrame": 686,
+      "endFrame": 690
+    },
+    {
+      "viseme": "B",
+      "startFrame": 690,
+      "endFrame": 699
+    },
+    {
+      "viseme": "C",
+      "startFrame": 699,
+      "endFrame": 702
+    },
+    {
+      "viseme": "B",
+      "startFrame": 702,
+      "endFrame": 704
+    },
+    {
+      "viseme": "B",
+      "startFrame": 704,
+      "endFrame": 706
+    },
+    {
+      "viseme": "H",
+      "startFrame": 706,
+      "endFrame": 710
+    },
+    {
+      "viseme": "C",
+      "startFrame": 710,
+      "endFrame": 714
+    },
+    {
+      "viseme": "E",
+      "startFrame": 714,
+      "endFrame": 716
+    },
+    {
+      "viseme": "B",
+      "startFrame": 716,
+      "endFrame": 718
+    },
+    {
+      "viseme": "D",
+      "startFrame": 718,
+      "endFrame": 720
+    },
+    {
+      "viseme": "B",
+      "startFrame": 720,
+      "endFrame": 723
+    },
+    {
+      "viseme": "A",
+      "startFrame": 723,
+      "endFrame": 725
+    },
+    {
+      "viseme": "C",
+      "startFrame": 725,
+      "endFrame": 727
+    },
+    {
+      "viseme": "H",
+      "startFrame": 727,
+      "endFrame": 729
+    },
+    {
+      "viseme": "B",
+      "startFrame": 729,
+      "endFrame": 731
+    },
+    {
+      "viseme": "C",
+      "startFrame": 731,
+      "endFrame": 733
+    },
+    {
+      "viseme": "B",
+      "startFrame": 749,
+      "endFrame": 752
+    },
+    {
+      "viseme": "B",
+      "startFrame": 752,
+      "endFrame": 754
+    },
+    {
+      "viseme": "A",
+      "startFrame": 754,
+      "endFrame": 756
+    },
+    {
+      "viseme": "H",
+      "startFrame": 756,
+      "endFrame": 758
+    },
+    {
+      "viseme": "B",
+      "startFrame": 758,
+      "endFrame": 760
+    },
+    {
+      "viseme": "B",
+      "startFrame": 760,
+      "endFrame": 763
+    },
+    {
+      "viseme": "C",
+      "startFrame": 763,
+      "endFrame": 765
+    },
+    {
+      "viseme": "H",
+      "startFrame": 765,
+      "endFrame": 767
+    },
+    {
+      "viseme": "B",
+      "startFrame": 767,
+      "endFrame": 769
+    },
+    {
+      "viseme": "B",
+      "startFrame": 769,
+      "endFrame": 777
+    },
+    {
+      "viseme": "E",
+      "startFrame": 777,
+      "endFrame": 785
+    },
+    {
+      "viseme": "B",
+      "startFrame": 785,
+      "endFrame": 789
+    },
+    {
+      "viseme": "F",
+      "startFrame": 789,
+      "endFrame": 792
+    },
+    {
+      "viseme": "E",
+      "startFrame": 792,
+      "endFrame": 795
+    },
+    {
+      "viseme": "A",
+      "startFrame": 795,
+      "endFrame": 798
+    },
+    {
+      "viseme": "B",
+      "startFrame": 798,
+      "endFrame": 801
+    },
+    {
+      "viseme": "D",
+      "startFrame": 801,
+      "endFrame": 804
+    },
+    {
+      "viseme": "B",
+      "startFrame": 804,
+      "endFrame": 806
+    },
+    {
+      "viseme": "C",
+      "startFrame": 806,
+      "endFrame": 808
+    },
+    {
+      "viseme": "B",
+      "startFrame": 808,
+      "endFrame": 810
+    },
+    {
+      "viseme": "C",
+      "startFrame": 825,
+      "endFrame": 828
+    },
+    {
+      "viseme": "B",
+      "startFrame": 828,
+      "endFrame": 831
+    },
+    {
+      "viseme": "H",
+      "startFrame": 831,
+      "endFrame": 833
+    },
+    {
+      "viseme": "X",
+      "startFrame": 833,
+      "endFrame": 856
+    },
+    {
+      "viseme": "A",
+      "startFrame": 856,
+      "endFrame": 859
+    },
+    {
+      "viseme": "E",
+      "startFrame": 859,
+      "endFrame": 862
+    },
+    {
+      "viseme": "G",
+      "startFrame": 862,
+      "endFrame": 865
+    },
+    {
+      "viseme": "C",
+      "startFrame": 865,
+      "endFrame": 868
+    },
+    {
+      "viseme": "B",
+      "startFrame": 868,
+      "endFrame": 871
+    },
+    {
+      "viseme": "E",
+      "startFrame": 871,
+      "endFrame": 876
+    },
+    {
+      "viseme": "B",
+      "startFrame": 876,
+      "endFrame": 880
+    },
+    {
+      "viseme": "B",
+      "startFrame": 880,
+      "endFrame": 886
+    },
+    {
+      "viseme": "A",
+      "startFrame": 886,
+      "endFrame": 888
+    },
+    {
+      "viseme": "C",
+      "startFrame": 888,
+      "endFrame": 890
+    },
+    {
+      "viseme": "B",
+      "startFrame": 890,
+      "endFrame": 892
+    },
+    {
+      "viseme": "C",
+      "startFrame": 911,
+      "endFrame": 914
+    },
+    {
+      "viseme": "B",
+      "startFrame": 914,
+      "endFrame": 916
+    },
+    {
+      "viseme": "X",
+      "startFrame": 916,
+      "endFrame": 921
+    },
+    {
+      "viseme": "F",
+      "startFrame": 921,
+      "endFrame": 930
+    },
+    {
+      "viseme": "D",
+      "startFrame": 930,
+      "endFrame": 938
+    },
+    {
+      "viseme": "B",
+      "startFrame": 938,
+      "endFrame": 946
+    },
+    {
+      "viseme": "H",
+      "startFrame": 946,
+      "endFrame": 948
+    },
+    {
+      "viseme": "C",
+      "startFrame": 948,
+      "endFrame": 950
+    },
+    {
+      "viseme": "G",
+      "startFrame": 950,
+      "endFrame": 952
+    },
+    {
+      "viseme": "A",
+      "startFrame": 952,
+      "endFrame": 957
+    },
+    {
+      "viseme": "C",
+      "startFrame": 957,
+      "endFrame": 962
+    },
+    {
+      "viseme": "B",
+      "startFrame": 962,
+      "endFrame": 966
+    },
+    {
+      "viseme": "B",
+      "startFrame": 966,
+      "endFrame": 969
+    },
+    {
+      "viseme": "E",
+      "startFrame": 969,
+      "endFrame": 971
+    },
+    {
+      "viseme": "B",
+      "startFrame": 971,
+      "endFrame": 974
+    },
+    {
+      "viseme": "E",
+      "startFrame": 974,
+      "endFrame": 977
+    },
+    {
+      "viseme": "B",
+      "startFrame": 977,
+      "endFrame": 979
+    },
+    {
+      "viseme": "B",
+      "startFrame": 979,
+      "endFrame": 986
+    },
+    {
+      "viseme": "D",
+      "startFrame": 986,
+      "endFrame": 989
+    },
+    {
+      "viseme": "B",
+      "startFrame": 989,
+      "endFrame": 992
+    },
+    {
+      "viseme": "F",
+      "startFrame": 992,
+      "endFrame": 995
+    },
+    {
+      "viseme": "B",
+      "startFrame": 995,
+      "endFrame": 998
+    },
+    {
+      "viseme": "E",
+      "startFrame": 998,
+      "endFrame": 1001
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1001,
+      "endFrame": 1003
+    },
+    {
+      "viseme": "F",
+      "startFrame": 1014,
+      "endFrame": 1017
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1017,
+      "endFrame": 1019
+    },
+    {
+      "viseme": "H",
+      "startFrame": 1019,
+      "endFrame": 1021
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1021,
+      "endFrame": 1031
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1038,
+      "endFrame": 1039
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1039,
+      "endFrame": 1041
+    },
+    {
+      "viseme": "D",
+      "startFrame": 1041,
+      "endFrame": 1043
+    },
+    {
+      "viseme": "A",
+      "startFrame": 1043,
+      "endFrame": 1045
+    },
+    {
+      "viseme": "C",
+      "startFrame": 1045,
+      "endFrame": 1047
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1047,
+      "endFrame": 1049
+    },
+    {
+      "viseme": "E",
+      "startFrame": 1049,
+      "endFrame": 1051
+    },
+    {
+      "viseme": "H",
+      "startFrame": 1051,
+      "endFrame": 1053
+    },
+    {
+      "viseme": "C",
+      "startFrame": 1053,
+      "endFrame": 1055
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1055,
+      "endFrame": 1057
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1057,
+      "endFrame": 1060
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1060,
+      "endFrame": 1062
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1062,
+      "endFrame": 1064
+    },
+    {
+      "viseme": "E",
+      "startFrame": 1064,
+      "endFrame": 1066
+    },
+    {
+      "viseme": "G",
+      "startFrame": 1066,
+      "endFrame": 1072
+    },
+    {
+      "viseme": "E",
+      "startFrame": 1072,
+      "endFrame": 1077
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1077,
+      "endFrame": 1082
+    },
+    {
+      "viseme": "A",
+      "startFrame": 1082,
+      "endFrame": 1085
+    },
+    {
+      "viseme": "D",
+      "startFrame": 1085,
+      "endFrame": 1087
+    },
+    {
+      "viseme": "H",
+      "startFrame": 1087,
+      "endFrame": 1089
+    },
+    {
+      "viseme": "F",
+      "startFrame": 1089,
+      "endFrame": 1091
+    },
+    {
+      "viseme": "E",
+      "startFrame": 1091,
+      "endFrame": 1093
+    },
+    {
+      "viseme": "H",
+      "startFrame": 1093,
+      "endFrame": 1095
+    },
+    {
+      "viseme": "D",
+      "startFrame": 1111,
+      "endFrame": 1114
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1114,
+      "endFrame": 1116
+    },
+    {
+      "viseme": "H",
+      "startFrame": 1116,
+      "endFrame": 1118
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1118,
+      "endFrame": 1121
+    },
+    {
+      "viseme": "C",
+      "startFrame": 1121,
+      "endFrame": 1123
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1123,
+      "endFrame": 1125
+    },
+    {
+      "viseme": "G",
+      "startFrame": 1125,
+      "endFrame": 1127
+    },
+    {
+      "viseme": "A",
+      "startFrame": 1127,
+      "endFrame": 1132
+    },
+    {
+      "viseme": "D",
+      "startFrame": 1132,
+      "endFrame": 1137
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1137,
+      "endFrame": 1141
+    },
+    {
+      "viseme": "H",
+      "startFrame": 1156,
+      "endFrame": 1158
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1158,
+      "endFrame": 1168
+    },
+    {
+      "viseme": "C",
+      "startFrame": 1168,
+      "endFrame": 1170
+    },
+    {
+      "viseme": "G",
+      "startFrame": 1170,
+      "endFrame": 1172
+    },
+    {
+      "viseme": "C",
+      "startFrame": 1172,
+      "endFrame": 1174
+    },
+    {
+      "viseme": "H",
+      "startFrame": 1174,
+      "endFrame": 1177
+    },
+    {
+      "viseme": "E",
+      "startFrame": 1177,
+      "endFrame": 1179
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1179,
+      "endFrame": 1181
+    },
+    {
+      "viseme": "H",
+      "startFrame": 1181,
+      "endFrame": 1183
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1183,
+      "endFrame": 1185
+    },
+    {
+      "viseme": "A",
+      "startFrame": 1185,
+      "endFrame": 1188
+    },
+    {
+      "viseme": "C",
+      "startFrame": 1188,
+      "endFrame": 1191
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1191,
+      "endFrame": 1193
+    },
+    {
+      "viseme": "C",
+      "startFrame": 1193,
+      "endFrame": 1195
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1195,
+      "endFrame": 1197
+    },
+    {
+      "viseme": "A",
+      "startFrame": 1197,
+      "endFrame": 1200
+    },
+    {
+      "viseme": "D",
+      "startFrame": 1200,
+      "endFrame": 1202
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1202,
+      "endFrame": 1204
+    },
+    {
+      "viseme": "C",
+      "startFrame": 1204,
+      "endFrame": 1206
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1206,
+      "endFrame": 1210
+    },
+    {
+      "viseme": "F",
+      "startFrame": 1210,
+      "endFrame": 1214
+    },
+    {
+      "viseme": "A",
+      "startFrame": 1214,
+      "endFrame": 1218
+    },
+    {
+      "viseme": "H",
+      "startFrame": 1218,
+      "endFrame": 1221
+    },
+    {
+      "viseme": "E",
+      "startFrame": 1221,
+      "endFrame": 1223
+    },
+    {
+      "viseme": "C",
+      "startFrame": 1223,
+      "endFrame": 1225
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1225,
+      "endFrame": 1233
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1233,
+      "endFrame": 1236
+    },
+    {
+      "viseme": "G",
+      "startFrame": 1236,
+      "endFrame": 1239
+    },
+    {
+      "viseme": "D",
+      "startFrame": 1239,
+      "endFrame": 1241
+    },
+    {
+      "viseme": "H",
+      "startFrame": 1241,
+      "endFrame": 1243
+    },
+    {
+      "viseme": "F",
+      "startFrame": 1256,
+      "endFrame": 1259
+    },
+    {
+      "viseme": "H",
+      "startFrame": 1259,
+      "endFrame": 1262
+    },
+    {
+      "viseme": "C",
+      "startFrame": 1262,
+      "endFrame": 1264
+    },
+    {
+      "viseme": "G",
+      "startFrame": 1264,
+      "endFrame": 1267
+    },
+    {
+      "viseme": "F",
+      "startFrame": 1267,
+      "endFrame": 1269
+    },
+    {
+      "viseme": "D",
+      "startFrame": 1269,
+      "endFrame": 1272
+    },
+    {
+      "viseme": "G",
+      "startFrame": 1272,
+      "endFrame": 1274
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1274,
+      "endFrame": 1276
+    },
+    {
+      "viseme": "C",
+      "startFrame": 1276,
+      "endFrame": 1278
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1278,
+      "endFrame": 1281
+    },
+    {
+      "viseme": "F",
+      "startFrame": 1281,
+      "endFrame": 1283
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1283,
+      "endFrame": 1285
+    },
+    {
+      "viseme": "D",
+      "startFrame": 1285,
+      "endFrame": 1287
+    },
+    {
+      "viseme": "A",
+      "startFrame": 1287,
+      "endFrame": 1290
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1290,
+      "endFrame": 1293
+    },
+    {
+      "viseme": "C",
+      "startFrame": 1293,
+      "endFrame": 1296
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1296,
+      "endFrame": 1299
+    },
+    {
+      "viseme": "F",
+      "startFrame": 1299,
+      "endFrame": 1302
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1302,
+      "endFrame": 1305
+    },
+    {
+      "viseme": "H",
+      "startFrame": 1305,
+      "endFrame": 1307
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1307,
+      "endFrame": 1309
+    },
+    {
+      "viseme": "C",
+      "startFrame": 1309,
+      "endFrame": 1311
+    },
+    {
+      "viseme": "A",
+      "startFrame": 1311,
+      "endFrame": 1314
+    },
+    {
+      "viseme": "C",
+      "startFrame": 1314,
+      "endFrame": 1316
+    },
+    {
+      "viseme": "H",
+      "startFrame": 1316,
+      "endFrame": 1318
+    },
+    {
+      "viseme": "F",
+      "startFrame": 1318,
+      "endFrame": 1320
+    }
+  ]
+}
