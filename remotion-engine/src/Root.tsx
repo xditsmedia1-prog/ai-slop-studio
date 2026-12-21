@@ -119,6 +119,11 @@ import {
   calculateIronManThumbMetadata,
   ironManThumbSchema,
 } from "./explainer25d/puppets/IronManThumb";
+import {
+  DoomsdayExplainedEssay,
+  DOOMSDAY_EXPLAINED_TOTAL_FRAMES,
+} from "./compositions/doomsdayExplained/DoomsdayExplainedEssay";
+import { DoomsdayExplainedThumb } from "./compositions/doomsdayExplained/DoomsdayExplainedThumb";
 import React from "react";
 import { Composition } from "remotion";
 import { MasterTalkingHead } from "./compositions/MasterTalkingHead";
@@ -599,6 +604,22 @@ export const Root: React.FC = () => (
         fps={30}
         durationInFrames={1}
         defaultProps={SECRET_WARS_PART2_THUMB_DEFAULT_PROPS}
+      />
+      <Composition
+        id="DoomsdayExplainedEssay"
+        component={DoomsdayExplainedEssay}
+        width={1920}
+        height={1080}
+        fps={30}
+        durationInFrames={DOOMSDAY_EXPLAINED_TOTAL_FRAMES}
+      />
+      <Composition
+        id="DoomsdayExplainedThumb"
+        component={DoomsdayExplainedThumb}
+        width={1920}
+        height={1080}
+        fps={30}
+        durationInFrames={1}
       />
   </>
 );
