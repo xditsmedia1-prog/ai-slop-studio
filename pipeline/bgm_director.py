@@ -194,9 +194,10 @@ def synthesize_mood_stem(
     pad_l = np.zeros(n_samples, dtype=np.float64)
     pad_r = np.zeros(n_samples, dtype=np.float64)
 
-    # Chord progression pad with smooth raised-cosine crossfades across bars
+    # Chord progression: rich orchestral fifths + detuned low-passed sub-brass swells
     n_bars = max(1, int(np.ceil((n_samples / sr) / bar_sec)))
-    xfade_n = min(int(0.35 * sr), int(bar_sec * sr * 0.25))
+    xfade_n = min(int(0.45 * sr), int(bar_sec * sr * 0.28))
+    is_cinematic_brass = mood_key in ("dread_doom", "combat_surge", "hero_march")
     for bar_i in range(n_bars):
         chord = chords[bar_i % len(chords)]
         s0 = int(round(bar_i * bar_sec * sr))
@@ -204,84 +205,151 @@ def synthesize_mood_stem(
         if s1 <= s0:
             continue
         tb = t[s0:s1]
+        tb_rel = tb - tb[0]
+        bar_dur = max(0.25, tb_rel[-1] + 1.0 / sr)
         env = np.ones(s1 - s0, dtype=np.float64)
         if xfade_n > 1 and (s1 - s0) > 2 * xfade_n:
             env[:xfade_n] = np.sin(np.linspace(0.0, np.pi * 0.5, xfade_n))
             env[-xfade_n:] = np.cos(np.linspace(0.0, np.pi * 0.5, xfade_n))
+        # Slow brassy swell envelope peaking ~55% through each bar
+        swell = 0.58 + 0.42 * np.sin(np.pi * np.clip(tb_rel / bar_dur, 0.0, 1.0)) if is_cinematic_brass else 1.0
         cl = np.zeros(s1 - s0, dtype=np.float64)
         cr = np.zeros(s1 - s0, dtype=np.float64)
+        root = chord[0]
+        # Deep sub-octave + orchestral perfect fifth foundation
+        fifth = root * 1.498307  # equal-tempered P5
+        if is_cinematic_brass:
+            cl += 0.56 * np.sin(2.0 * np.pi * (root * 0.5) * tb) + 0.34 * np.sin(2.0 * np.pi * (fifth * 0.997) * tb + 0.3)
+            cr += 0.56 * np.sin(2.0 * np.pi * (root * 0.5) * tb + 0.15) + 0.34 * np.sin(2.0 * np.pi * (fifth * 1.003) * tb + 0.7)
         for v_i, freq in enumerate(chord):
-            # Detuned multi-harmonic warm voices (fundamental + 2nd + subtle 3rd)
             ph = 0.4 * v_i
-            cl += (
-                0.46 * np.sin(2.0 * np.pi * (freq * 0.996) * tb + ph)
-                + 0.22 * np.sin(2.0 * np.pi * (freq * 1.004) * tb + ph * 0.5)
-                + 0.11 * np.sin(2.0 * np.pi * (freq * 2.0) * tb)
-            )
-            cr += (
-                0.46 * np.sin(2.0 * np.pi * (freq * 1.004) * tb + ph + 0.6)
-                + 0.22 * np.sin(2.0 * np.pi * (freq * 0.996) * tb + ph + 1.1)
-                + 0.11 * np.sin(2.0 * np.pi * (freq * 2.002) * tb + 0.3)
-            )
-        pad_l[s0:s1] += cl * env
-        pad_r[s0:s1] += cr * env
+            if is_cinematic_brass:
+                # Band-limited warm brass additive stack (harmonics 1..6, rolloff 1/k^1.2)
+                br_l = np.zeros(s1 - s0, dtype=np.float64)
+                br_r = np.zeros(s1 - s0, dtype=np.float64)
+                for h_k in range(1, 7):
+                    if freq * h_k > 2400.0:
+                        break
+                    amp = 0.32 / (h_k ** 1.18)
+                    br_l += amp * np.sin(2.0 * np.pi * (freq * 0.9955 * h_k) * tb + ph * h_k)
+                    br_r += amp * np.sin(2.0 * np.pi * (freq * 1.0045 * h_k) * tb + ph * h_k + 0.55)
+                cl += br_l * 0.72
+                cr += br_r * 0.72
+            else:
+                cl += (
+                    0.46 * np.sin(2.0 * np.pi * (freq * 0.996) * tb + ph)
+                    + 0.22 * np.sin(2.0 * np.pi * (freq * 1.004) * tb + ph * 0.5)
+                    + 0.11 * np.sin(2.0 * np.pi * (freq * 2.0) * tb)
+                )
+                cr += (
+                    0.46 * np.sin(2.0 * np.pi * (freq * 1.004) * tb + ph + 0.6)
+                    + 0.22 * np.sin(2.0 * np.pi * (freq * 0.996) * tb + ph + 1.1)
+                    + 0.11 * np.sin(2.0 * np.pi * (freq * 2.002) * tb + 0.3)
+                )
+        pad_l[s0:s1] += cl * env * swell
+        pad_r[s0:s1] += cr * env * swell
 
-    # Tempo-locked bass pulse
+    # Tempo-locked sub-bass pulse
     pulse_freq = (bpm / 60.0) * float(profile["pulse_hz_mult"])
     pulse_env = 0.55 + 0.45 * np.power(0.5 + 0.5 * np.sin(2.0 * np.pi * pulse_freq * t), 2.0)
     bass_root = chords[0][0]
     bass_raw = np.tanh(
-        1.6 * (np.sin(2.0 * np.pi * bass_root * t) + 0.38 * np.sin(2.0 * np.pi * (bass_root * 2.0) * t))
+        1.85 * (
+            np.sin(2.0 * np.pi * bass_root * t)
+            + 0.42 * np.sin(2.0 * np.pi * (bass_root * 1.498307) * t)
+            + 0.26 * np.sin(2.0 * np.pi * (bass_root * 2.0) * t)
+        )
     )
     bass = bass_raw * pulse_env * float(profile["bass_drive"])
 
-    # Sparse melodic motif notes (piano/pluck/horn envelopes)
+    # Melodic motif: low-passed brassy French-horn swells for combat_surge/dread_doom (NO thin plucks!)
     motif_l = np.zeros(n_samples, dtype=np.float64)
     motif_r = np.zeros(n_samples, dtype=np.float64)
-    note_step = max(0.35, beat_sec * (1.0 if mood_key == "combat_surge" else 2.0))
-    n_notes = max(1, int((n_samples / sr) / note_step))
-    for ni in range(n_notes):
-        idx0 = int(round(ni * note_step * sr))
-        note_len = min(n_samples - idx0, int(round(note_step * 1.35 * sr)))
-        if note_len < 32:
-            continue
-        tn = np.arange(note_len, dtype=np.float64) / sr
-        f = motif[ni % len(motif)]
-        n_env = (1.0 - np.exp(-tn / 0.015)) * np.exp(-tn * (3.6 if mood_key == "combat_surge" else 1.85))
-        tone = (np.sin(2.0 * np.pi * f * tn) + 0.28 * np.sin(2.0 * np.pi * (f * 2.0) * tn)) * n_env * 0.42
-        pan = 0.38 + 0.24 * (ni % 2)
-        motif_l[idx0 : idx0 + note_len] += tone * (1.0 - pan * 0.45)
-        motif_r[idx0 : idx0 + note_len] += tone * (0.55 + pan * 0.45)
+    if is_cinematic_brass:
+        swell_step = max(beat_sec * 2.0, bar_sec * (0.5 if mood_key == "combat_surge" else 1.0))
+        n_swells = max(1, int((n_samples / sr) / swell_step))
+        for ni in range(n_swells):
+            idx0 = int(round(ni * swell_step * sr))
+            note_len = min(n_samples - idx0, int(round(swell_step * 1.18 * sr)))
+            if note_len < 64:
+                continue
+            tn = np.arange(note_len, dtype=np.float64) / sr
+            f = motif[ni % len(motif)] * (0.5 if mood_key in ("dread_doom", "combat_surge") else 1.0)
+            dur_n = max(0.1, tn[-1])
+            horn_env = (1.0 - np.exp(-tn / 0.16)) * np.exp(-tn * 0.9) * np.sin(np.pi * np.clip(tn / dur_n, 0.0, 1.0))
+            horn = (
+                0.55 * np.sin(2.0 * np.pi * f * tn)
+                + 0.36 * np.sin(2.0 * np.pi * (f * 1.498307) * tn + 0.2)
+                + 0.22 * np.sin(2.0 * np.pi * (f * 2.0) * tn)
+                + 0.10 * np.sin(2.0 * np.pi * (f * 3.0) * tn)
+            ) * horn_env * 0.56
+            pan = 0.36 + 0.28 * (ni % 2)
+            motif_l[idx0 : idx0 + note_len] += horn * (1.0 - pan * 0.35)
+            motif_r[idx0 : idx0 + note_len] += horn * (0.65 + pan * 0.35)
+        horn_sos = butter(3, min(520.0 if mood_key == "dread_doom" else 880.0, sr * 0.4), btype="low", fs=sr, output="sos")
+        motif_l = sosfilt(horn_sos, motif_l)
+        motif_r = sosfilt(horn_sos, motif_r)
+    else:
+        note_step = max(0.35, beat_sec * 2.0)
+        n_notes = max(1, int((n_samples / sr) / note_step))
+        for ni in range(n_notes):
+            idx0 = int(round(ni * note_step * sr))
+            note_len = min(n_samples - idx0, int(round(note_step * 1.35 * sr)))
+            if note_len < 32:
+                continue
+            tn = np.arange(note_len, dtype=np.float64) / sr
+            f = motif[ni % len(motif)]
+            n_env = (1.0 - np.exp(-tn / 0.02)) * np.exp(-tn * 1.85)
+            tone = (np.sin(2.0 * np.pi * f * tn) + 0.28 * np.sin(2.0 * np.pi * (f * 2.0) * tn)) * n_env * 0.40
+            pan = 0.38 + 0.24 * (ni % 2)
+            motif_l[idx0 : idx0 + note_len] += tone * (1.0 - pan * 0.45)
+            motif_r[idx0 : idx0 + note_len] += tone * (0.55 + pan * 0.45)
 
-    # Rhythmic percussive drive for action/hero/dread moods
+    # Heavy filtered war-drum pulses (taiko body + sub boom + stereo tom accents)
     perc_l = np.zeros(n_samples, dtype=np.float64)
     perc_r = np.zeros(n_samples, dtype=np.float64)
     perc_lvl = float(profile["perc_level"])
     if perc_lvl > 0.0:
         hit_step = beat_sec * (0.5 if mood_key == "combat_surge" else 1.0)
         n_hits = max(1, int((n_samples / sr) / hit_step))
-        hit_len = min(int(0.18 * sr), n_samples)
+        hit_len = min(int(0.34 * sr), n_samples)
         th = np.arange(hit_len, dtype=np.float64) / sr
-        kick = np.sin(2.0 * np.pi * (105.0 * np.exp(-th * 16.0) + 42.0) * th) * np.exp(-th * 18.0)
+        taiko_sub = np.sin(2.0 * np.pi * (96.0 * np.exp(-th * 13.0) + 36.0) * th) * np.exp(-th * 9.5)
+        taiko_skin_raw = rng.normal(0.0, 1.0, size=hit_len) * np.exp(-th * 28.0)
+        taiko_sos = butter(3, [90.0, min(420.0, sr * 0.4)], btype="band", fs=sr, output="sos")
+        taiko_skin = sosfilt(taiko_sos, taiko_skin_raw) * 0.65
+        war_drum = np.tanh(1.5 * (taiko_sub + taiko_skin))
         for hi in range(n_hits):
             p0 = int(round(hi * hit_step * sr))
             avail = min(hit_len, n_samples - p0)
             if avail < 16:
                 continue
-            accent = 1.0 if hi % 2 == 0 else 0.58
-            perc_l[p0 : p0 + avail] += kick[:avail] * accent * perc_lvl * 2.2
-            perc_r[p0 : p0 + avail] += kick[:avail] * accent * perc_lvl * 2.2
+            if mood_key == "dread_doom":
+                accent = 1.0 if hi % 4 == 0 else (0.72 if hi % 4 == 3 else 0.22)
+            elif mood_key == "combat_surge":
+                accent = 1.0 if hi % 4 == 0 else (0.78 if hi % 2 == 0 else 0.45)
+            else:
+                accent = 1.0 if hi % 2 == 0 else 0.58
+            stereo_bal = 0.85 + 0.15 * (1 if hi % 2 == 0 else -1)
+            perc_l[p0 : p0 + avail] += war_drum[:avail] * accent * perc_lvl * 2.5 * stereo_bal
+            perc_r[p0 : p0 + avail] += war_drum[:avail] * accent * perc_lvl * 2.5 * (2.0 - stereo_bal)
         if mood_key == "combat_surge":
-            shaker = rng.normal(0.0, 1.0, size=n_samples)
-            sh_sos = butter(2, [3800.0, 9200.0], btype="band", fs=sr, output="sos")
-            sh_f = sosfilt(sh_sos, shaker)
-            sh_gate = np.power(0.5 + 0.5 * np.sin(2.0 * np.pi * (bpm / 30.0) * t), 6.0)
-            perc_l += sh_f * sh_gate * 0.08
-            perc_r += sh_f * sh_gate * 0.08
+            # Low-passed marching snare/tom pulse instead of thin high-hat fizz
+            tom_n = min(int(0.14 * sr), n_samples)
+            tt = np.arange(tom_n, dtype=np.float64) / sr
+            tom = np.sin(2.0 * np.pi * (148.0 * np.exp(-tt * 19.0) + 64.0) * tt) * np.exp(-tt * 16.0)
+            tom_step = beat_sec * 0.25
+            for ti in range(max(1, int((n_samples / sr) / tom_step))):
+                if ti % 4 in (1, 3):
+                    p0 = int(round(ti * tom_step * sr))
+                    avail = min(tom_n, n_samples - p0)
+                    if avail >= 16:
+                        perc_l[p0 : p0 + avail] += tom[:avail] * (0.14 if ti % 4 == 1 else 0.08)
+                        perc_r[p0 : p0 + avail] += tom[:avail] * (0.08 if ti % 4 == 1 else 0.14)
 
-    # Filter pad & mix
-    lp_hz = min(float(profile["pad_lp_hz"]), sr * 0.42)
-    pad_sos = butter(3, lp_hz, btype="low", fs=sr, output="sos")
+    # Filter pad warmly (keep low-brass weight, zero harsh digital fizz)
+    lp_hz = min(float(profile["pad_lp_hz"]) * (0.85 if mood_key == "combat_surge" else 1.0), sr * 0.42)
+    pad_sos = butter(4 if is_cinematic_brass else 3, lp_hz, btype="low", fs=sr, output="sos")
     pad_l_f = sosfilt(pad_sos, pad_l)
     pad_r_f = sosfilt(pad_sos, pad_r)
 
