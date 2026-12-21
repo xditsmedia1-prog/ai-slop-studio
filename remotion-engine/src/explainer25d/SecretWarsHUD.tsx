@@ -352,7 +352,7 @@ export const WatchNextEndScreen: React.FC = () => {
               textAlign: 'center',
             }}
           >
-            WATCH NEXT: DOOM&apos;S MCU HEIST
+            WATCH NEXT: SECRET WARS EXPLAINED
           </div>
         </div>
 

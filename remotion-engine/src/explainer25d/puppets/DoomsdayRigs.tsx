@@ -1214,7 +1214,7 @@ export const GodLokiMovieRig: React.FC<GodLokiMovieRigProps> = ({
       </g>
 
       <g transform={`translate(0, 6) scale(${(1 + breath).toFixed(4)}) translate(0, -6)`}>
-        {/* Draped overlapping shoulder mantle + chest tunic + silver shoulder trim */}
+        {/* Draped overlapping shoulder mantle + layered emerald/gold Asgardian armor folds */}
         <ShadowEdgePath
           d="M -72 -108 Q 0 -124 72 -108 L 52 24 Q 0 36 -52 24 Z"
           fill={isBark ? "#1C2438" : DOOMSDAY_PALETTE.lokiRobeLit}
@@ -1225,10 +1225,20 @@ export const GodLokiMovieRig: React.FC<GodLokiMovieRigProps> = ({
         <path
           d="M -66 -104 L -22 -14 M 66 -104 L 22 -14"
           fill="none"
-          stroke={DOOMSDAY_PALETTE.broochLit}
-          strokeWidth={4.5}
+          stroke={isBark ? DOOMSDAY_PALETTE.broochLit : "#C7B26B"}
+          strokeWidth={isBark ? 4.5 : 5}
           strokeLinecap="round"
         />
+        {!isBark && (
+          <g>
+            {/* Layered emerald & antique-gold armor clasps + tunic panel folds */}
+            <path d="M -66 -102 Q 0 -76 66 -102 L 58 -84 Q 0 -62 -58 -84 Z" fill="#0B2E15" stroke="#C7B26B" strokeWidth={2.2} />
+            <circle cx={-38} cy={-86} r={8.5} fill="#C7B26B" stroke={WARM_INK} strokeWidth={2.4} />
+            <circle cx={38} cy={-86} r={8.5} fill="#C7B26B" stroke={WARM_INK} strokeWidth={2.4} />
+            <path d="M -26 -24 L -32 22 M 0 -22 L 0 26 M 26 -24 L 32 22" stroke="#C7B26B" strokeWidth={2} opacity={0.55} />
+            <path d="M -52 -56 Q 0 -38 52 -56" fill="none" stroke="#2EE59D" strokeWidth={2.4} opacity={0.45} />
+          </g>
+        )}
 
         {/* Petrified wood-bark polygonal chest facets & hollowed chest cavity with dying emerald embers */}
         {isBark ? (
@@ -1360,24 +1370,63 @@ export const GodLokiMovieRig: React.FC<GodLokiMovieRigProps> = ({
             </g>
           ) : (
             <g>
-              {[-15, 15].map((ex, i) =>
+              {/* Chiaroscuro half-face shadow carving right temple, cheekbone & jaw */}
+              <path
+                d="M 4 -236 C 34 -232 48 -216 46 -202 L 40 -164 L 22 -132 L 0 -126 Z"
+                fill="#3E251A"
+                opacity={0.42}
+              />
+              {/* Subtle nose bridge & brow ridge shadow */}
+              <path
+                d="M -1 -192 L -3 -172 L 4 -167 L -2 -164"
+                fill="none"
+                stroke="#6E4432"
+                strokeWidth={2.5}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              {/* Sculpted chiaroscuro almond eyes (zero round cartoon circles!) */}
+              {[-16, 16].map((ex, i) =>
                 blinking ? (
-                  <line key={`leye-${i}`} x1={ex - 7} y1={-184} x2={ex + 7} y2={-184} stroke={WARM_INK} strokeWidth={2.8} strokeLinecap="round" />
+                  <path key={`leye-${i}`} d={`M ${ex - 9} -184 Q ${ex} -179 ${ex + 9} -184`} fill="none" stroke={WARM_INK} strokeWidth={2.8} strokeLinecap="round" />
                 ) : (
                   <g key={`leye-${i}`}>
-                    <ellipse cx={ex} cy={-184} rx={8.5} ry={9} fill="#FFFDF7" stroke={WARM_INK} strokeWidth={2.4} />
-                    <circle cx={ex} cy={-184} r={4.5} fill="#10B981" />
-                    <circle cx={ex} cy={-184} r={2.2} fill={WARM_INK} />
-                    <circle cx={ex - 1.5} cy={-186} r={1.4} fill="#FFFFFF" />
+                    <path
+                      d={`M ${ex - 11} -184 Q ${ex} -191 ${ex + 11} -184 Q ${ex} -179 ${ex - 11} -184 Z`}
+                      fill="#DCE8E2"
+                      stroke={WARM_INK}
+                      strokeWidth={2.4}
+                    />
+                    <path
+                      d={`M ${ex - 10} -184 Q ${ex} -190 ${ex + 10} -184`}
+                      fill="none"
+                      stroke="#0A120E"
+                      strokeWidth={3.2}
+                      strokeLinecap="round"
+                    />
+                    <circle cx={ex + (i === 0 ? 0.5 : -0.5)} cy={-184} r={3.6} fill="#0F7A52" />
+                    <circle cx={ex + (i === 0 ? 0.5 : -0.5)} cy={-184} r={1.8} fill="#05130D" />
+                    <circle cx={ex - 1.2} cy={-185.6} r={1.1} fill="#A7F3D0" />
                   </g>
                 )
               )}
-              <path d={buildWedgeBrowPath("left", expression, { cx: -15, cy: -198, width: 22, thickness: 5 })} fill={DOOMSDAY_PALETTE.lokiHair} />
-              <path d={buildWedgeBrowPath("right", expression, { cx: 15, cy: -198, width: 22, thickness: 5 })} fill={DOOMSDAY_PALETTE.lokiHair} />
-              <path d={buildCartoonMouthSpec(expression, { cx: 0, cy: -152, width: 24, talkOpen: 0 }).d} fill="none" stroke={WARM_INK} strokeWidth={3} strokeLinecap="round" />
+              {/* Angular Asgardian brow plates */}
+              <path d="M -30 -196 Q -16 -198 -4 -192 L -6 -188 Q -18 -193 -28 -191 Z" fill={DOOMSDAY_PALETTE.lokiHair} />
+              <path d="M 30 -196 Q 16 -198 4 -192 L 6 -188 Q 18 -193 28 -191 Z" fill={DOOMSDAY_PALETTE.lokiHair} />
+              {/* Stern composed Asgardian lip line (no cartoon wavy frown!) */}
+              <path d="M -11 -153 Q 0 -155 11 -153" fill="none" stroke="#4E2D20" strokeWidth={2.6} strokeLinecap="round" />
+              <path d="M -7 -149 Q 0 -147 7 -149" fill="none" stroke="#6E4432" strokeWidth={1.6} strokeLinecap="round" opacity={0.65} />
             </g>
           )}
 
+          {/* Flowing shoulder-length dark hair locks framing temples */}
+          <path
+            d="M -46 -204 C -54 -176 -52 -136 -40 -106 M 46 -204 C 54 -176 52 -136 40 -106"
+            fill="none"
+            stroke={DOOMSDAY_PALETTE.lokiHairLit}
+            strokeWidth={5.5}
+            strokeLinecap="round"
+          />
           {/* Hair front locks framing forehead */}
           <path
             d="M -42 -204 Q -24 -226 0 -218 Q 26 -228 42 -202 Q 22 -236 0 -238 Q -24 -236 -42 -204 Z"
@@ -1407,6 +1456,24 @@ export const GodLokiMovieRig: React.FC<GodLokiMovieRigProps> = ({
           />
           <path d="M 24 -225 C 50 -270 60 -322 48 -378 C 76 -326 62 -258 32 -224 Z" fill={DOOMSDAY_PALETTE.hornShadow} opacity={0.72} />
         </g>
+        {/* Animated glowing emerald temporal energy ribbons weaving through alive Loki's hands */}
+        {!isBark && (
+          <g pointerEvents="none">
+            {[0, 1].map((idx) => {
+              const wave = Math.sin(frame * 0.09 + idx * Math.PI) * 14;
+              const d = idx === 0
+                ? `M -118 -26 C -78 ${-72 + wave}, -32 ${-42 - wave}, 0 -54 C 34 ${-68 + wave}, 78 ${-40 - wave}, 118 -24`
+                : `M -106 8 C -64 ${-22 - wave}, -24 ${-82 + wave}, 4 -54 C 38 ${-26 - wave}, 74 ${-78 + wave}, 108 6`;
+              return (
+                <g key={idx}>
+                  <path d={d} fill="none" stroke="#10B981" strokeWidth={8.5} strokeLinecap="round" opacity={0.34} />
+                  <path d={d} fill="none" stroke="#34D399" strokeWidth={3.4} strokeLinecap="round" opacity={0.88} />
+                  <path d={d} fill="none" stroke="#ECFDF5" strokeWidth={1.3} strokeLinecap="round" opacity={0.94} />
+                </g>
+              );
+            })}
+          </g>
+        )}
       </g>
     </g>
   );
