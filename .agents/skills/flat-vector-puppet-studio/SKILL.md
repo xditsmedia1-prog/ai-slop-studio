@@ -1,12 +1,12 @@
 ---
 name: flat-vector-puppet-studio
-description: Standalone pure-code SVG flat-vector puppet animation style for 100% faceless full-screen 9:16 Shorts (1080x1920) and 16:9 YouTube essays (1920x1080) using puppetCraft.ts and articulated joint rigs. Completely separate from dark comic cinematic-motion-bg, AI-keyframe rover-hybrid-25d, and agency talking-head daily-reel-pipeline.
-version: 1.2.0
+description: Standalone pure-code SVG flat-vector puppet animation style (v2.0.0 — Tactile Pastel Paper-Cut + AE-Style Virtual Camera) for 100% faceless full-screen 9:16 Shorts (1080x1920) and 16:9 YouTube essays (1920x1080) using VirtualCamera25D, PaperCraftPrimitives, puppetCraft.ts, and articulated joint rigs. Completely separate from dark comic cinematic-motion-bg, AI-keyframe rover-hybrid-25d, and agency talking-head daily-reel-pipeline.
+version: 2.0.0
 ---
 
-# Flat-Vector Puppet Studio Skill
+# Flat-Vector Puppet Studio Skill (v2.0.0)
 
-Use this skill when producing **100% faceless, full-screen, pure-code SVG flat-vector puppet animations** (mythology explainers, historical lore, character-driven narrative Shorts & long-form YouTube episodes) inside `anti-slop-studio/`.
+Use this skill when producing **100% faceless, full-screen, pure-code SVG flat-vector puppet animations** (mythology explainers, lore theories, character-driven narrative Shorts & long-form YouTube episodes) with **tactile pastel paper-cut depth** and **After Effects–smooth virtual camera choreography** inside `anti-slop-studio/`.
 
 ---
 
@@ -18,92 +18,117 @@ Use this skill when producing **100% faceless, full-screen, pure-code SVG flat-v
   - Not AI-keyframe hybrid (`rover-hybrid-25d` / `HybridLore*`).
   - Not agency talking-head (`daily-reel-pipeline` / `MasterTalkingHead`).
 - **Supported Formats (`30fps`):**
-  - **9:16 Vertical Shorts (`1080x1920`, `30fps`):** `35–55s` runtime (`1050–1650` frames), horizon dropped to **`72–76%` height (`y = 1380..1460`)** with perspective floor tiles/steps + subtle dark-warm bottom scrim (`rgba(18, 12, 22, 0.0 -> 0.38)` below `y = 1260`), hero scales filling the vertical frame (`+20%` scenes / `+25–30%` close-up), **`x <= 910` right-rail clearance** so props never touch YouTube Shorts buttons, kinetic captions anchored at **`y = 1320..1410`** (no trailing commas/periods, zero heavy black boxes), and optional 5s `LoreEndCardCTA`.
+  - **9:16 Vertical Shorts (`1080x1920`, `30fps`):** `35–75s` runtime (`1050–2250` frames), horizon dropped to **`72–76%` height (`y = 1380..1460`)** with perspective floor tiles/steps + subtle warm-dark bottom scrim (`rgba(18, 12, 22, 0.0 -> 0.38)` below `y = 1260`), hero scales filling the vertical frame (`+20%` scenes / `+25–30%` close-up), **`x <= 910` right-rail clearance** so props never touch YouTube Shorts buttons, kinetic captions anchored at **`y = 1320..1410`** (no trailing commas/periods, zero heavy black boxes — **or** a clean subtle warm off-white torn-paper strip highlight when explicitly requested), universal **`9:16` cover headroom (`y >= 460`)**, and optional 5s `LoreEndCardCTA`.
   - **16:9 YouTube Long-Form (`1920x1080`, `30fps`):** `8–13 min` modular acts (using the `timelineData` + act-split pattern), horizon at **`68–74%` height**, wide two-character staging with foreground/midground/background parallax planes, clean world-integrated titles/callouts (no burned-in kinetic captions—export `.srt` instead), and `WatchNextEndScreen`.
 
 ---
 
 ## 2. Core Engine Reuse (`remotion-engine/src/explainer25d/puppets/`)
 
-Always reuse and extend the puppet core rather than reinventing ink or camera math:
+Always reuse and extend the puppet core rather than reinventing camera, texture, or ink math.
 
-1. **Tactile Cinema Engine (`CinemaFXLayer.tsx` — Mandatory for All Future Shorts & 16:9 Episodes):**
-   - Always import and wire `CinemaFXLayer.tsx` (`CinemaMaterialDefs`, `RimLightOverlay`, `DepthStageLayer`, `ImpactFX`, `computeSpeechEnvelope`, `BlackoutTimerHUD` / timeline HUDs):
-     - **Tactile Material Fills (`CinemaMaterialDefs`):** Use brushed-metal linear streaks, matte concrete/asphalt micro-speckle patterns, diagonal glass screen reflections, and directional fabric cel-shading (never flat plastic monochrome vectors, never heavy CSS repeating-gradient grain matrices or full-screen `backdropFilter: blur()`).
-     - **Diegetic Colored Rim-Lighting (`RimLightOverlay`):** Cast directional colored bounce light onto characters' cheeks, hair edges, and collars from active phones, warning beacons, arc plasma, or warm lanterns.
-     - **3-Plane Parallax Depth (`DepthStageLayer`):** Layer `0.55x` softened background architecture (`blur ~2.2px`), `1.0x` razor-sharp hero/prop plane, and `1.35x` blurred foreground framing silhouettes (`blur ~4.2px` — car A-pillars, checkout dividers, IV poles, port railings, street bollards + drifting ambient rain/dust motes).
-     - **Impact FX & Speech Envelope (`ImpactFX`, `springPopScale`, `computeSpeechEnvelope`):** Pop props/badges with Remotion `spring()`, trigger 3–5 frame transient camera shake + ±4px RGB chromatic-aberration glitch split strictly on shock hits (never sustained strobe), and derive per-frame mouth openness (`talkOpen`), subtle `browLift`, and audio waveform bars directly from spoken word timings.
+### A. AE-Style Virtual Camera (`cameraCraft.ts` + `VirtualCamera25D.tsx` — v2.0.0)
+Prefer **continuous After Effects–style virtual camera travel** over flat static cuts whenever a continuous zoom-in, pull-back, lateral pan-and-push across an oversized diorama, or screen-dive match-zoom tells the beat better.
 
-2. **`puppetCraft.ts`:**
-   - **Variable-Weight Warm Ink (`WARM_INK = "#241726"`):** Render outlines **`1.8x–2.2x` thicker** on the bottom-right shadow edge (`ShadowEdgePath`, `ShadowEdgeEllipse`, `ShadowEdgeRect`, `getShadowOffsetProps`, `variableInkStyle`)—never sterile uniform vector lines.
-   - **Tapered Wedge Brows & Asymmetric Mouths:** Use `buildWedgeBrowPath` (`"neutral" | "worried" | "stern" | "confident" | "shocked"`) and `buildCartoonMouthSpec` / `buildCartoonMouthPath` + talking visemes (`talkOpen`).
-   - **Continuous Shot Camera (`computeShotCamera`):** Every shot maintains continuous motion (`>= 2%` drift/creep) plus eased push-ins, pull-backs, or arcs whose velocity peaks around `~40%` of the move duration and settles onto key story words (zero static holds `> 3.5s`).
-   - **Overshoot & Staggered Blinks:** Use `popOvershoot` (`0.72 -> 1.12 -> 0.96 -> 1.0`) for prop entrances and `isBlinking(frame, seed)` for 3-frame blinks every `~95–120` frames staggered per character.
+- **Multi-Keyframe Timeline (`evaluateCameraTimeline`):**
+  - Accepts `[{ frame, x, y, zoom, rotate?, easing? }]` (auto-sorts without mutating caller input; `zoom` safely clamped; `worldPointToCameraOffset(worldX, worldY, w, h)` converts pixel foci to centered offsets).
+  - **5 Custom AE Speed-Graph Cubic-Bezier Curves (`AE_CAMERA_EASINGS`):**
+    - `aeEaseInOut` `[0.65, 0.0, 0.35, 1.0]` — crisp AE F9 Easy Ease S-curve.
+    - `aeSnapZoom` `[0.16, 1.0, 0.30, 1.0]` — punchy push-in launch peaking early with velvety settle.
+    - `aeSmoothGlide` `[0.38, 0.05, 0.24, 1.0]` — smooth editorial diorama pan-and-push (~38% peak velocity).
+    - `aeMatchDive` `[0.72, 0.0, 0.18, 1.0]` — aggressive screen-dive / match-zoom whip transition.
+    - `aeMicroSettle` `[0.22, 1.0, 0.36, 1.0]` — subtle gentle landing settle on closing holds.
+  - All curves are strictly monotonic in `[0, 1]` so camera moves never overshoot into blank edges.
+- **4-Plane 2.5D Diorama Parallax (`<VirtualCamera25D>` + `<ParallaxPlane>`):**
+  - **`bg: 0.55x`** (sky washes, distant architecture, optional `blurPx={1.6–2.4}`)
+  - **`mid: 0.85x`** (walls, streets, floating `TornPaperMemoryCard` dioramas)
+  - **`hero: 1.0x`** (razor-sharp primary puppets, focal props, `DrawOnMarkerCallout` overlays)
+  - **`fg: 1.25x`** (blurred framing silhouettes, foreground props, dust motes)
+  - Both pan **and** zoom scale around stage center with `depth`, so camera push-ins and pull-backs automatically deliver genuine 2.5D multiplane dolly parallax.
+  - Place screen-space layers (`PaperGrainOverlay`, captions, `SABLE EXPLAINS` watermark) in the `overlay` prop so they never zoom or drift.
+  - Keep generous backdrop overscan bleed (**`>= 240px`** on deep multi-plane pans/zooms, `overflow: "visible"` on SVG planes) plus a matching `backgroundColor` fallback on `<VirtualCamera25D>`.
 
-3. **v2.0 Acting & Environment Parity (`PuppetActingKit.tsx`, `PuppetEnvironmentPack.tsx`, `AmbientWorldFX.tsx`):**
-   - **Strict Track Isolation:** Never import Track 1 Noir visual components (`NoirAnatomyKit`, `NoirStage16x9`, `NoirVisemeMouth`, etc.) into Track 2 cartoon rigs; preserve bright storybook palettes and `#241726` warm ink.
-   - **`PuppetActingKit.tsx`:**
-     - `computeEyeLeadState(frame, triggerFrame, fromGazeX, toGazeX, headTurnDeg)` — classic timing where eyes dart **3 frames before** the head turns, plus a `2–3f` delayed follow-through angle for hair/collars/capes.
-     - `<PuppetVisemeMouth />` — bright, bold 9-shape Preston Blair cartoon mouth (`X`, `A–H`) with 2-tone cel tongue/teeth and cheek squash-and-stretch on wide vowels (`D`/`E`); works directly with `getActiveViseme` and `O(log N)` `lookupPrebakedViseme`.
-     - `<PuppetArmIK />` — analytical 2-bone IK cartoon arm using rounded-joint seamless tapered sleeves, `1.8x–2.2x` heavier bottom-right `#241726` shadow ink, wrist cuff, and 4 hand poses (`"mitten" | "point" | "fist" | "grip"`).
-   - **`PuppetEnvironmentPack.tsx`:** 5 reusable, bright 3-plane (`0.55x / 1.0x / 1.35x`) pure-code SVG cartoon location sets supporting `16:9` (horizon `68–74%`) and `9:16` (horizon `72–76%`) with `>= 160px` overscan bleed and `overflow: "visible"`: `lab_bench`, `city_street`, `cosmic_rift`, `throne_hall`, `control_room`. Rotate `framingAngle` across `"wide" | "ots" | "low_angle" | "macro_prop"`.
-   - **`AmbientWorldFX.tsx`:** Shared composable deterministic SVG micro-life (`volumetric_rays`, `ember_drift`, `rain_streaks`, `ash_fall`, `smoke_plumes`, `cracked_lens`, `tactical_hud_rings`) tinted strictly to Track 2's bright scene palette.
+### B. Tactile Pastel Paper-Cut Primitives (`PaperCraftPrimitives.tsx` — v2.0.0)
+Achieve authentic construction-paper / felt-stock stop-motion charm in 100% pure-code SVG:
 
-4. **Articulated Joint Rigs & Anti-Lego Anatomy Ban (`AnubisPuppetRig.tsx`, `MythologyCastRigs.tsx`, `BattleworldPuppetRigs.tsx` pattern):**
-   - **NEVER ship "Playmobil rectangle + floating circle + straight-rod arm" rigs.** Every hero AND secondary character (`Sue / kids / background cast`) MUST implement:
-     - **Tapered, sculpted torso & armor plating** + visible **shaded neck bridge/collar** (never perched marble heads on flat shoulders)
-     - **Two-segment bent-elbow arms** (`shoulder -> upper arm -> bent elbow joint -> forearm -> wrist cuff -> thumb-and-mitten palm or knuckle-lined fist`) using unified bottom-right shadow ink (`1.8x–2.2x` heavier `#241726`) with zero elbow seams
-     - **Opaque sculpted legs & cuffed boots** planted on warm elliptical floor shadows (`showLowerBody={false}` ONLY when anchored flush to the deck/frame bottom, OR enclosed inside a circular glowing portal `<clipPath>` vignette when floating as an astral projection; never float bare flat-cropped skirts in open sky; give legless aerial drones visible plasma thruster plumes)
-     - **Rover-Grade Facial Expressiveness (`RoverExpressiveEyePair` / Anubis-grade eye stack):** crisp sclera + colored iris + pupil + **dual specular white catchlights**, **animated upper & lower eyelids (`squint`)**, **dynamic shrinking pupils (`pupilScale`)** on shock/dread beats, **2-tone cel cheek blush + curved nose bridge shading**, `buildWedgeBrowPath` brows, asymmetric `buildCartoonMouthSpec` mouths, `gazeX`/`gazeY` eye darting, falling `sweatDrop`, hypnosis spirals (`mindControlled`), and staggered blinking via `isBlinking(frame, seed)`
-     - Separate independent `<g>` pivots for `tail`/`cloak`, `1.5%` breathing `torso`, arms with `2–3s` readable prop holds, and neck-pivoted `±6°` `head` (pure SVG transforms `rotate(deg cx cy)` / `translate` — avoid combining CSS `transformOrigin` with SVG `transform` inside Chromium)
+1. **`PASTEL_CRAFT_PALETTES`:** 7 curated muted matte pastel scene worlds (harmonized `skyTop`, `skyBottom`, `mid`, `midAccent`, `floor`, `floorAccent`, `ink`, `paperRim`, `accent`, `accentSecondary`, `shadowColor`, `highlight`, `grainOpacity`, `vignetteColor`, `vignetteOpacity`):
+   - `sage_chess` — olive-sage diorama wall, warm cream/charcoal squares, brass gold accents
+   - `twilight_rooftop` — dusty indigo-slate night sky, muted plum skyline, brick-red/slate accents
+   - `terracotta_street` — warm clay facades, sage awning, sand pavement, dusty teal sky
+   - `sunset_bar` — muted apricot-peach glow, dusty rose booth wall, walnut wood counter
+   - `slate_battleworld` — weathered slate-teal stone street, seafoam windows, warm ochre lamp
+   - `velvet_hivemind` — dusty plum-violet void, muted lavender haze, antique gold portal rings
+   - `parchment_book` — aged oatmeal parchment spread, tan diagram grids, brick-red marker ink
+2. **`PaperGrainOverlay`:** Lightweight pure-SVG `feTurbulence` fine matte paper grain + soft radial edge vignette. Strictly `useId()`-scoped, static deterministic seed, subtle **`0.06–0.10`** blend opacity, and **zero `f % N` strobes**.
+3. **`PaperCutoutGroup`:** Wraps any character or prop `<g>` with an optional crisp **`1.5–2px`** warm off-white die-cut rim (`#F3EDE0` default) + soft 2.5D layer drop shadow (`useId()`-scoped filter) so puppets physically float above backgrounds.
+4. **`TornPaperMemoryCard`:** Procedural deterministic jagged deckled-edge Polaroid / memory scrap container (`buildDeckledRectPath`) with `useId()`-scoped inner artwork clip, gentle continuous float sway, subtle crease wash, soft drop shadow, and `popOvershoot` entrance reveal.
+5. **`DrawOnMarkerCallout`:** Animated world-space hand-drawn imperfect marker circle/loop and curved arrow (`buildImperfectCirclePath`, `buildCurvedMarkerArrowPath`) revealed via `stroke-dashoffset` synced directly to camera coordinates inside `<ParallaxPlane>`. Use it to spotlight clues, props, or chess moves (never across faces or eyes).
+6. **`SplitPinJoint`:** Subtle metallic brad-pin detail helper (`"brass" | "pewter" | "copper" | "ivory"`) for optional tactile marionette fasteners on puppet shoulders, elbows, hips, and knees.
+
+### C. Expressive Acting & Variable-Weight Ink (`puppetCraft.ts` — v2.0.0)
+- **Variable-Weight Warm Ink (`WARM_INK = "#241726"`):** Outlines **`1.8x–2.2x` thicker** on the bottom-right shadow edge (`ShadowEdgePath`, `ShadowEdgeEllipse`, `ShadowEdgeRect`, `getShadowOffsetProps`, `variableInkStyle`)—never sterile uniform vector lines.
+- **Expanded v2.0 Acting Poses (`ActingPose` + `getActingPoseSpec`):**
+  `"idle" | "scratch_head" | "hand_on_heart" | "pleading_reach" | "slumped_sad" | "hands_on_hips" | "cheerful_hug" | "web_pull_lean" | "scheming_reach"` — provides torso tilt, shoulder slope, head tilt, `leftHandTarget`/`rightHandTarget` IK coordinates, hand poses, and living sway. Supports horizontal mirroring (`facing: "left" | "right"`).
+- **Expanded v2.0 Facial Expressions (`FaceExpression` + `getFaceExpressionSpec` + `buildExpressiveBrowPath` + `buildFaceExpressionMouthSpec`):**
+  `"neutral" | "curious" | "worried" | "sad_closed" | "happy_squint" | "shocked_o" | "proud_smile" | "scheming"` — locks brow tilt/lift, eyelid squint, pupil dilation/shrink, cheek blush, sweat-drop suggestions, and crisp mouth shapes (including oval `shocked_o`, wavy `worried`, closed-arc `sad_closed`, and toothy `happy_squint` / `scheming` grins) while remaining 100% backward-compatible with v1.x `BrowExpression` / `buildWedgeBrowPath` / `buildCartoonMouthSpec`.
+- **Emotion Change Pop (`expressionPopScale`):** Volume-preserving deterministic squash-and-stretch spring pulse fired on emotion change frames so puppets feel genuinely animated instead of snapping rigidly between faces.
+- **Legacy Camera & Timing (Preserved for v1.x Compositions):** `computeShotCamera`, `popOvershoot` (`0.72 -> 1.12 -> 0.96 -> 1.0`), and `isBlinking(frame, seed)` (3-frame staggered blinks every `~97–119` frames).
+
+### D. Existing Support Modules (Preserved & Reusable)
+1. **Tactile Cinema Engine (`CinemaFXLayer.tsx`):** `CinemaMaterialDefs`, `RimLightOverlay`, `DepthStageLayer`, `ImpactFX`, `springPopScale`, `computeSpeechEnvelope`, `BlackoutTimerHUD`. Never use full-screen `backdropFilter: blur()`.
+2. **Acting & Environment Parity (`PuppetActingKit.tsx`, `PuppetEnvironmentPack.tsx`, `AmbientWorldFX.tsx`):**
+   - `computeEyeLeadState` (eyes dart 3 frames before head turns, 2–3f secondary follow-through)
+   - `<PuppetVisemeMouth />` (9-shape Preston Blair cartoon mouth `X`, `A–H`)
+   - `<PuppetArmIK />` (analytical 2-bone IK seamless tapered sleeves + 4 hand poses `"mitten" | "point" | "fist" | "grip"`)
+   - `PuppetEnvironmentPack.tsx` (`lab_bench`, `city_street`, `cosmic_rift`, `throne_hall`, `control_room`)
+   - `AmbientWorldFX.tsx` (`volumetric_rays`, `ember_drift`, `rain_streaks`, `ash_fall`, `smoke_plumes`, `cracked_lens`, `tactical_hud_rings`)
+   - **Strict Track Isolation:** Never import Track 1 Noir visual components (`NoirAnatomyKit`, `NoirStage16x9`, `NoirVisemeMouth`, etc.) into Track 2 cartoon rigs.
+3. **Articulated Joint Rigs & Anti-Lego Anatomy Ban (`AnubisPuppetRig.tsx`, `MythologyCastRigs.tsx`, `BattleworldPuppetRigs.tsx`):**
+   - Sculpted tapered torsos + visible neck bridges/collars (zero floating marble heads)
+   - Seamless 2-segment bent-elbow arms + cuffed boots planted on floor shadows (optional `SplitPinJoint` marionette brads on paper-cut Shorts)
+   - Expressive eye pairs (sclera, iris, pupil, dual catchlights, upper/lower eyelids, `pupilScale`, `gazeX`/`gazeY`, staggered `isBlinking(frame, seed)`)
+   - Independent `<g>` pivots for `cloak`/`tail`, breathing `torso`, `leftArm`/`rightArm`, and neck-pivoted `head` using pure SVG transforms.
 
 ---
 
-## 3. Visual, Callout, Watermark & Thumbnail Standards
+## 3. Visual, Callout, Caption, Watermark & Thumbnail Standards
 
-- **Bright, Distinct Per-Scene Color Worlds:** Assign each beat a bright, distinct palette (teal-gold, candlelit amber, sunlit sandstone, vivid sky blue, burnt-orange/crimson high contrast)—ban dark-on-dark mud and flat-black blob silhouettes.
-- **Anti-Flat-Framing, Anti-Repetition Blocking & Rover Dual-Cut Rule (`~2–3s` Cut Rhythm):** Never repeat the same *"left character + right floating box over identical skyline"* layout across consecutive or frequent beats—rotate purposefully between architectural interior sets (checkout lanes, car cabins, hospital corridors, industrial control rooms), over-the-shoulder POVs, low-angle shots looking upward, and macro prop cutaways. Pair each spoken beat with a `{ splitRatio, cutA, cutB }` (or sub-cut) `computeShotCamera` sequence (`fadeInFrames = 0`), placing `2.0x–2.2x` tight reaction crops cleanly in world context. **Ban placeholder pie-chart planets, ladder-rung walls, 3-stick trees, and rectangle side-monsters.**
-- **Strict Caption-Horizon Clearance (`>= 45px`) & Punctuation Cleanliness:** Place 2-line kinetic captions cleanly above a dark bottom scrim (`y ~ 1324`) maintaining **`>= 45px` vertical clearance** above any glowing horizontal horizon bar (`y >= 1446` top bar edge on `9:16` Shorts). Strip trailing periods, commas, semicolons, and exclamation marks (`?` allowed on questions only), and enforce 100% Faster-Whisper word coverage inside `sync_*.py`.
-- **CTA Pose & Clean Overlay Rule:** On direct-to-camera CTA moments, keep raised waving/thumbs-up hands **strictly clear of cheeks, faces, and ears**, never hold unrelated phones in the waving hand, and never float mismatched dark orbs next to bright cartoon CTA badges.
-- **Text-Only Ghosted Watermark (`SABLE EXPLAINS` default on scenes):** Zero static corner boxes or dark pills over active scenes. Render optional ghosted text-only branding centered/aligned top safe margin (`SABLE EXPLAINS`, `opacity: 0.34`, `y: 50` in `36..96` on `16:9` or `y: 148` on `9:16`, `letterSpacing: 4px`, `#FFFFFF`, `0 2px 6px rgba(10, 8, 16, 0.55)` drop shadow, zero dark box). Render on active video scenes ONLY — automatically hide during End Screens and NEVER render on YouTube thumbnails.
-- **Direct Non-Face Arrow Targets:** Aim `CurvedCalloutLabel` arrow tips directly onto focal props (Infinity Gauntlet, Scales, Cheeseburger, Cosmic Orb, Mjolnir hammer, Shield parapet, Ultron chest core) or outer shoulders/collars — **never across eyes, faces, helmets, or necks**. Verify hero target vs. head safe-zone coordinates via unit tests AND visual still inspection.
-- **Coded High-CTR Remotion Thumbnails (`*Thumb.tsx` — Mandatory for Every Video):** Always author and render a dedicated `1920x1080` (`1f`) Remotion thumbnail composition reusing the upgraded puppet rigs (`2.2x–3.4x` foreground close-ups, split high-contrast comic sunburst lighting, tilted `<= 3`-word heavy comic sticker headline, curved comic arrow, uncluttered `x > 1620, y > 900` duration badge corner, zero watermarks), plus a `1080x1920` (`1f`) vertical Reels/Shorts cover (`*CoverVertical`) when producing `9:16` Shorts. For stressed/panicking thumbnail faces, prefer `expression="worried"` + `talkOpen={0}` (wavy dread frown) paired with `squint`, shrunk `pupilScale` (~0.55), and `sweatDrop={true}` rather than open-mouth `"shocked"`. Save rendered thumbnail PNGs directly inside `output/<project>/` (`<project>_thumb_16x9.png`, and `<project>_cover_9x16.png` for `9:16`) and verify readability downscaled to `320x180` before finishing.
+- **Muted Matte Pastel Paper-Stock Worlds (v2.0 Default) / Distinct Bright Worlds:** Assign each beat a distinct harmonized world from `PASTEL_CRAFT_PALETTES` (or bright storybook equivalent for legacy v1.x shows). Ban dark-on-dark mud, flat plastic monochrome vectors, and neon `#00FF00` / pure `#000000` black.
+- **Continuous Diorama Travel + Anti-Repetition Blocking:** Instead of repeating *"left character + right floating box over identical skyline"*, chain multi-keyframe `VirtualCamera25D` pans/push-ins/match-dives across oversized diorama worlds (`sage_chess` board -> fallen piece -> macro spider clue) and alternate framing angles (`wide`, `ots`, `low_angle`, `macro_prop`). Ban placeholder pie-chart planets, ladder-rung walls, 3-stick trees, and rectangle side-monsters.
+- **Captions & Horizon Clearance (`>= 45px`):**
+  - Anchor 2-line kinetic captions cleanly at **`y = 1320..1410`** on `9:16` Shorts (`>= 45px` above any horizontal horizon bar at `y >= 1446`).
+  - **Default style:** Crisp legible typography over a subtle warm-dark bottom scrim with **zero heavy black boxes**.
+  - **Optional paper-cut caption variant (explicit request only):** Clean subtle warm off-white torn-paper strip highlight (`#F3EDE0` with dark warm ink `#241726` and a single muted-red/accent emphasis word) matching the physical paper-cut world.
+  - Strip trailing periods, commas, semicolons, and exclamation marks (`?` allowed on questions only). Enforce 100% Faster-Whisper word coverage inside `sync_*.py`.
+- **CTA Pose & Clean Overlay Rule:** Keep waving/thumbs-up hands strictly clear of cheeks, faces, and ears; never hold unrelated props in the waving hand.
+- **Text-Only Ghosted Watermark (`SABLE EXPLAINS`):** Zero static corner boxes or dark pills over active scenes. Render centered/aligned top safe margin (`SABLE EXPLAINS`, `opacity: 0.34`, `y: 50` in `36..96` on `16:9` or `y: 148` on `9:16`, `letterSpacing: 4px`, `#FFFFFF`, `0 2px 6px rgba(10, 8, 16, 0.55)` drop shadow, zero dark box). Active scenes ONLY — hide on End Screens and thumbnails.
+- **Direct Non-Face Arrow Targets:** Route `DrawOnMarkerCallout` and `CurvedCalloutLabel` arrows strictly onto focal props (chess pieces, spider clue, scales, artifacts, memory cards) or outer shoulders/collars — **never across eyes, faces, helmets, or necks**. Verify coordinates in unit tests AND visual stills.
+- **Coded High-CTR Remotion Thumbnails (`*Thumb.tsx` + `*CoverVertical`):**
+  - Always author a `1920x1080` (`1f`) thumbnail (plus `1080x1920` vertical cover for `9:16` Shorts with **`y >= 460` universal cover headroom** so the profile grid crop never slices faces or headlines).
+  - Reuse upgraded puppet rigs with `PaperCutoutGroup` rims, tight close-ups, `<= 3`-word bold headline, world-space marker callout or curved arrow, uncluttered `x > 1620, y > 900` duration corner (`16:9`), zero watermarks.
+  - Save inside `output/<project>/` (`<project>_thumb_16x9.png`, `<project>_cover_9x16.png`) and inspect downscaled to `320x180`.
 
 ---
 
-## 4. Audio, Whisper Sync & `-14.0 LUFS` Mastering
+## 4. Audio, Whisper Sync, `-14.0 LUFS` Mastering & External Music Track Mode
 
-- Drive compositions with a strict Zod schema accepting optional `audioSrc`, `bgmSrc` (`bgmVolume ~ 0.16`), `sfxCues`, `beatFrames`, `visemeSpans`, `energyProfile`, and `captions` so local TTS (`pipeline/local_tts.py`), CPU `int8` Faster-Whisper word alignment (`pipeline/sync_short_core.py`), and dynamic multi-mood BGM scoring (`pipeline/bgm_director.py`: `mystery_pulse`, `lore_wonder`, `hero_march`, `dread_doom`, `combat_surge`, `twist_drop` + `audio_energy.json` telemetry) drop directly into `--props` with zero scene geometry edits.
-- Master final audio through `pipeline/audio_master.py` targeting **`-14.0 LUFS` integrated loudness / `-1.0 dBTP` true peak**. Because Remotion's final AAC mix sums `audioSrc` + `bgmSrc` + `sfxCues` (which can push raw MP4 true peak slightly above `-1.0 dBTP`), always run an `ebur128=peak=true` verification pass on the rendered MP4 and apply an audio-only lossless-video `-c:v copy` 2-pass `loudnorm=I=-14.0:TP=-1.5:LRA=7` pass whenever raw true peak exceeds `-1.0 dBTP`.
-- **Canonical File & Asset Locations (`README.md`):** Place runtime audio/SFX ONLY inside `remotion-engine/public/audio/<project>/` (or `remotion-engine/public/sfx/`), reusable puppet modules in `remotion-engine/src/explainer25d/puppets/`, compositions in `remotion-engine/src/compositions/`, and rendered masters, QA stills (`output/<project>/qa/`), and `<project>_props.json` ONLY inside `output/<project>/`. Mirror any skill edits from `.agents/skills/<name>/SKILL.md` to `skill/<name>/SKILL.md`.
+- **Strict Zod Props Schema:** Accept optional `audioSrc`, `bgmSrc`, `bgmEnabled` (default `true` for standard scored Shorts, `false` for External Music Track Mode), `bgmVolume` (`~0.16` when enabled), `sfxCues`, `beatFrames`, `visemeSpans`, `energyProfile`, and `captions` so local TTS (`pipeline/local_tts.py`), CPU `int8` Faster-Whisper (`pipeline/sync_short_core.py`), and SFX drop straight into `--props` with zero geometry edits.
+- **External Music Track Mode (`bgmEnabled: false` — Mandatory When Pairing External Songs):**
+  - Use whenever a Short will be paired with an external soundtrack in post or directly inside Instagram Reels / YouTube Shorts (e.g., *Avengers: Doomsday — The World Ends*).
+  - **Skip `pipeline/bgm_director.py`** and render **ZERO BGM track** (`bgmSrc: undefined`, `bgmEnabled: false`).
+  - Mix **ONLY** mastered **`-14.0 LUFS` VO** + **subtle tactile SFX** (paper rustles, wooden chess clicks, marker scribbles, soft paper whooshes) so there is zero harmonic/rhythmic clash when the external song is layered in post.
+- **Standard Scored Mode (`bgmEnabled: true`):** Use `pipeline/bgm_director.py` (`mystery_pulse`, `lore_wonder`, `hero_march`, `dread_doom`, `combat_surge`, `twist_drop` + `audio_energy.json`), dipping BGM sharply (`~0.02`) on final punchline setups.
+- **Mastering & Verification (`pipeline/audio_master.py`):** Target **`-14.0 LUFS` integrated loudness / `-1.0 dBTP` true peak**. Run an `ebur128=peak=true` check on the final MP4 and apply a lossless-video `-c:v copy` 2-pass `loudnorm=I=-14.0:TP=-1.5:LRA=7` pass whenever raw true peak exceeds `-1.0 dBTP`.
+- **Canonical File & Asset Locations (`README.md`):** Runtime audio/SFX ONLY in `remotion-engine/public/audio/<project>/` (or `remotion-engine/public/sfx/`), reusable puppet modules in `remotion-engine/src/explainer25d/puppets/`, compositions in `remotion-engine/src/compositions/`, and rendered masters, QA stills (`output/<project>/qa/`), and `<project>_props.json` ONLY in `output/<project>/`. Mirror edits between `.agents/skills/flat-vector-puppet-studio/SKILL.md` and `skill/flat-vector-puppet-studio/SKILL.md` with byte-for-byte SHA-256 parity.
 
 ---
 
-## 5. Autonomous Production & Movement Generation Protocol
+## 5. Autonomous Production & QA Protocol (v2.0.0)
 
-Follow this end-to-end protocol whenever given a short 1–2 line prompt (e.g., *"Build a 40s 9:16 puppet Short about Prometheus"* or *"Build a 16:9 puppet episode about X"*), generating all code, character anatomy, joint kinematics, camera choreography, audio sync, and QA autonomously with zero hand-holding:
-
-1. **Self-Directed Script-to-Scene Blueprinting:**
-   - Automatically decompose the topic into **6–8 contrasting scenes** for `9:16` Shorts (or modular acts for `16:9` long-form), assigning each beat a **distinct bright color world** (never dark-on-dark mud), a rotating camera scale (`presenter` -> `medium` -> `wide` -> `macro detail` -> `action` -> `close-up`), and one unmistakable visual action beat.
-2. **Self-Generated Articulated SVG Puppet Anatomy & Details:**
-   - Always reuse `remotion-engine/src/explainer25d/puppets/puppetCraft.ts` (`WARM_INK = "#241726"` with `1.8x–2.2x` heavier bottom-right shadow edges, 2-tone cel shading bands, `buildWedgeBrowPath`, `buildCartoonMouthSpec`, and distinct costume geometry).
-   - Separate every generated character into explicit `transformOrigin` joint `<g>` groups:
-     - `tail` / `cloak` / `hair`: continuous sinusoidal phase-offset secondary motion behind the torso
-     - `torso`: subtle `1.5%` breathing scale planted firmly on an elliptical floor contact shadow
-     - `leftArm` & `rightArm`: shoulder-pivoted state machine with smooth interpolation and `2–3s` readable prop holds (never rubbery detached joints)
-     - `head`: neck-pivoted `±6°` emphasis tilts synced to narration energy, `gazeX`/`gazeY` pupil tracking toward active props or speakers, and staggered 3-frame blinks via `isBlinking(frame, seed)`
-     - **Coded interactive props:** parabolic toss arcs, tipping scales, opening gates, snapping monster jaws, or glowing artifacts animated with `popOvershoot` squash-and-stretch
-3. **Autonomous Camera & Ambient Motion Rules:**
-   - Every scene MUST call `computeShotCamera` (`>= 2%` continuous drift/push/pull peaking at `~40%` move velocity; zero dead static holds `> 3.5s`).
-   - **Camera-Overscan Bleed Rule (`>= 160px`):** Set `overflow: "visible"` on scene `<svg>` elements and extend every scene backdrop `<rect>` and floor deck layer by at least **`160px` overscan bleed** on all four edges (`x <= -160, y <= -160, width >= 1400, height >= 2240` on `1080x1920`, or proportional on `16:9`) so `computeShotCamera` pans and tilts never expose a sliver along any frame border.
-   - Default to hard cuts (`fadeInFrames = 0`), lowered horizons (`72–76%` / `y = 1380..1460` on `9:16`; `68–74%` on `16:9`) over perspective floor tiles + subtle bottom gradient scrim, and continuous local ambient life (dust motes, braziers, embers, swaying foliage, sunbeams).
-4. **Audio, Caption, Watermark & Ending Safeguards:**
-   - Never aggressively trim the opening voiceover syllable; prepend a clean `0.15s` lead-in and master to `-14.0 LUFS / -1.0 dBTP`.
-   - Run CPU `int8` Faster-Whisper and enforce a strict **100% spoken-word caption coverage assertion inside `sync_*.py`** (zero skipped/dropped phrases, `words` `1..4` allowing single punchline emphasis words like `"BATTLEWORLD"`, `y = 1320..1410`, zero trailing commas/periods, preserve `?`, zero unintended intra-scene gaps, and tighten phrase holds before mid-beat camera cuts so text clears cleanly before cut transitions).
-   - Dip BGM sharply (`~0.02`) right on the final punchline setup.
-   - Route `CurvedCalloutLabel` arrows strictly to outer shoulders, collars, or props—**never across faces, eyes, or ears**. Keep zero static corner pills; use optional ghosted text-only top-center watermark (`y = 96..220`, `opacity: 0.36`).
-   - **Standalone Shorts (`includeEndCard: false`):** Cut `0.3–0.5s` after the final punchline. Enable 5.0s `LoreEndCardCTA` ONLY when funneling into a real published long-form video.
-5. **Canonical Folders & Mandatory Self-QA Gate:**
-   - Obey `REPO_MAP.md` / `README.md` canonical folders: runtime audio in `remotion-engine/public/audio/<project>/`, puppet engines in `remotion-engine/src/explainer25d/puppets/`, compositions in `remotion-engine/src/compositions/`, and outputs/stills/props ONLY in `output/<project>/` (`output/<project>/qa/`).
-   - Write automated safe-zone, right-rail (`x <= 910` on `9:16`), and timeline-continuity unit tests in `remotion-engine/src/test/`.
-   - Run `npm.cmd --prefix remotion-engine run typecheck` and `npm.cmd --prefix remotion-engine test`, render **6–16 QA stills** covering both Cut A & Cut B highlights + a **`320px`-wide contact sheet** (`tile=3x2` or `tile=4x4`, `output/<project>/qa/*_qa_sheet.png`), render and save the project's **high-CTR thumbnail PNG(s)** inside `output/<project>/` (`<project>_thumb_16x9.png`, plus `<project>_cover_9x16.png` for `9:16` + `320x180` preview check), visually inspect every frame, and complete at least **1 full polish pass** on any defect before encoding or reporting done.
+1. **Script-to-Diorama Blueprinting:** Decompose the script into **6–10 contrasting paper-cut scenes** (or modular `16:9` acts), assigning each beat a `PASTEL_CRAFT_PALETTES` world, a multi-keyframe `VirtualCamera25D` move (`aeSnapZoom`, `aeSmoothGlide`, `aeMatchDive`, `aeMicroSettle`), expressive `ActingPose` + `FaceExpression` transitions (with `expressionPopScale`), and one tactile focal action beat (`TornPaperMemoryCard` reveal, `DrawOnMarkerCallout` clue spotlight, moving chess piece, or physical prop interaction).
+2. **Pure-Code Paper-Cut Anatomy & Multiplane Staging:** Wrap hero puppets/props in `PaperCutoutGroup` (`1.5–2px` `#F3EDE0` rim + soft drop shadow), add optional `SplitPinJoint` brass/pewter brads on articulated joints, layer `bg: 0.55x / mid: 0.85x / hero: 1.0x / fg: 1.25x` with `>= 240px` overscan bleed, and drop `PaperGrainOverlay` (`grainOpacity: 0.06–0.10`) in the non-camera `overlay` slot.
+3. **Audio & Caption Safeguards:** Prepend a clean `0.15s` VO lead-in, master to `-14.0 LUFS / -1.0 dBTP`, respect `bgmEnabled: false` whenever pairing external music, enforce 100% Faster-Whisper word coverage inside `sync_*.py` (`y = 1320..1410`, zero trailing commas/periods, preserve `?`, zero unintended intra-scene gaps), and cut standalone Shorts `0.3–0.5s` after the punchline (`includeEndCard: false`).
+4. **Automated Tests & Visual QA Gate:**
+   - Add unit tests in `remotion-engine/src/test/` covering camera keyframe bounds/motion deltas, `useId()` scoping, zero strobes, `x <= 910` right-rail clearance, `y >= 460` cover headroom, caption placement, and backward compatibility.
+   - Run `npm.cmd --prefix remotion-engine run typecheck` and `npm.cmd --prefix remotion-engine test`.
+   - Render **6–16 QA stills** across keyframe peaks + **`320px`-wide contact sheet** (`output/<project>/qa/*_qa_sheet.png`) + high-CTR thumbnail(s) (`<project>_thumb_16x9.png`, `<project>_cover_9x16.png` + `320x180` preview check), visually inspect every frame, and complete at least **1 polish pass** on any defect before encoding or reporting done.
