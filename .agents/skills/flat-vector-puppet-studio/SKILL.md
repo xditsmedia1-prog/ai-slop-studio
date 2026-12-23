@@ -1,10 +1,10 @@
 ---
 name: flat-vector-puppet-studio
-description: Standalone pure-code SVG flat-vector puppet animation style (v2.0.0 — Tactile Pastel Paper-Cut + AE-Style Virtual Camera) for 100% faceless full-screen 9:16 Shorts (1080x1920) and 16:9 YouTube essays (1920x1080) using VirtualCamera25D, PaperCraftPrimitives, puppetCraft.ts, and articulated joint rigs. Completely separate from dark comic cinematic-motion-bg, AI-keyframe rover-hybrid-25d, and agency talking-head daily-reel-pipeline.
-version: 2.0.0
+description: Standalone pure-code SVG flat-vector puppet animation style (v2.1.0 — Tactile Pastel Cardstock + AE-Style Virtual Camera + Mandatory 0-3s Hook) for 100% faceless full-screen 9:16 Shorts (1080x1920) and 16:9 YouTube essays (1920x1080) using VirtualCamera25D, PaperCraftPrimitives, puppetCraft.ts, and articulated joint rigs. Completely separate from dark comic cinematic-motion-bg, AI-keyframe rover-hybrid-25d, and agency talking-head daily-reel-pipeline.
+version: 2.1.0
 ---
 
-# Flat-Vector Puppet Studio Skill (v2.0.0)
+# Flat-Vector Puppet Studio Skill (v2.1.0)
 
 Use this skill when producing **100% faceless, full-screen, pure-code SVG flat-vector puppet animations** (mythology explainers, lore theories, character-driven narrative Shorts & long-form YouTube episodes) with **tactile pastel paper-cut depth** and **After Effects–smooth virtual camera choreography** inside `anti-slop-studio/`.
 
@@ -59,7 +59,10 @@ Achieve authentic construction-paper / felt-stock stop-motion charm in 100% pure
    - `slate_battleworld` — weathered slate-teal stone street, seafoam windows, warm ochre lamp
    - `velvet_hivemind` — dusty plum-violet void, muted lavender haze, antique gold portal rings
    - `parchment_book` — aged oatmeal parchment spread, tan diagram grids, brick-red marker ink
-2. **`PaperGrainOverlay`:** Lightweight pure-SVG `feTurbulence` fine matte paper grain + soft radial edge vignette. Strictly `useId()`-scoped, static deterministic seed, subtle **`0.06–0.10`** blend opacity, and **zero `f % N` strobes**.
+2. **`PaperGrainOverlay` (v2.1 Two-Layer H.264-Surviving Cardstock Texture):** Pure-SVG, `useId()`-scoped, zero external PNGs, zero `%` strobes, tuned specifically to visibly survive `--jpeg-quality=92` + H.264 + Reels/Shorts compression:
+   - **Layer A — Paper Tooth / Construction-Paper Mottling:** Medium-scale `feTurbulence` (`type="fractalNoise"`, `baseFrequency="0.032 0.042"`, `numOctaves="3"`) blended via `soft-light` at **`0.16–0.20` opacity** (default `0.18`) so olive walls, parchment pages, and pastel skies show unmistakable matte paper tooth instead of flat digital gradients.
+   - **Layer B — Tactile Kraft Fibers & Micro-Flecks:** Deterministic SVG kraft fiber/speck tile at **`0.10–0.14` opacity** (default `0.12`) stepped gently on `Math.floor(frame / 5)` (`6fps` organic stop-motion paper boil — position offset only, **never** opacity flashing).
+   - Add subtle inner edge bevel/crease highlights on `TornPaperMemoryCard` so scraps feel physically thick.
 3. **`PaperCutoutGroup`:** Wraps any character or prop `<g>` with an optional crisp **`1.5–2px`** warm off-white die-cut rim (`#F3EDE0` default) + soft 2.5D layer drop shadow (`useId()`-scoped filter) so puppets physically float above backgrounds.
 4. **`TornPaperMemoryCard`:** Procedural deterministic jagged deckled-edge Polaroid / memory scrap container (`buildDeckledRectPath`) with `useId()`-scoped inner artwork clip, gentle continuous float sway, subtle crease wash, soft drop shadow, and `popOvershoot` entrance reveal.
 5. **`DrawOnMarkerCallout`:** Animated world-space hand-drawn imperfect marker circle/loop and curved arrow (`buildImperfectCirclePath`, `buildCurvedMarkerArrowPath`) revealed via `stroke-dashoffset` synced directly to camera coordinates inside `<ParallaxPlane>`. Use it to spotlight clues, props, or chess moves (never across faces or eyes).
@@ -93,7 +96,12 @@ Achieve authentic construction-paper / felt-stock stop-motion charm in 100% pure
 
 ## 3. Visual, Callout, Caption, Watermark & Thumbnail Standards
 
-- **Muted Matte Pastel Paper-Stock Worlds (v2.0 Default) / Distinct Bright Worlds:** Assign each beat a distinct harmonized world from `PASTEL_CRAFT_PALETTES` (or bright storybook equivalent for legacy v1.x shows). Ban dark-on-dark mud, flat plastic monochrome vectors, and neon `#00FF00` / pure `#000000` black.
+- **Muted Matte Pastel Paper-Stock Worlds (v2.1 Default) / Distinct Bright Worlds:** Assign each beat a distinct harmonized world from `PASTEL_CRAFT_PALETTES` (or bright storybook equivalent for legacy v1.x shows). Ban dark-on-dark mud, flat plastic monochrome vectors, and neon `#00FF00` / pure `#000000` black.
+- **Rule A — Mandatory Strong 0–3s Visual Hook:** Never open a Short on a static or barely-drifting wide shot for `> 1.0s`. The first `0–3s` (`f0..f90`) MUST contain at least **3 smooth, layered kinetic visual events** synced to the opening line (e.g., staggered `popOvershoot` prop/character entrances, sweeping cast shadow or spotlight reveal, smooth `aeSnapZoom` / `aeSmoothGlide` multiplane camera movement, and a visual mystery highlight or quick rack-focus move) — smooth and purposeful, never jerky or forced.
+- **Rule B — Full-Frame 9:16 Scale & Anti-Void Framing:** Heroes and primary setpieces MUST occupy **`55–75%` of the visual eye-zone** (`y = 240..1340` above captions) with grounded lower thirds (`fg` parallax props or extended board/floor perspective). Ban tiny floating characters surrounded by `> 35%` empty flat walls/floors. Always enforce top watermark clearance (**`y >= 220`** for heads/hoods so nothing ever touches `SABLE EXPLAINS` at `y = 148`).
+- **Rule C — Clean Hard-Handoff Match-Dives:** When executing a screen-dive (`aeMatchDive`, e.g., cinema screen -> full scene), switch cleanly on the **exact frame** the inner screen reaches `100%` viewport coverage (`>= 1080x1920`) with **zero overlapping opacity crossfade** so subjects never double-expose.
+- **Rule D — Bold Eye-Zone Thumbnail & Cover Sizing:** On `9:16` covers and `16:9` thumbnails, headline typography MUST command **`80–88%` of the safe horizontal width** in chunky stacked sticker lettering (staying safely inside `y = 430..1580` on `9:16` for IG `3:4`/`4:5` crops), and primary characters/props MUST fill the eye-zone tightly with zero tiny floating assets or wasted outer margins.
+- **Rule E — H.264-Surviving Paper Texture Standard:** Always render the v2.1 two-layer `PaperGrainOverlay` (`grainOpacity: 0.16–0.20`, `fiberOpacity: 0.10–0.14`, `baseFrequency: "0.032 0.042"`, `frame` stepped `6fps` fiber boil) so cardstock tooth remains clearly visible after video compression.
 - **Continuous Diorama Travel + Anti-Repetition Blocking:** Instead of repeating *"left character + right floating box over identical skyline"*, chain multi-keyframe `VirtualCamera25D` pans/push-ins/match-dives across oversized diorama worlds (`sage_chess` board -> fallen piece -> macro spider clue) and alternate framing angles (`wide`, `ots`, `low_angle`, `macro_prop`). Ban placeholder pie-chart planets, ladder-rung walls, 3-stick trees, and rectangle side-monsters.
 - **Captions & Horizon Clearance (`>= 45px`):**
   - Anchor 2-line kinetic captions cleanly at **`y = 1320..1410`** on `9:16` Shorts (`>= 45px` above any horizontal horizon bar at `y >= 1446`).
@@ -126,7 +134,7 @@ Achieve authentic construction-paper / felt-stock stop-motion charm in 100% pure
 ## 5. Autonomous Production & QA Protocol (v2.0.0)
 
 1. **Script-to-Diorama Blueprinting:** Decompose the script into **6–10 contrasting paper-cut scenes** (or modular `16:9` acts), assigning each beat a `PASTEL_CRAFT_PALETTES` world, a multi-keyframe `VirtualCamera25D` move (`aeSnapZoom`, `aeSmoothGlide`, `aeMatchDive`, `aeMicroSettle`), expressive `ActingPose` + `FaceExpression` transitions (with `expressionPopScale`), and one tactile focal action beat (`TornPaperMemoryCard` reveal, `DrawOnMarkerCallout` clue spotlight, moving chess piece, or physical prop interaction).
-2. **Pure-Code Paper-Cut Anatomy & Multiplane Staging:** Wrap hero puppets/props in `PaperCutoutGroup` (`1.5–2px` `#F3EDE0` rim + soft drop shadow), add optional `SplitPinJoint` brass/pewter brads on articulated joints, layer `bg: 0.55x / mid: 0.85x / hero: 1.0x / fg: 1.25x` with `>= 240px` overscan bleed, and drop `PaperGrainOverlay` (`grainOpacity: 0.06–0.10`) in the non-camera `overlay` slot.
+2. **Pure-Code Paper-Cut Anatomy & Multiplane Staging:** Wrap hero puppets/props in `PaperCutoutGroup` (`1.5–2px` `#F3EDE0` rim + soft drop shadow), add optional `SplitPinJoint` brass/pewter brads on articulated joints, layer `bg: 0.55x / mid: 0.85x / hero: 1.0x / fg: 1.25x` with `>= 240px` overscan bleed, fill `55–75%` of the eye-zone (`y >= 220` watermark clearance), enforce hard-handoff `aeMatchDive` cuts (zero double-exposure fades), and drop v2.1 two-layer `PaperGrainOverlay` (`grainOpacity: 0.18`, `fiberOpacity: 0.12`, `frame`) in the non-camera `overlay` slot.
 3. **Audio & Caption Safeguards:** Prepend a clean `0.15s` VO lead-in, master to `-14.0 LUFS / -1.0 dBTP`, respect `bgmEnabled: false` whenever pairing external music, enforce 100% Faster-Whisper word coverage inside `sync_*.py` (`y = 1320..1410`, zero trailing commas/periods, preserve `?`, zero unintended intra-scene gaps), and cut standalone Shorts `0.3–0.5s` after the punchline (`includeEndCard: false`).
 4. **Automated Tests & Visual QA Gate:**
    - Add unit tests in `remotion-engine/src/test/` covering camera keyframe bounds/motion deltas, `useId()` scoping, zero strobes, `x <= 910` right-rail clearance, `y >= 460` cover headroom, caption placement, and backward compatibility.

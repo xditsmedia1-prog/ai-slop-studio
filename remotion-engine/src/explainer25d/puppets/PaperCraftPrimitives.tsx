@@ -190,44 +190,61 @@ export interface PaperGrainOverlayProps {
   width?: number;
   /** Logical SVG height (default `1920`). */
   height?: number;
-  /** Matte noise blend opacity (recommended `0.06–0.10`, clamped to `[0.03, 0.16]`). */
+  /** Layer A matte construction-paper tooth opacity (v2.1 default `0.18`, clamped to `[0.03, 0.30]`). */
   grainOpacity?: number;
+  /** Layer B kraft fiber & micro-fleck overlay opacity (v2.1 default `0.12`, clamped to `[0, 0.24]`). */
+  fiberOpacity?: number;
   /** Soft edge vignette opacity (`0..0.65`, default `0.34`). */
   vignetteOpacity?: number;
   /** Edge vignette tint color (defaults to warm charcoal). */
   vignetteColor?: string;
-  /** Turbulence spatial frequency (default `0.78` for fine matte construction paper). */
-  baseFrequency?: number;
+  /** Turbulence spatial frequency (string or number; v2.1 default `"0.032 0.042"` for H.264-surviving paper tooth). */
+  baseFrequency?: number | string;
   /** Fractal noise octaves (default `3`). */
   numOctaves?: number;
   /** Static deterministic turbulence seed (never animates / zero modulo frame strobing). */
   seed?: number;
+  /** Optional timeline frame driving subtle stepped `6fps` (`Math.floor(frame / 5)`) kraft-fiber offset boil. */
+  frame?: number;
   /** `"html"` renders an absolute overlay div; `"svg"` renders a `<g>` inside an existing `<svg>`. */
   mode?: "html" | "svg";
   zIndex?: number;
 }
 
 /**
- * Lightweight pure-SVG `feTurbulence` fine matte paper grain + soft radial edge
- * vignette. Strictly `useId()`-scoped and deterministic (zero strobe flicker).
+ * v2.1 H.264-surviving two-layer pure-SVG matte cardstock texture + soft radial edge
+ * vignette. Strictly `useId()`-scoped, zero external PNGs, zero modulo strobing:
+ * - Layer A (Paper Tooth / Mottling): medium-scale `feTurbulence` (`0.032 0.042`, `soft-light`)
+ *   at `0.16–0.20` opacity so olive walls, parchment pages, and skies retain visible paper tooth.
+ * - Layer B (Tactile Kraft Fibers & Micro-Flecks): deterministic SVG fiber/speck tile at
+ *   `0.10–0.14` opacity gently stepped on `Math.floor(frame / 5)` (`6fps` offset boil only).
  */
 export const PaperGrainOverlay: React.FC<PaperGrainOverlayProps> = ({
   width = 1080,
   height = 1920,
-  grainOpacity = 0.08,
+  grainOpacity = 0.18,
+  fiberOpacity = 0.12,
   vignetteOpacity = 0.34,
   vignetteColor = "#1B1618",
-  baseFrequency = 0.78,
+  baseFrequency = "0.032 0.042",
   numOctaves = 3,
   seed = 11,
+  frame = 0,
   mode = "html",
   zIndex = 36,
 }) => {
   const uid = sanitizeSvgId(useId());
   const noiseFilterId = `pg-noise-${uid}`;
+  const fiberPatId = `pg-fiber-${uid}`;
   const vigGradId = `pg-vig-${uid}`;
-  const safeGrain = clamp(grainOpacity, 0.03, 0.16);
+  const safeGrain = clamp(grainOpacity, 0.03, 0.3);
+  const safeFiber = clamp(fiberOpacity, 0, 0.24);
   const safeVig = clamp(vignetteOpacity, 0, 0.65);
+
+  // Stepped 6fps organic kraft-fiber offset boil (position only — never opacity flashing!)
+  const boilStep = Math.floor(frame / 5);
+  const boilDx = Math.sin(boilStep * 1.73 + seed * 0.9) * 14;
+  const boilDy = Math.cos(boilStep * 2.11 + seed * 1.3) * 12;
 
   const innerSvgContent = (
     <g pointerEvents="none">
@@ -250,16 +267,53 @@ export const PaperGrainOverlay: React.FC<PaperGrainOverlayProps> = ({
           />
           <feColorMatrix type="saturate" values="0" in="rawNoise" result="monoNoise" />
           <feComponentTransfer in="monoNoise" result="softPaper">
-            <feFuncR type="linear" slope="0.85" intercept="0.08" />
-            <feFuncG type="linear" slope="0.85" intercept="0.08" />
-            <feFuncB type="linear" slope="0.85" intercept="0.08" />
+            <feFuncR type="linear" slope="1.25" intercept="-0.12" />
+            <feFuncG type="linear" slope="1.25" intercept="-0.12" />
+            <feFuncB type="linear" slope="1.25" intercept="-0.12" />
           </feComponentTransfer>
         </filter>
+        <pattern
+          id={fiberPatId}
+          width={240}
+          height={240}
+          patternUnits="userSpaceOnUse"
+          patternTransform={`translate(${boilDx.toFixed(1)} ${boilDy.toFixed(1)})`}
+        >
+          {/* Deterministic fine kraft fibers (light + warm-dark threads) */}
+          <path
+            d="M 18 32 Q 44 26 70 36 M 112 18 Q 136 28 158 20 M 188 54 Q 214 48 232 62 M 34 108 Q 52 126 76 116 M 128 96 Q 154 88 176 106 M 16 176 Q 48 164 78 182 M 104 166 Q 132 180 156 168 M 184 196 Q 208 182 228 202 M 66 224 Q 98 214 124 228"
+            fill="none"
+            stroke="#3C2D22"
+            strokeWidth={1.3}
+            strokeLinecap="round"
+            opacity={0.55}
+          />
+          <path
+            d="M 42 58 Q 68 68 92 56 M 148 52 Q 178 44 202 60 M 22 142 Q 46 132 68 148 M 96 132 Q 124 144 148 128 M 168 146 Q 198 134 224 152 M 46 202 Q 72 192 98 206 M 136 212 Q 168 202 192 218"
+            fill="none"
+            stroke="#F6EFE0"
+            strokeWidth={1.1}
+            strokeLinecap="round"
+            opacity={0.52}
+          />
+          {/* Subtle organic paper micro-flecks */}
+          <circle cx={28} cy={74} r={1.8} fill="#36281F" opacity={0.52} />
+          <circle cx={92} cy={38} r={1.4} fill="#F7F0E1" opacity={0.5} />
+          <circle cx={142} cy={78} r={2.0} fill="#3A2B20" opacity={0.44} />
+          <circle cx={206} cy={92} r={1.5} fill="#F7F0E1" opacity={0.46} />
+          <circle cx={64} cy={156} r={1.9} fill="#3A2B20" opacity={0.48} />
+          <circle cx={162} cy={186} r={1.6} fill="#F7F0E1" opacity={0.45} />
+          <circle cx={218} cy={172} r={1.8} fill="#36281F" opacity={0.46} />
+          <circle cx={118} cy={222} r={1.5} fill="#3A2B20" opacity={0.42} />
+          <circle cx={18} cy={218} r={1.4} fill="#F7F0E1" opacity={0.42} />
+          <circle cx={194} cy={24} r={1.7} fill="#3A2B20" opacity={0.45} />
+        </pattern>
         <radialGradient id={vigGradId} cx="50%" cy="46%" r="72%">
           <stop offset="52%" stopColor={vignetteColor} stopOpacity={0} />
           <stop offset="100%" stopColor={vignetteColor} stopOpacity={safeVig} />
         </radialGradient>
       </defs>
+      {/* Layer A: H.264-surviving matte construction-paper mottling / tooth */}
       <rect
         x={0}
         y={0}
@@ -269,6 +323,18 @@ export const PaperGrainOverlay: React.FC<PaperGrainOverlayProps> = ({
         opacity={safeGrain}
         style={{ mixBlendMode: "soft-light" }}
       />
+      {/* Layer B: Tactile kraft fibers & micro-flecks */}
+      {safeFiber > 0 ? (
+        <rect
+          x={0}
+          y={0}
+          width={width}
+          height={height}
+          fill={`url(#${fiberPatId})`}
+          opacity={safeFiber}
+          style={{ mixBlendMode: "soft-light" }}
+        />
+      ) : null}
       {safeVig > 0 ? (
         <rect x={0} y={0} width={width} height={height} fill={`url(#${vigGradId})`} />
       ) : null}
@@ -598,16 +664,45 @@ export const TornPaperMemoryCard: React.FC<TornPaperMemoryCardProps> = ({
         </filter>
       </defs>
 
-      {/* Deckled torn paper base + subtle shadow */}
+      {/* Deckled torn paper base + subtle cardstock edge bevel/crease thickness */}
       <path
         d={outerPath}
         fill={paperColor}
-        stroke="#D8CDB7"
-        strokeWidth={1.6}
+        stroke="#C8B99D"
+        strokeWidth={2.4}
         strokeLinejoin="round"
         filter={`url(#${shadowId})`}
       />
-      <path d={outerPath} fill={`url(#${washId})`} pointerEvents="none" />
+      <path
+        d={outerPath}
+        fill={`url(#${washId})`}
+        stroke="#FFFFFF"
+        strokeOpacity={0.42}
+        strokeWidth={1.1}
+        transform="translate(-0.8 -0.8)"
+        pointerEvents="none"
+      />
+      {/* Subtle diagonal paper fold crease highlight/shadow */}
+      <line
+        x1={-hw + 12}
+        y1={hh - 14}
+        x2={hw - 16}
+        y2={-hh + 12}
+        stroke="#FFFFFF"
+        strokeOpacity={0.18}
+        strokeWidth={2}
+        pointerEvents="none"
+      />
+      <line
+        x1={-hw + 14}
+        y1={hh - 12}
+        x2={hw - 14}
+        y2={-hh + 14}
+        stroke="#6B563E"
+        strokeOpacity={0.1}
+        strokeWidth={1.6}
+        pointerEvents="none"
+      />
 
       {/* Artwork window */}
       <rect x={innerX} y={innerY} width={innerW} height={innerH} rx={3} fill={innerBgColor} />

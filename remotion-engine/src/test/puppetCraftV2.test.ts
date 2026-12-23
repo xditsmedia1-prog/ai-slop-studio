@@ -266,10 +266,16 @@ test("v2.0 modules enforce useId() scoping, zero f % N strobes, zero external me
   );
   // Every SVG defs filter/clipPath/gradient id must be interpolated dynamically, never static string literal.
   assert.equal(
-    /<(filter|clipPath|linearGradient|radialGradient)[^>]*\sid="/.test(paperSrc),
+    /<(filter|clipPath|linearGradient|radialGradient|pattern)[^>]*\sid="/.test(paperSrc),
     false,
     "PaperCraftPrimitives.tsx must scope all SVG defs IDs via useId(), never static id=\"...\""
   );
+
+  // v2.1 two-layer H.264-surviving cardstock texture invariants
+  assert.ok(paperSrc.includes("fiberOpacity"), "PaperGrainOverlay must expose fiberOpacity Layer B");
+  assert.ok(paperSrc.includes("pg-fiber-"), "PaperGrainOverlay must define useId()-scoped kraft fiber pattern");
+  assert.ok(paperSrc.includes("0.032 0.042"), "PaperGrainOverlay must default to medium-scale cardstock tooth");
+  assert.ok(paperSrc.includes("Math.floor(frame / 5)"), "PaperGrainOverlay must step kraft fibers at 6fps boil");
 });
 
 test("puppetCraft v2.0 ActingPose, FaceExpression, and expressionPopScale work cleanly", () => {
