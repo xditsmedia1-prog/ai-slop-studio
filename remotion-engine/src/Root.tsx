@@ -150,6 +150,17 @@ import {
   TobeyPart2CoverVertical,
   TobeyPart2Thumb16x9,
 } from "./compositions/tobeyPart2Short/TobeyPart2Thumb";
+import {
+  DoomChessSpiderVerticalShort,
+  DOOM_CHESS_SPIDER_DEFAULT_PROPS,
+  calculateDoomChessSpiderMetadata,
+  doomChessSpiderShortSchema,
+} from "./compositions/doomChessSpiderShort/DoomChessSpiderVerticalShort";
+import { DOOM_CHESS_STANDALONE_FRAMES } from "./compositions/doomChessSpiderShort/timelineData";
+import {
+  DoomChessSpiderCoverVertical,
+  DoomChessSpiderThumb16x9,
+} from "./compositions/doomChessSpiderShort/DoomChessSpiderThumb";
 import React from "react";
 import { Composition } from "remotion";
 import { MasterTalkingHead } from "./compositions/MasterTalkingHead";
@@ -712,6 +723,33 @@ export const Root: React.FC = () => (
       <Composition
         id="TobeyPart2Thumb16x9"
         component={TobeyPart2Thumb16x9}
+        width={1920}
+        height={1080}
+        fps={30}
+        durationInFrames={1}
+      />
+      <Composition
+        id="DoomChessSpiderVerticalShort"
+        component={DoomChessSpiderVerticalShort}
+        schema={doomChessSpiderShortSchema}
+        width={1080}
+        height={1920}
+        fps={30}
+        durationInFrames={DOOM_CHESS_STANDALONE_FRAMES}
+        defaultProps={DOOM_CHESS_SPIDER_DEFAULT_PROPS}
+        calculateMetadata={calculateDoomChessSpiderMetadata}
+      />
+      <Composition
+        id="DoomChessSpiderCoverVertical"
+        component={DoomChessSpiderCoverVertical}
+        width={1080}
+        height={1920}
+        fps={30}
+        durationInFrames={1}
+      />
+      <Composition
+        id="DoomChessSpiderThumb16x9"
+        component={DoomChessSpiderThumb16x9}
         width={1920}
         height={1080}
         fps={30}

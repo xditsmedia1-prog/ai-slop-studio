@@ -1,0 +1,3845 @@
+{
+  "episode": "doom_chess_spider_short",
+  "fps": 30,
+  "masterAudio": "audio/doom_chess_spider_short/doom_chess_spider_short_master_vo.wav",
+  "introSec": 0.15,
+  "actGapSec": 0.65,
+  "outroSec": 0.4,
+  "outroStartSec": 64.386,
+  "outroStartFrame": 1932,
+  "totalDurationSec": 64.786,
+  "totalFrames30fps": 1944,
+  "loudness": {
+    "integratedLufs": -14.0,
+    "truePeakDbtp": -1.1
+  },
+  "acts": [
+    {
+      "act": 1,
+      "id": "01_short_vo",
+      "file": "01_short_vo.wav",
+      "rawDurationSec": 64.32,
+      "durationSec": 64.236,
+      "startSec": 0.15,
+      "endSec": 64.386,
+      "startFrame": 4,
+      "endFrame": 1932,
+      "durationInFrames": 1928
+    }
+  ],
+  "segments": [
+    {
+      "start": 0.0,
+      "end": 4.7,
+      "startFrame": 0,
+      "endFrame": 141,
+      "text": "The secret to beating Dr. Doom was hiding on the Avengers' Doomsday poster the whole time."
+    },
+    {
+      "start": 5.36,
+      "end": 9.3,
+      "startFrame": 161,
+      "endFrame": 279,
+      "text": "Everyone stared at the chess pieces and missed the tiny spider in the corner."
+    },
+    {
+      "start": 9.96,
+      "end": 13.76,
+      "startFrame": 299,
+      "endFrame": 413,
+      "text": "Maybe Doom missed it too. Why wasn't Spider-Man turned into a chess piece?"
+    },
+    {
+      "start": 14.42,
+      "end": 16.2,
+      "startFrame": 433,
+      "endFrame": 486,
+      "text": "The answer hides in no way home."
+    },
+    {
+      "start": 16.96,
+      "end": 21.92,
+      "startFrame": 509,
+      "endFrame": 658,
+      "text": "When Peter had Dr. Strange wipe his identity, MJ, Ned, even Strange forgot him."
+    },
+    {
+      "start": 22.42,
+      "end": 25.22,
+      "startFrame": 673,
+      "endFrame": 757,
+      "text": "But we forgot something too. The post-credits scene."
+    },
+    {
+      "start": 26.1,
+      "end": 31.2,
+      "startFrame": 783,
+      "endFrame": 936,
+      "text": "First, remember Doom's days ending. Doom builds battle world and erases everyone's memories of"
+    },
+    {
+      "start": 31.2,
+      "end": 37.98,
+      "startFrame": 936,
+      "endFrame": 1139,
+      "text": "their old worlds. Yet one being in Marvel might still remember everything. No, not Captain America."
+    },
+    {
+      "start": 38.56,
+      "end": 44.28,
+      "startFrame": 1157,
+      "endFrame": 1328,
+      "text": "He survives in deep space. His hive mind spans the multiverse and he's obsessed with Spider-Man."
+    },
+    {
+      "start": 45.04,
+      "end": 50.7,
+      "startFrame": 1351,
+      "endFrame": 1521,
+      "text": "Venom. What if that drop left on the bar finds Peter in Secret Wars, giving him the black suit"
+    },
+    {
+      "start": 50.7,
+      "end": 55.54,
+      "startFrame": 1521,
+      "endFrame": 1666,
+      "text": "and every memory Doom erased? Now you see why that spider steps off a block square."
+    },
+    {
+      "start": 56.42,
+      "end": 60.9,
+      "startFrame": 1693,
+      "endFrame": 1827,
+      "text": "Doom planned every move in chess. But a spider's move isn't written in any chess book."
+    },
+    {
+      "start": 61.64,
+      "end": 64.34,
+      "startFrame": 1849,
+      "endFrame": 1930,
+      "text": "And Spider-Man might be the one who finally topples the king."
+    }
+  ],
+  "words": [
+    {
+      "word": "The",
+      "start": 0.0,
+      "end": 0.2,
+      "startFrame": 0,
+      "endFrame": 6
+    },
+    {
+      "word": "secret",
+      "start": 0.2,
+      "end": 0.54,
+      "startFrame": 6,
+      "endFrame": 16
+    },
+    {
+      "word": "to",
+      "start": 0.54,
+      "end": 0.8,
+      "startFrame": 16,
+      "endFrame": 24
+    },
+    {
+      "word": "beating",
+      "start": 0.8,
+      "end": 1.04,
+      "startFrame": 24,
+      "endFrame": 31
+    },
+    {
+      "word": "Dr.",
+      "start": 1.04,
+      "end": 1.46,
+      "startFrame": 31,
+      "endFrame": 44
+    },
+    {
+      "word": "Doom",
+      "start": 1.7,
+      "end": 1.72,
+      "startFrame": 51,
+      "endFrame": 52
+    },
+    {
+      "word": "was",
+      "start": 1.72,
+      "end": 2.16,
+      "startFrame": 52,
+      "endFrame": 65
+    },
+    {
+      "word": "hiding",
+      "start": 2.16,
+      "end": 2.42,
+      "startFrame": 65,
+      "endFrame": 73
+    },
+    {
+      "word": "on",
+      "start": 2.42,
+      "end": 2.66,
+      "startFrame": 73,
+      "endFrame": 80
+    },
+    {
+      "word": "the",
+      "start": 2.66,
+      "end": 2.76,
+      "startFrame": 80,
+      "endFrame": 83
+    },
+    {
+      "word": "Avengers'",
+      "start": 2.76,
+      "end": 3.1,
+      "startFrame": 83,
+      "endFrame": 93
+    },
+    {
+      "word": "Doomsday",
+      "start": 3.4,
+      "end": 3.42,
+      "startFrame": 102,
+      "endFrame": 103
+    },
+    {
+      "word": "poster",
+      "start": 3.42,
+      "end": 3.92,
+      "startFrame": 103,
+      "endFrame": 118
+    },
+    {
+      "word": "the",
+      "start": 3.92,
+      "end": 4.24,
+      "startFrame": 118,
+      "endFrame": 127
+    },
+    {
+      "word": "whole",
+      "start": 4.24,
+      "end": 4.36,
+      "startFrame": 127,
+      "endFrame": 131
+    },
+    {
+      "word": "time.",
+      "start": 4.36,
+      "end": 4.7,
+      "startFrame": 131,
+      "endFrame": 141
+    },
+    {
+      "word": "Everyone",
+      "start": 5.36,
+      "end": 5.64,
+      "startFrame": 161,
+      "endFrame": 169
+    },
+    {
+      "word": "stared",
+      "start": 5.64,
+      "end": 5.92,
+      "startFrame": 169,
+      "endFrame": 178
+    },
+    {
+      "word": "at",
+      "start": 5.92,
+      "end": 6.16,
+      "startFrame": 178,
+      "endFrame": 185
+    },
+    {
+      "word": "the",
+      "start": 6.16,
+      "end": 6.24,
+      "startFrame": 185,
+      "endFrame": 187
+    },
+    {
+      "word": "chess",
+      "start": 6.24,
+      "end": 6.4,
+      "startFrame": 187,
+      "endFrame": 192
+    },
+    {
+      "word": "pieces",
+      "start": 6.4,
+      "end": 6.66,
+      "startFrame": 192,
+      "endFrame": 200
+    },
+    {
+      "word": "and",
+      "start": 6.66,
+      "end": 7.18,
+      "startFrame": 200,
+      "endFrame": 215
+    },
+    {
+      "word": "missed",
+      "start": 7.18,
+      "end": 7.38,
+      "startFrame": 215,
+      "endFrame": 221
+    },
+    {
+      "word": "the",
+      "start": 7.38,
+      "end": 7.64,
+      "startFrame": 221,
+      "endFrame": 229
+    },
+    {
+      "word": "tiny",
+      "start": 7.64,
+      "end": 8.18,
+      "startFrame": 229,
+      "endFrame": 245
+    },
+    {
+      "word": "spider",
+      "start": 8.18,
+      "end": 8.62,
+      "startFrame": 245,
+      "endFrame": 259
+    },
+    {
+      "word": "in",
+      "start": 8.62,
+      "end": 8.96,
+      "startFrame": 259,
+      "endFrame": 269
+    },
+    {
+      "word": "the",
+      "start": 8.96,
+      "end": 9.06,
+      "startFrame": 269,
+      "endFrame": 272
+    },
+    {
+      "word": "corner.",
+      "start": 9.06,
+      "end": 9.3,
+      "startFrame": 272,
+      "endFrame": 279
+    },
+    {
+      "word": "Maybe",
+      "start": 9.96,
+      "end": 10.26,
+      "startFrame": 299,
+      "endFrame": 308
+    },
+    {
+      "word": "Doom",
+      "start": 10.26,
+      "end": 10.52,
+      "startFrame": 308,
+      "endFrame": 316
+    },
+    {
+      "word": "missed",
+      "start": 10.52,
+      "end": 10.78,
+      "startFrame": 316,
+      "endFrame": 323
+    },
+    {
+      "word": "it",
+      "start": 10.78,
+      "end": 10.92,
+      "startFrame": 323,
+      "endFrame": 328
+    },
+    {
+      "word": "too.",
+      "start": 10.92,
+      "end": 11.1,
+      "startFrame": 328,
+      "endFrame": 333
+    },
+    {
+      "word": "Why",
+      "start": 11.82,
+      "end": 12.08,
+      "startFrame": 355,
+      "endFrame": 362
+    },
+    {
+      "word": "wasn't",
+      "start": 12.08,
+      "end": 12.36,
+      "startFrame": 362,
+      "endFrame": 371
+    },
+    {
+      "word": "Spider",
+      "start": 12.36,
+      "end": 12.54,
+      "startFrame": 371,
+      "endFrame": 376
+    },
+    {
+      "word": "-Man",
+      "start": 12.54,
+      "end": 12.76,
+      "startFrame": 376,
+      "endFrame": 383
+    },
+    {
+      "word": "turned",
+      "start": 12.76,
+      "end": 13.02,
+      "startFrame": 383,
+      "endFrame": 391
+    },
+    {
+      "word": "into",
+      "start": 13.02,
+      "end": 13.28,
+      "startFrame": 391,
+      "endFrame": 398
+    },
+    {
+      "word": "a",
+      "start": 13.28,
+      "end": 13.36,
+      "startFrame": 398,
+      "endFrame": 401
+    },
+    {
+      "word": "chess",
+      "start": 13.36,
+      "end": 13.48,
+      "startFrame": 401,
+      "endFrame": 404
+    },
+    {
+      "word": "piece?",
+      "start": 13.48,
+      "end": 13.76,
+      "startFrame": 404,
+      "endFrame": 413
+    },
+    {
+      "word": "The",
+      "start": 14.42,
+      "end": 14.5,
+      "startFrame": 433,
+      "endFrame": 435
+    },
+    {
+      "word": "answer",
+      "start": 14.5,
+      "end": 14.8,
+      "startFrame": 435,
+      "endFrame": 444
+    },
+    {
+      "word": "hides",
+      "start": 14.8,
+      "end": 15.26,
+      "startFrame": 444,
+      "endFrame": 458
+    },
+    {
+      "word": "in",
+      "start": 15.26,
+      "end": 15.52,
+      "startFrame": 458,
+      "endFrame": 466
+    },
+    {
+      "word": "no",
+      "start": 15.52,
+      "end": 15.72,
+      "startFrame": 466,
+      "endFrame": 472
+    },
+    {
+      "word": "way",
+      "start": 15.72,
+      "end": 15.94,
+      "startFrame": 472,
+      "endFrame": 478
+    },
+    {
+      "word": "home.",
+      "start": 15.94,
+      "end": 16.2,
+      "startFrame": 478,
+      "endFrame": 486
+    },
+    {
+      "word": "When",
+      "start": 16.96,
+      "end": 17.08,
+      "startFrame": 509,
+      "endFrame": 512
+    },
+    {
+      "word": "Peter",
+      "start": 17.08,
+      "end": 17.34,
+      "startFrame": 512,
+      "endFrame": 520
+    },
+    {
+      "word": "had",
+      "start": 17.34,
+      "end": 17.52,
+      "startFrame": 520,
+      "endFrame": 526
+    },
+    {
+      "word": "Dr.",
+      "start": 17.52,
+      "end": 17.72,
+      "startFrame": 526,
+      "endFrame": 532
+    },
+    {
+      "word": "Strange",
+      "start": 17.94,
+      "end": 18.16,
+      "startFrame": 538,
+      "endFrame": 545
+    },
+    {
+      "word": "wipe",
+      "start": 18.16,
+      "end": 18.38,
+      "startFrame": 545,
+      "endFrame": 551
+    },
+    {
+      "word": "his",
+      "start": 18.38,
+      "end": 18.58,
+      "startFrame": 551,
+      "endFrame": 557
+    },
+    {
+      "word": "identity,",
+      "start": 18.58,
+      "end": 18.92,
+      "startFrame": 557,
+      "endFrame": 568
+    },
+    {
+      "word": "MJ,",
+      "start": 19.54,
+      "end": 19.66,
+      "startFrame": 586,
+      "endFrame": 590
+    },
+    {
+      "word": "Ned,",
+      "start": 20.22,
+      "end": 20.3,
+      "startFrame": 607,
+      "endFrame": 609
+    },
+    {
+      "word": "even",
+      "start": 21.0,
+      "end": 21.0,
+      "startFrame": 630,
+      "endFrame": 630
+    },
+    {
+      "word": "Strange",
+      "start": 21.0,
+      "end": 21.24,
+      "startFrame": 630,
+      "endFrame": 637
+    },
+    {
+      "word": "forgot",
+      "start": 21.24,
+      "end": 21.74,
+      "startFrame": 637,
+      "endFrame": 652
+    },
+    {
+      "word": "him.",
+      "start": 21.74,
+      "end": 21.92,
+      "startFrame": 652,
+      "endFrame": 658
+    },
+    {
+      "word": "But",
+      "start": 22.42,
+      "end": 22.56,
+      "startFrame": 673,
+      "endFrame": 677
+    },
+    {
+      "word": "we",
+      "start": 22.56,
+      "end": 22.72,
+      "startFrame": 677,
+      "endFrame": 682
+    },
+    {
+      "word": "forgot",
+      "start": 22.72,
+      "end": 22.96,
+      "startFrame": 682,
+      "endFrame": 689
+    },
+    {
+      "word": "something",
+      "start": 22.96,
+      "end": 23.24,
+      "startFrame": 689,
+      "endFrame": 697
+    },
+    {
+      "word": "too.",
+      "start": 23.24,
+      "end": 23.64,
+      "startFrame": 697,
+      "endFrame": 709
+    },
+    {
+      "word": "The",
+      "start": 24.38,
+      "end": 24.5,
+      "startFrame": 731,
+      "endFrame": 735
+    },
+    {
+      "word": "post",
+      "start": 24.5,
+      "end": 24.66,
+      "startFrame": 735,
+      "endFrame": 740
+    },
+    {
+      "word": "-credits",
+      "start": 24.66,
+      "end": 24.98,
+      "startFrame": 740,
+      "endFrame": 749
+    },
+    {
+      "word": "scene.",
+      "start": 24.98,
+      "end": 25.22,
+      "startFrame": 749,
+      "endFrame": 757
+    },
+    {
+      "word": "First,",
+      "start": 26.02,
+      "end": 26.3,
+      "startFrame": 781,
+      "endFrame": 789
+    },
+    {
+      "word": "remember",
+      "start": 26.58,
+      "end": 26.78,
+      "startFrame": 797,
+      "endFrame": 803
+    },
+    {
+      "word": "Doom's",
+      "start": 26.78,
+      "end": 27.14,
+      "startFrame": 803,
+      "endFrame": 814
+    },
+    {
+      "word": "days",
+      "start": 27.14,
+      "end": 27.24,
+      "startFrame": 814,
+      "endFrame": 817
+    },
+    {
+      "word": "ending.",
+      "start": 27.24,
+      "end": 27.5,
+      "startFrame": 817,
+      "endFrame": 825
+    },
+    {
+      "word": "Doom",
+      "start": 28.24,
+      "end": 28.4,
+      "startFrame": 847,
+      "endFrame": 852
+    },
+    {
+      "word": "builds",
+      "start": 28.4,
+      "end": 28.66,
+      "startFrame": 852,
+      "endFrame": 860
+    },
+    {
+      "word": "battle",
+      "start": 28.66,
+      "end": 29.02,
+      "startFrame": 860,
+      "endFrame": 871
+    },
+    {
+      "word": "world",
+      "start": 29.02,
+      "end": 29.28,
+      "startFrame": 871,
+      "endFrame": 878
+    },
+    {
+      "word": "and",
+      "start": 29.28,
+      "end": 29.56,
+      "startFrame": 878,
+      "endFrame": 887
+    },
+    {
+      "word": "erases",
+      "start": 29.56,
+      "end": 29.9,
+      "startFrame": 887,
+      "endFrame": 897
+    },
+    {
+      "word": "everyone's",
+      "start": 29.9,
+      "end": 30.62,
+      "startFrame": 897,
+      "endFrame": 919
+    },
+    {
+      "word": "memories",
+      "start": 30.62,
+      "end": 30.84,
+      "startFrame": 919,
+      "endFrame": 925
+    },
+    {
+      "word": "of",
+      "start": 30.84,
+      "end": 31.2,
+      "startFrame": 925,
+      "endFrame": 936
+    },
+    {
+      "word": "their",
+      "start": 31.2,
+      "end": 31.38,
+      "startFrame": 936,
+      "endFrame": 941
+    },
+    {
+      "word": "old",
+      "start": 31.38,
+      "end": 31.58,
+      "startFrame": 941,
+      "endFrame": 947
+    },
+    {
+      "word": "worlds.",
+      "start": 31.58,
+      "end": 31.86,
+      "startFrame": 947,
+      "endFrame": 956
+    },
+    {
+      "word": "Yet",
+      "start": 32.92,
+      "end": 33.28,
+      "startFrame": 988,
+      "endFrame": 998
+    },
+    {
+      "word": "one",
+      "start": 33.28,
+      "end": 33.64,
+      "startFrame": 998,
+      "endFrame": 1009
+    },
+    {
+      "word": "being",
+      "start": 33.64,
+      "end": 34.06,
+      "startFrame": 1009,
+      "endFrame": 1022
+    },
+    {
+      "word": "in",
+      "start": 34.06,
+      "end": 34.26,
+      "startFrame": 1022,
+      "endFrame": 1028
+    },
+    {
+      "word": "Marvel",
+      "start": 34.26,
+      "end": 34.54,
+      "startFrame": 1028,
+      "endFrame": 1036
+    },
+    {
+      "word": "might",
+      "start": 34.54,
+      "end": 34.98,
+      "startFrame": 1036,
+      "endFrame": 1049
+    },
+    {
+      "word": "still",
+      "start": 34.98,
+      "end": 35.28,
+      "startFrame": 1049,
+      "endFrame": 1058
+    },
+    {
+      "word": "remember",
+      "start": 35.28,
+      "end": 35.54,
+      "startFrame": 1058,
+      "endFrame": 1066
+    },
+    {
+      "word": "everything.",
+      "start": 35.54,
+      "end": 36.0,
+      "startFrame": 1066,
+      "endFrame": 1080
+    },
+    {
+      "word": "No,",
+      "start": 36.74,
+      "end": 37.22,
+      "startFrame": 1102,
+      "endFrame": 1117
+    },
+    {
+      "word": "not",
+      "start": 37.28,
+      "end": 37.46,
+      "startFrame": 1118,
+      "endFrame": 1124
+    },
+    {
+      "word": "Captain",
+      "start": 37.46,
+      "end": 37.68,
+      "startFrame": 1124,
+      "endFrame": 1130
+    },
+    {
+      "word": "America.",
+      "start": 37.68,
+      "end": 37.98,
+      "startFrame": 1130,
+      "endFrame": 1139
+    },
+    {
+      "word": "He",
+      "start": 38.56,
+      "end": 38.74,
+      "startFrame": 1157,
+      "endFrame": 1162
+    },
+    {
+      "word": "survives",
+      "start": 38.74,
+      "end": 38.92,
+      "startFrame": 1162,
+      "endFrame": 1168
+    },
+    {
+      "word": "in",
+      "start": 38.92,
+      "end": 39.34,
+      "startFrame": 1168,
+      "endFrame": 1180
+    },
+    {
+      "word": "deep",
+      "start": 39.34,
+      "end": 39.5,
+      "startFrame": 1180,
+      "endFrame": 1185
+    },
+    {
+      "word": "space.",
+      "start": 39.5,
+      "end": 39.84,
+      "startFrame": 1185,
+      "endFrame": 1195
+    },
+    {
+      "word": "His",
+      "start": 40.52,
+      "end": 40.54,
+      "startFrame": 1216,
+      "endFrame": 1216
+    },
+    {
+      "word": "hive",
+      "start": 40.54,
+      "end": 40.78,
+      "startFrame": 1216,
+      "endFrame": 1223
+    },
+    {
+      "word": "mind",
+      "start": 40.78,
+      "end": 41.0,
+      "startFrame": 1223,
+      "endFrame": 1230
+    },
+    {
+      "word": "spans",
+      "start": 41.0,
+      "end": 41.38,
+      "startFrame": 1230,
+      "endFrame": 1241
+    },
+    {
+      "word": "the",
+      "start": 41.38,
+      "end": 41.68,
+      "startFrame": 1241,
+      "endFrame": 1250
+    },
+    {
+      "word": "multiverse",
+      "start": 41.68,
+      "end": 42.06,
+      "startFrame": 1250,
+      "endFrame": 1262
+    },
+    {
+      "word": "and",
+      "start": 42.06,
+      "end": 42.74,
+      "startFrame": 1262,
+      "endFrame": 1282
+    },
+    {
+      "word": "he's",
+      "start": 42.74,
+      "end": 43.0,
+      "startFrame": 1282,
+      "endFrame": 1290
+    },
+    {
+      "word": "obsessed",
+      "start": 43.0,
+      "end": 43.32,
+      "startFrame": 1290,
+      "endFrame": 1300
+    },
+    {
+      "word": "with",
+      "start": 43.32,
+      "end": 43.78,
+      "startFrame": 1300,
+      "endFrame": 1313
+    },
+    {
+      "word": "Spider",
+      "start": 43.78,
+      "end": 44.04,
+      "startFrame": 1313,
+      "endFrame": 1321
+    },
+    {
+      "word": "-Man.",
+      "start": 44.04,
+      "end": 44.28,
+      "startFrame": 1321,
+      "endFrame": 1328
+    },
+    {
+      "word": "Venom.",
+      "start": 45.04,
+      "end": 45.36,
+      "startFrame": 1351,
+      "endFrame": 1361
+    },
+    {
+      "word": "What",
+      "start": 46.28,
+      "end": 46.28,
+      "startFrame": 1388,
+      "endFrame": 1388
+    },
+    {
+      "word": "if",
+      "start": 46.28,
+      "end": 46.4,
+      "startFrame": 1388,
+      "endFrame": 1392
+    },
+    {
+      "word": "that",
+      "start": 46.4,
+      "end": 46.56,
+      "startFrame": 1392,
+      "endFrame": 1397
+    },
+    {
+      "word": "drop",
+      "start": 46.56,
+      "end": 46.8,
+      "startFrame": 1397,
+      "endFrame": 1404
+    },
+    {
+      "word": "left",
+      "start": 46.8,
+      "end": 47.08,
+      "startFrame": 1404,
+      "endFrame": 1412
+    },
+    {
+      "word": "on",
+      "start": 47.08,
+      "end": 47.28,
+      "startFrame": 1412,
+      "endFrame": 1418
+    },
+    {
+      "word": "the",
+      "start": 47.28,
+      "end": 47.36,
+      "startFrame": 1418,
+      "endFrame": 1421
+    },
+    {
+      "word": "bar",
+      "start": 47.36,
+      "end": 47.52,
+      "startFrame": 1421,
+      "endFrame": 1426
+    },
+    {
+      "word": "finds",
+      "start": 47.52,
+      "end": 48.0,
+      "startFrame": 1426,
+      "endFrame": 1440
+    },
+    {
+      "word": "Peter",
+      "start": 48.0,
+      "end": 48.28,
+      "startFrame": 1440,
+      "endFrame": 1448
+    },
+    {
+      "word": "in",
+      "start": 48.28,
+      "end": 48.66,
+      "startFrame": 1448,
+      "endFrame": 1460
+    },
+    {
+      "word": "Secret",
+      "start": 48.66,
+      "end": 48.94,
+      "startFrame": 1460,
+      "endFrame": 1468
+    },
+    {
+      "word": "Wars,",
+      "start": 48.94,
+      "end": 49.38,
+      "startFrame": 1468,
+      "endFrame": 1481
+    },
+    {
+      "word": "giving",
+      "start": 49.82,
+      "end": 49.98,
+      "startFrame": 1495,
+      "endFrame": 1499
+    },
+    {
+      "word": "him",
+      "start": 49.98,
+      "end": 50.12,
+      "startFrame": 1499,
+      "endFrame": 1504
+    },
+    {
+      "word": "the",
+      "start": 50.12,
+      "end": 50.24,
+      "startFrame": 1504,
+      "endFrame": 1507
+    },
+    {
+      "word": "black",
+      "start": 50.24,
+      "end": 50.42,
+      "startFrame": 1507,
+      "endFrame": 1513
+    },
+    {
+      "word": "suit",
+      "start": 50.42,
+      "end": 50.7,
+      "startFrame": 1513,
+      "endFrame": 1521
+    },
+    {
+      "word": "and",
+      "start": 50.7,
+      "end": 51.2,
+      "startFrame": 1521,
+      "endFrame": 1536
+    },
+    {
+      "word": "every",
+      "start": 51.2,
+      "end": 51.56,
+      "startFrame": 1536,
+      "endFrame": 1547
+    },
+    {
+      "word": "memory",
+      "start": 51.56,
+      "end": 51.86,
+      "startFrame": 1547,
+      "endFrame": 1556
+    },
+    {
+      "word": "Doom",
+      "start": 51.86,
+      "end": 52.1,
+      "startFrame": 1556,
+      "endFrame": 1563
+    },
+    {
+      "word": "erased?",
+      "start": 52.1,
+      "end": 52.34,
+      "startFrame": 1563,
+      "endFrame": 1570
+    },
+    {
+      "word": "Now",
+      "start": 53.48,
+      "end": 53.66,
+      "startFrame": 1604,
+      "endFrame": 1610
+    },
+    {
+      "word": "you",
+      "start": 53.66,
+      "end": 53.92,
+      "startFrame": 1610,
+      "endFrame": 1618
+    },
+    {
+      "word": "see",
+      "start": 53.92,
+      "end": 54.06,
+      "startFrame": 1618,
+      "endFrame": 1622
+    },
+    {
+      "word": "why",
+      "start": 54.06,
+      "end": 54.2,
+      "startFrame": 1622,
+      "endFrame": 1626
+    },
+    {
+      "word": "that",
+      "start": 54.2,
+      "end": 54.32,
+      "startFrame": 1626,
+      "endFrame": 1630
+    },
+    {
+      "word": "spider",
+      "start": 54.32,
+      "end": 54.52,
+      "startFrame": 1630,
+      "endFrame": 1636
+    },
+    {
+      "word": "steps",
+      "start": 54.52,
+      "end": 54.88,
+      "startFrame": 1636,
+      "endFrame": 1646
+    },
+    {
+      "word": "off",
+      "start": 54.88,
+      "end": 55.04,
+      "startFrame": 1646,
+      "endFrame": 1651
+    },
+    {
+      "word": "a",
+      "start": 55.04,
+      "end": 55.14,
+      "startFrame": 1651,
+      "endFrame": 1654
+    },
+    {
+      "word": "block",
+      "start": 55.14,
+      "end": 55.24,
+      "startFrame": 1654,
+      "endFrame": 1657
+    },
+    {
+      "word": "square.",
+      "start": 55.24,
+      "end": 55.54,
+      "startFrame": 1657,
+      "endFrame": 1666
+    },
+    {
+      "word": "Doom",
+      "start": 56.42,
+      "end": 56.48,
+      "startFrame": 1693,
+      "endFrame": 1694
+    },
+    {
+      "word": "planned",
+      "start": 56.48,
+      "end": 56.74,
+      "startFrame": 1694,
+      "endFrame": 1702
+    },
+    {
+      "word": "every",
+      "start": 56.74,
+      "end": 57.16,
+      "startFrame": 1702,
+      "endFrame": 1715
+    },
+    {
+      "word": "move",
+      "start": 57.16,
+      "end": 57.54,
+      "startFrame": 1715,
+      "endFrame": 1726
+    },
+    {
+      "word": "in",
+      "start": 57.54,
+      "end": 57.7,
+      "startFrame": 1726,
+      "endFrame": 1731
+    },
+    {
+      "word": "chess.",
+      "start": 57.7,
+      "end": 57.92,
+      "startFrame": 1731,
+      "endFrame": 1738
+    },
+    {
+      "word": "But",
+      "start": 58.8,
+      "end": 58.84,
+      "startFrame": 1764,
+      "endFrame": 1765
+    },
+    {
+      "word": "a",
+      "start": 58.84,
+      "end": 58.9,
+      "startFrame": 1765,
+      "endFrame": 1767
+    },
+    {
+      "word": "spider's",
+      "start": 58.9,
+      "end": 59.36,
+      "startFrame": 1767,
+      "endFrame": 1781
+    },
+    {
+      "word": "move",
+      "start": 59.36,
+      "end": 59.54,
+      "startFrame": 1781,
+      "endFrame": 1786
+    },
+    {
+      "word": "isn't",
+      "start": 59.54,
+      "end": 59.86,
+      "startFrame": 1786,
+      "endFrame": 1796
+    },
+    {
+      "word": "written",
+      "start": 59.86,
+      "end": 60.1,
+      "startFrame": 1796,
+      "endFrame": 1803
+    },
+    {
+      "word": "in",
+      "start": 60.1,
+      "end": 60.28,
+      "startFrame": 1803,
+      "endFrame": 1808
+    },
+    {
+      "word": "any",
+      "start": 60.28,
+      "end": 60.4,
+      "startFrame": 1808,
+      "endFrame": 1812
+    },
+    {
+      "word": "chess",
+      "start": 60.4,
+      "end": 60.66,
+      "startFrame": 1812,
+      "endFrame": 1820
+    },
+    {
+      "word": "book.",
+      "start": 60.66,
+      "end": 60.9,
+      "startFrame": 1820,
+      "endFrame": 1827
+    },
+    {
+      "word": "And",
+      "start": 61.64,
+      "end": 61.68,
+      "startFrame": 1849,
+      "endFrame": 1850
+    },
+    {
+      "word": "Spider",
+      "start": 61.68,
+      "end": 61.88,
+      "startFrame": 1850,
+      "endFrame": 1856
+    },
+    {
+      "word": "-Man",
+      "start": 61.88,
+      "end": 62.16,
+      "startFrame": 1856,
+      "endFrame": 1865
+    },
+    {
+      "word": "might",
+      "start": 62.16,
+      "end": 62.56,
+      "startFrame": 1865,
+      "endFrame": 1877
+    },
+    {
+      "word": "be",
+      "start": 62.56,
+      "end": 62.82,
+      "startFrame": 1877,
+      "endFrame": 1885
+    },
+    {
+      "word": "the",
+      "start": 62.82,
+      "end": 62.9,
+      "startFrame": 1885,
+      "endFrame": 1887
+    },
+    {
+      "word": "one",
+      "start": 62.9,
+      "end": 63.08,
+      "startFrame": 1887,
+      "endFrame": 1892
+    },
+    {
+      "word": "who",
+      "start": 63.08,
+      "end": 63.22,
+      "startFrame": 1892,
+      "endFrame": 1897
+    },
+    {
+      "word": "finally",
+      "start": 63.22,
+      "end": 63.62,
+      "startFrame": 1897,
+      "endFrame": 1909
+    },
+    {
+      "word": "topples",
+      "start": 63.62,
+      "end": 64.04,
+      "startFrame": 1909,
+      "endFrame": 1921
+    },
+    {
+      "word": "the",
+      "start": 64.04,
+      "end": 64.2,
+      "startFrame": 1921,
+      "endFrame": 1926
+    },
+    {
+      "word": "king.",
+      "start": 64.2,
+      "end": 64.34,
+      "startFrame": 1926,
+      "endFrame": 1930
+    }
+  ],
+  "visemeSpans": [
+    {
+      "viseme": "H",
+      "startFrame": 0,
+      "endFrame": 3
+    },
+    {
+      "viseme": "C",
+      "startFrame": 3,
+      "endFrame": 5
+    },
+    {
+      "viseme": "B",
+      "startFrame": 5,
+      "endFrame": 7
+    },
+    {
+      "viseme": "C",
+      "startFrame": 7,
+      "endFrame": 9
+    },
+    {
+      "viseme": "B",
+      "startFrame": 9,
+      "endFrame": 11
+    },
+    {
+      "viseme": "C",
+      "startFrame": 11,
+      "endFrame": 13
+    },
+    {
+      "viseme": "B",
+      "startFrame": 13,
+      "endFrame": 15
+    },
+    {
+      "viseme": "B",
+      "startFrame": 15,
+      "endFrame": 19
+    },
+    {
+      "viseme": "E",
+      "startFrame": 19,
+      "endFrame": 23
+    },
+    {
+      "viseme": "A",
+      "startFrame": 23,
+      "endFrame": 26
+    },
+    {
+      "viseme": "C",
+      "startFrame": 26,
+      "endFrame": 28
+    },
+    {
+      "viseme": "B",
+      "startFrame": 28,
+      "endFrame": 30
+    },
+    {
+      "viseme": "B",
+      "startFrame": 30,
+      "endFrame": 43
+    },
+    {
+      "viseme": "B",
+      "startFrame": 50,
+      "endFrame": 51
+    },
+    {
+      "viseme": "F",
+      "startFrame": 51,
+      "endFrame": 56
+    },
+    {
+      "viseme": "D",
+      "startFrame": 56,
+      "endFrame": 60
+    },
+    {
+      "viseme": "B",
+      "startFrame": 60,
+      "endFrame": 64
+    },
+    {
+      "viseme": "B",
+      "startFrame": 64,
+      "endFrame": 72
+    },
+    {
+      "viseme": "E",
+      "startFrame": 72,
+      "endFrame": 76
+    },
+    {
+      "viseme": "B",
+      "startFrame": 76,
+      "endFrame": 79
+    },
+    {
+      "viseme": "H",
+      "startFrame": 79,
+      "endFrame": 82
+    },
+    {
+      "viseme": "D",
+      "startFrame": 82,
+      "endFrame": 84
+    },
+    {
+      "viseme": "G",
+      "startFrame": 84,
+      "endFrame": 86
+    },
+    {
+      "viseme": "C",
+      "startFrame": 86,
+      "endFrame": 88
+    },
+    {
+      "viseme": "B",
+      "startFrame": 88,
+      "endFrame": 90
+    },
+    {
+      "viseme": "C",
+      "startFrame": 90,
+      "endFrame": 92
+    },
+    {
+      "viseme": "B",
+      "startFrame": 101,
+      "endFrame": 102
+    },
+    {
+      "viseme": "A",
+      "startFrame": 102,
+      "endFrame": 105
+    },
+    {
+      "viseme": "E",
+      "startFrame": 105,
+      "endFrame": 108
+    },
+    {
+      "viseme": "B",
+      "startFrame": 108,
+      "endFrame": 111
+    },
+    {
+      "viseme": "C",
+      "startFrame": 111,
+      "endFrame": 114
+    },
+    {
+      "viseme": "B",
+      "startFrame": 114,
+      "endFrame": 117
+    },
+    {
+      "viseme": "H",
+      "startFrame": 117,
+      "endFrame": 122
+    },
+    {
+      "viseme": "C",
+      "startFrame": 122,
+      "endFrame": 126
+    },
+    {
+      "viseme": "F",
+      "startFrame": 126,
+      "endFrame": 128
+    },
+    {
+      "viseme": "E",
+      "startFrame": 128,
+      "endFrame": 130
+    },
+    {
+      "viseme": "B",
+      "startFrame": 130,
+      "endFrame": 134
+    },
+    {
+      "viseme": "A",
+      "startFrame": 134,
+      "endFrame": 137
+    },
+    {
+      "viseme": "C",
+      "startFrame": 137,
+      "endFrame": 140
+    },
+    {
+      "viseme": "C",
+      "startFrame": 160,
+      "endFrame": 162
+    },
+    {
+      "viseme": "G",
+      "startFrame": 162,
+      "endFrame": 164
+    },
+    {
+      "viseme": "B",
+      "startFrame": 164,
+      "endFrame": 166
+    },
+    {
+      "viseme": "B",
+      "startFrame": 166,
+      "endFrame": 168
+    },
+    {
+      "viseme": "B",
+      "startFrame": 168,
+      "endFrame": 171
+    },
+    {
+      "viseme": "D",
+      "startFrame": 171,
+      "endFrame": 173
+    },
+    {
+      "viseme": "B",
+      "startFrame": 173,
+      "endFrame": 175
+    },
+    {
+      "viseme": "C",
+      "startFrame": 175,
+      "endFrame": 177
+    },
+    {
+      "viseme": "D",
+      "startFrame": 177,
+      "endFrame": 181
+    },
+    {
+      "viseme": "B",
+      "startFrame": 181,
+      "endFrame": 184
+    },
+    {
+      "viseme": "H",
+      "startFrame": 184,
+      "endFrame": 186
+    },
+    {
+      "viseme": "B",
+      "startFrame": 186,
+      "endFrame": 189
+    },
+    {
+      "viseme": "C",
+      "startFrame": 189,
+      "endFrame": 191
+    },
+    {
+      "viseme": "A",
+      "startFrame": 191,
+      "endFrame": 193
+    },
+    {
+      "viseme": "C",
+      "startFrame": 193,
+      "endFrame": 195
+    },
+    {
+      "viseme": "B",
+      "startFrame": 195,
+      "endFrame": 197
+    },
+    {
+      "viseme": "C",
+      "startFrame": 197,
+      "endFrame": 199
+    },
+    {
+      "viseme": "D",
+      "startFrame": 199,
+      "endFrame": 207
+    },
+    {
+      "viseme": "B",
+      "startFrame": 207,
+      "endFrame": 214
+    },
+    {
+      "viseme": "A",
+      "startFrame": 214,
+      "endFrame": 216
+    },
+    {
+      "viseme": "B",
+      "startFrame": 216,
+      "endFrame": 218
+    },
+    {
+      "viseme": "C",
+      "startFrame": 218,
+      "endFrame": 220
+    },
+    {
+      "viseme": "H",
+      "startFrame": 220,
+      "endFrame": 224
+    },
+    {
+      "viseme": "C",
+      "startFrame": 224,
+      "endFrame": 228
+    },
+    {
+      "viseme": "B",
+      "startFrame": 228,
+      "endFrame": 244
+    },
+    {
+      "viseme": "B",
+      "startFrame": 244,
+      "endFrame": 247
+    },
+    {
+      "viseme": "A",
+      "startFrame": 247,
+      "endFrame": 250
+    },
+    {
+      "viseme": "B",
+      "startFrame": 250,
+      "endFrame": 253
+    },
+    {
+      "viseme": "C",
+      "startFrame": 253,
+      "endFrame": 256
+    },
+    {
+      "viseme": "B",
+      "startFrame": 256,
+      "endFrame": 258
+    },
+    {
+      "viseme": "B",
+      "startFrame": 258,
+      "endFrame": 268
+    },
+    {
+      "viseme": "H",
+      "startFrame": 268,
+      "endFrame": 271
+    },
+    {
+      "viseme": "B",
+      "startFrame": 271,
+      "endFrame": 274
+    },
+    {
+      "viseme": "E",
+      "startFrame": 274,
+      "endFrame": 276
+    },
+    {
+      "viseme": "C",
+      "startFrame": 276,
+      "endFrame": 278
+    },
+    {
+      "viseme": "A",
+      "startFrame": 298,
+      "endFrame": 301
+    },
+    {
+      "viseme": "D",
+      "startFrame": 301,
+      "endFrame": 303
+    },
+    {
+      "viseme": "B",
+      "startFrame": 303,
+      "endFrame": 305
+    },
+    {
+      "viseme": "A",
+      "startFrame": 305,
+      "endFrame": 307
+    },
+    {
+      "viseme": "B",
+      "startFrame": 307,
+      "endFrame": 310
+    },
+    {
+      "viseme": "F",
+      "startFrame": 310,
+      "endFrame": 313
+    },
+    {
+      "viseme": "A",
+      "startFrame": 313,
+      "endFrame": 315
+    },
+    {
+      "viseme": "A",
+      "startFrame": 315,
+      "endFrame": 318
+    },
+    {
+      "viseme": "B",
+      "startFrame": 318,
+      "endFrame": 320
+    },
+    {
+      "viseme": "C",
+      "startFrame": 320,
+      "endFrame": 322
+    },
+    {
+      "viseme": "B",
+      "startFrame": 322,
+      "endFrame": 327
+    },
+    {
+      "viseme": "B",
+      "startFrame": 327,
+      "endFrame": 330
+    },
+    {
+      "viseme": "F",
+      "startFrame": 330,
+      "endFrame": 332
+    },
+    {
+      "viseme": "F",
+      "startFrame": 354,
+      "endFrame": 358
+    },
+    {
+      "viseme": "B",
+      "startFrame": 358,
+      "endFrame": 361
+    },
+    {
+      "viseme": "F",
+      "startFrame": 361,
+      "endFrame": 364
+    },
+    {
+      "viseme": "D",
+      "startFrame": 364,
+      "endFrame": 367
+    },
+    {
+      "viseme": "B",
+      "startFrame": 367,
+      "endFrame": 370
+    },
+    {
+      "viseme": "B",
+      "startFrame": 370,
+      "endFrame": 373
+    },
+    {
+      "viseme": "B",
+      "startFrame": 373,
+      "endFrame": 375
+    },
+    {
+      "viseme": "A",
+      "startFrame": 375,
+      "endFrame": 378
+    },
+    {
+      "viseme": "D",
+      "startFrame": 378,
+      "endFrame": 380
+    },
+    {
+      "viseme": "B",
+      "startFrame": 380,
+      "endFrame": 382
+    },
+    {
+      "viseme": "B",
+      "startFrame": 382,
+      "endFrame": 384
+    },
+    {
+      "viseme": "F",
+      "startFrame": 384,
+      "endFrame": 386
+    },
+    {
+      "viseme": "B",
+      "startFrame": 386,
+      "endFrame": 388
+    },
+    {
+      "viseme": "C",
+      "startFrame": 388,
+      "endFrame": 390
+    },
+    {
+      "viseme": "B",
+      "startFrame": 390,
+      "endFrame": 394
+    },
+    {
+      "viseme": "E",
+      "startFrame": 394,
+      "endFrame": 397
+    },
+    {
+      "viseme": "D",
+      "startFrame": 397,
+      "endFrame": 400
+    },
+    {
+      "viseme": "B",
+      "startFrame": 400,
+      "endFrame": 403
+    },
+    {
+      "viseme": "A",
+      "startFrame": 403,
+      "endFrame": 406
+    },
+    {
+      "viseme": "C",
+      "startFrame": 406,
+      "endFrame": 408
+    },
+    {
+      "viseme": "B",
+      "startFrame": 408,
+      "endFrame": 410
+    },
+    {
+      "viseme": "C",
+      "startFrame": 410,
+      "endFrame": 412
+    },
+    {
+      "viseme": "H",
+      "startFrame": 432,
+      "endFrame": 434
+    },
+    {
+      "viseme": "D",
+      "startFrame": 434,
+      "endFrame": 437
+    },
+    {
+      "viseme": "B",
+      "startFrame": 437,
+      "endFrame": 439
+    },
+    {
+      "viseme": "F",
+      "startFrame": 439,
+      "endFrame": 441
+    },
+    {
+      "viseme": "C",
+      "startFrame": 441,
+      "endFrame": 443
+    },
+    {
+      "viseme": "B",
+      "startFrame": 443,
+      "endFrame": 448
+    },
+    {
+      "viseme": "C",
+      "startFrame": 448,
+      "endFrame": 453
+    },
+    {
+      "viseme": "B",
+      "startFrame": 453,
+      "endFrame": 457
+    },
+    {
+      "viseme": "B",
+      "startFrame": 457,
+      "endFrame": 465
+    },
+    {
+      "viseme": "B",
+      "startFrame": 465,
+      "endFrame": 468
+    },
+    {
+      "viseme": "E",
+      "startFrame": 468,
+      "endFrame": 471
+    },
+    {
+      "viseme": "F",
+      "startFrame": 471,
+      "endFrame": 473
+    },
+    {
+      "viseme": "D",
+      "startFrame": 473,
+      "endFrame": 475
+    },
+    {
+      "viseme": "B",
+      "startFrame": 475,
+      "endFrame": 477
+    },
+    {
+      "viseme": "B",
+      "startFrame": 477,
+      "endFrame": 479
+    },
+    {
+      "viseme": "E",
+      "startFrame": 479,
+      "endFrame": 481
+    },
+    {
+      "viseme": "A",
+      "startFrame": 481,
+      "endFrame": 483
+    },
+    {
+      "viseme": "C",
+      "startFrame": 483,
+      "endFrame": 485
+    },
+    {
+      "viseme": "F",
+      "startFrame": 508,
+      "endFrame": 511
+    },
+    {
+      "viseme": "A",
+      "startFrame": 511,
+      "endFrame": 513
+    },
+    {
+      "viseme": "C",
+      "startFrame": 513,
+      "endFrame": 515
+    },
+    {
+      "viseme": "B",
+      "startFrame": 515,
+      "endFrame": 517
+    },
+    {
+      "viseme": "C",
+      "startFrame": 517,
+      "endFrame": 519
+    },
+    {
+      "viseme": "B",
+      "startFrame": 519,
+      "endFrame": 521
+    },
+    {
+      "viseme": "D",
+      "startFrame": 521,
+      "endFrame": 523
+    },
+    {
+      "viseme": "B",
+      "startFrame": 523,
+      "endFrame": 525
+    },
+    {
+      "viseme": "B",
+      "startFrame": 525,
+      "endFrame": 531
+    },
+    {
+      "viseme": "B",
+      "startFrame": 537,
+      "endFrame": 540
+    },
+    {
+      "viseme": "D",
+      "startFrame": 540,
+      "endFrame": 542
+    },
+    {
+      "viseme": "B",
+      "startFrame": 542,
+      "endFrame": 544
+    },
+    {
+      "viseme": "F",
+      "startFrame": 544,
+      "endFrame": 546
+    },
+    {
+      "viseme": "B",
+      "startFrame": 546,
+      "endFrame": 548
+    },
+    {
+      "viseme": "A",
+      "startFrame": 548,
+      "endFrame": 550
+    },
+    {
+      "viseme": "B",
+      "startFrame": 550,
+      "endFrame": 556
+    },
+    {
+      "viseme": "B",
+      "startFrame": 556,
+      "endFrame": 560
+    },
+    {
+      "viseme": "C",
+      "startFrame": 560,
+      "endFrame": 564
+    },
+    {
+      "viseme": "B",
+      "startFrame": 564,
+      "endFrame": 567
+    },
+    {
+      "viseme": "A",
+      "startFrame": 585,
+      "endFrame": 587
+    },
+    {
+      "viseme": "B",
+      "startFrame": 587,
+      "endFrame": 589
+    },
+    {
+      "viseme": "B",
+      "startFrame": 606,
+      "endFrame": 608
+    },
+    {
+      "viseme": "C",
+      "startFrame": 629,
+      "endFrame": 630
+    },
+    {
+      "viseme": "B",
+      "startFrame": 630,
+      "endFrame": 632
+    },
+    {
+      "viseme": "D",
+      "startFrame": 632,
+      "endFrame": 634
+    },
+    {
+      "viseme": "B",
+      "startFrame": 634,
+      "endFrame": 636
+    },
+    {
+      "viseme": "G",
+      "startFrame": 636,
+      "endFrame": 639
+    },
+    {
+      "viseme": "E",
+      "startFrame": 639,
+      "endFrame": 642
+    },
+    {
+      "viseme": "B",
+      "startFrame": 642,
+      "endFrame": 645
+    },
+    {
+      "viseme": "E",
+      "startFrame": 645,
+      "endFrame": 648
+    },
+    {
+      "viseme": "B",
+      "startFrame": 648,
+      "endFrame": 651
+    },
+    {
+      "viseme": "B",
+      "startFrame": 651,
+      "endFrame": 654
+    },
+    {
+      "viseme": "A",
+      "startFrame": 654,
+      "endFrame": 657
+    },
+    {
+      "viseme": "A",
+      "startFrame": 672,
+      "endFrame": 674
+    },
+    {
+      "viseme": "F",
+      "startFrame": 674,
+      "endFrame": 676
+    },
+    {
+      "viseme": "F",
+      "startFrame": 676,
+      "endFrame": 679
+    },
+    {
+      "viseme": "C",
+      "startFrame": 679,
+      "endFrame": 681
+    },
+    {
+      "viseme": "G",
+      "startFrame": 681,
+      "endFrame": 684
+    },
+    {
+      "viseme": "E",
+      "startFrame": 684,
+      "endFrame": 686
+    },
+    {
+      "viseme": "E",
+      "startFrame": 686,
+      "endFrame": 688
+    },
+    {
+      "viseme": "B",
+      "startFrame": 688,
+      "endFrame": 690
+    },
+    {
+      "viseme": "E",
+      "startFrame": 690,
+      "endFrame": 692
+    },
+    {
+      "viseme": "C",
+      "startFrame": 692,
+      "endFrame": 694
+    },
+    {
+      "viseme": "H",
+      "startFrame": 694,
+      "endFrame": 696
+    },
+    {
+      "viseme": "B",
+      "startFrame": 696,
+      "endFrame": 702
+    },
+    {
+      "viseme": "F",
+      "startFrame": 702,
+      "endFrame": 708
+    },
+    {
+      "viseme": "H",
+      "startFrame": 730,
+      "endFrame": 732
+    },
+    {
+      "viseme": "C",
+      "startFrame": 732,
+      "endFrame": 734
+    },
+    {
+      "viseme": "A",
+      "startFrame": 734,
+      "endFrame": 737
+    },
+    {
+      "viseme": "E",
+      "startFrame": 737,
+      "endFrame": 739
+    },
+    {
+      "viseme": "B",
+      "startFrame": 739,
+      "endFrame": 742
+    },
+    {
+      "viseme": "C",
+      "startFrame": 742,
+      "endFrame": 745
+    },
+    {
+      "viseme": "B",
+      "startFrame": 745,
+      "endFrame": 748
+    },
+    {
+      "viseme": "B",
+      "startFrame": 748,
+      "endFrame": 750
+    },
+    {
+      "viseme": "C",
+      "startFrame": 750,
+      "endFrame": 752
+    },
+    {
+      "viseme": "B",
+      "startFrame": 752,
+      "endFrame": 754
+    },
+    {
+      "viseme": "C",
+      "startFrame": 754,
+      "endFrame": 756
+    },
+    {
+      "viseme": "G",
+      "startFrame": 780,
+      "endFrame": 784
+    },
+    {
+      "viseme": "B",
+      "startFrame": 784,
+      "endFrame": 788
+    },
+    {
+      "viseme": "B",
+      "startFrame": 796,
+      "endFrame": 798
+    },
+    {
+      "viseme": "A",
+      "startFrame": 798,
+      "endFrame": 800
+    },
+    {
+      "viseme": "A",
+      "startFrame": 800,
+      "endFrame": 802
+    },
+    {
+      "viseme": "B",
+      "startFrame": 802,
+      "endFrame": 805
+    },
+    {
+      "viseme": "F",
+      "startFrame": 805,
+      "endFrame": 808
+    },
+    {
+      "viseme": "A",
+      "startFrame": 808,
+      "endFrame": 811
+    },
+    {
+      "viseme": "B",
+      "startFrame": 811,
+      "endFrame": 813
+    },
+    {
+      "viseme": "B",
+      "startFrame": 813,
+      "endFrame": 816
+    },
+    {
+      "viseme": "C",
+      "startFrame": 816,
+      "endFrame": 820
+    },
+    {
+      "viseme": "B",
+      "startFrame": 820,
+      "endFrame": 824
+    },
+    {
+      "viseme": "B",
+      "startFrame": 846,
+      "endFrame": 849
+    },
+    {
+      "viseme": "F",
+      "startFrame": 849,
+      "endFrame": 851
+    },
+    {
+      "viseme": "A",
+      "startFrame": 851,
+      "endFrame": 853
+    },
+    {
+      "viseme": "F",
+      "startFrame": 853,
+      "endFrame": 855
+    },
+    {
+      "viseme": "B",
+      "startFrame": 855,
+      "endFrame": 857
+    },
+    {
+      "viseme": "H",
+      "startFrame": 857,
+      "endFrame": 859
+    },
+    {
+      "viseme": "A",
+      "startFrame": 859,
+      "endFrame": 862
+    },
+    {
+      "viseme": "D",
+      "startFrame": 862,
+      "endFrame": 864
+    },
+    {
+      "viseme": "B",
+      "startFrame": 864,
+      "endFrame": 866
+    },
+    {
+      "viseme": "H",
+      "startFrame": 866,
+      "endFrame": 868
+    },
+    {
+      "viseme": "C",
+      "startFrame": 868,
+      "endFrame": 870
+    },
+    {
+      "viseme": "F",
+      "startFrame": 870,
+      "endFrame": 873
+    },
+    {
+      "viseme": "E",
+      "startFrame": 873,
+      "endFrame": 875
+    },
+    {
+      "viseme": "H",
+      "startFrame": 875,
+      "endFrame": 877
+    },
+    {
+      "viseme": "D",
+      "startFrame": 877,
+      "endFrame": 882
+    },
+    {
+      "viseme": "B",
+      "startFrame": 882,
+      "endFrame": 886
+    },
+    {
+      "viseme": "C",
+      "startFrame": 886,
+      "endFrame": 888
+    },
+    {
+      "viseme": "B",
+      "startFrame": 888,
+      "endFrame": 890
+    },
+    {
+      "viseme": "D",
+      "startFrame": 890,
+      "endFrame": 892
+    },
+    {
+      "viseme": "B",
+      "startFrame": 892,
+      "endFrame": 894
+    },
+    {
+      "viseme": "C",
+      "startFrame": 894,
+      "endFrame": 896
+    },
+    {
+      "viseme": "C",
+      "startFrame": 896,
+      "endFrame": 899
+    },
+    {
+      "viseme": "G",
+      "startFrame": 899,
+      "endFrame": 902
+    },
+    {
+      "viseme": "C",
+      "startFrame": 902,
+      "endFrame": 905
+    },
+    {
+      "viseme": "B",
+      "startFrame": 905,
+      "endFrame": 908
+    },
+    {
+      "viseme": "E",
+      "startFrame": 908,
+      "endFrame": 911
+    },
+    {
+      "viseme": "B",
+      "startFrame": 911,
+      "endFrame": 914
+    },
+    {
+      "viseme": "C",
+      "startFrame": 914,
+      "endFrame": 916
+    },
+    {
+      "viseme": "B",
+      "startFrame": 916,
+      "endFrame": 918
+    },
+    {
+      "viseme": "A",
+      "startFrame": 918,
+      "endFrame": 920
+    },
+    {
+      "viseme": "A",
+      "startFrame": 920,
+      "endFrame": 922
+    },
+    {
+      "viseme": "B",
+      "startFrame": 922,
+      "endFrame": 924
+    },
+    {
+      "viseme": "E",
+      "startFrame": 924,
+      "endFrame": 930
+    },
+    {
+      "viseme": "G",
+      "startFrame": 930,
+      "endFrame": 935
+    },
+    {
+      "viseme": "H",
+      "startFrame": 935,
+      "endFrame": 938
+    },
+    {
+      "viseme": "C",
+      "startFrame": 938,
+      "endFrame": 940
+    },
+    {
+      "viseme": "E",
+      "startFrame": 940,
+      "endFrame": 942
+    },
+    {
+      "viseme": "H",
+      "startFrame": 942,
+      "endFrame": 944
+    },
+    {
+      "viseme": "B",
+      "startFrame": 944,
+      "endFrame": 946
+    },
+    {
+      "viseme": "F",
+      "startFrame": 946,
+      "endFrame": 949
+    },
+    {
+      "viseme": "E",
+      "startFrame": 949,
+      "endFrame": 951
+    },
+    {
+      "viseme": "B",
+      "startFrame": 951,
+      "endFrame": 953
+    },
+    {
+      "viseme": "H",
+      "startFrame": 953,
+      "endFrame": 955
+    },
+    {
+      "viseme": "B",
+      "startFrame": 987,
+      "endFrame": 991
+    },
+    {
+      "viseme": "C",
+      "startFrame": 991,
+      "endFrame": 994
+    },
+    {
+      "viseme": "B",
+      "startFrame": 994,
+      "endFrame": 997
+    },
+    {
+      "viseme": "E",
+      "startFrame": 997,
+      "endFrame": 1001
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1001,
+      "endFrame": 1005
+    },
+    {
+      "viseme": "C",
+      "startFrame": 1005,
+      "endFrame": 1008
+    },
+    {
+      "viseme": "A",
+      "startFrame": 1008,
+      "endFrame": 1013
+    },
+    {
+      "viseme": "C",
+      "startFrame": 1013,
+      "endFrame": 1017
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1017,
+      "endFrame": 1021
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1021,
+      "endFrame": 1027
+    },
+    {
+      "viseme": "A",
+      "startFrame": 1027,
+      "endFrame": 1029
+    },
+    {
+      "viseme": "D",
+      "startFrame": 1029,
+      "endFrame": 1031
+    },
+    {
+      "viseme": "G",
+      "startFrame": 1031,
+      "endFrame": 1033
+    },
+    {
+      "viseme": "C",
+      "startFrame": 1033,
+      "endFrame": 1035
+    },
+    {
+      "viseme": "A",
+      "startFrame": 1035,
+      "endFrame": 1042
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1042,
+      "endFrame": 1048
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1048,
+      "endFrame": 1053
+    },
+    {
+      "viseme": "H",
+      "startFrame": 1053,
+      "endFrame": 1057
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1057,
+      "endFrame": 1059
+    },
+    {
+      "viseme": "C",
+      "startFrame": 1059,
+      "endFrame": 1061
+    },
+    {
+      "viseme": "C",
+      "startFrame": 1061,
+      "endFrame": 1063
+    },
+    {
+      "viseme": "C",
+      "startFrame": 1063,
+      "endFrame": 1065
+    },
+    {
+      "viseme": "C",
+      "startFrame": 1065,
+      "endFrame": 1068
+    },
+    {
+      "viseme": "G",
+      "startFrame": 1068,
+      "endFrame": 1071
+    },
+    {
+      "viseme": "C",
+      "startFrame": 1071,
+      "endFrame": 1073
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1073,
+      "endFrame": 1075
+    },
+    {
+      "viseme": "H",
+      "startFrame": 1075,
+      "endFrame": 1077
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1077,
+      "endFrame": 1079
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1101,
+      "endFrame": 1109
+    },
+    {
+      "viseme": "E",
+      "startFrame": 1109,
+      "endFrame": 1116
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1117,
+      "endFrame": 1119
+    },
+    {
+      "viseme": "E",
+      "startFrame": 1119,
+      "endFrame": 1121
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1121,
+      "endFrame": 1123
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1123,
+      "endFrame": 1125
+    },
+    {
+      "viseme": "A",
+      "startFrame": 1125,
+      "endFrame": 1127
+    },
+    {
+      "viseme": "D",
+      "startFrame": 1127,
+      "endFrame": 1129
+    },
+    {
+      "viseme": "D",
+      "startFrame": 1129,
+      "endFrame": 1132
+    },
+    {
+      "viseme": "A",
+      "startFrame": 1132,
+      "endFrame": 1134
+    },
+    {
+      "viseme": "C",
+      "startFrame": 1134,
+      "endFrame": 1136
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1136,
+      "endFrame": 1138
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1156,
+      "endFrame": 1159
+    },
+    {
+      "viseme": "C",
+      "startFrame": 1159,
+      "endFrame": 1161
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1161,
+      "endFrame": 1163
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1163,
+      "endFrame": 1165
+    },
+    {
+      "viseme": "G",
+      "startFrame": 1165,
+      "endFrame": 1167
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1167,
+      "endFrame": 1179
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1179,
+      "endFrame": 1182
+    },
+    {
+      "viseme": "C",
+      "startFrame": 1182,
+      "endFrame": 1184
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1184,
+      "endFrame": 1186
+    },
+    {
+      "viseme": "A",
+      "startFrame": 1186,
+      "endFrame": 1188
+    },
+    {
+      "viseme": "D",
+      "startFrame": 1188,
+      "endFrame": 1190
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1190,
+      "endFrame": 1192
+    },
+    {
+      "viseme": "C",
+      "startFrame": 1192,
+      "endFrame": 1194
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1215,
+      "endFrame": 1216
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1216,
+      "endFrame": 1218
+    },
+    {
+      "viseme": "G",
+      "startFrame": 1218,
+      "endFrame": 1220
+    },
+    {
+      "viseme": "C",
+      "startFrame": 1220,
+      "endFrame": 1222
+    },
+    {
+      "viseme": "A",
+      "startFrame": 1222,
+      "endFrame": 1226
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1226,
+      "endFrame": 1229
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1229,
+      "endFrame": 1232
+    },
+    {
+      "viseme": "A",
+      "startFrame": 1232,
+      "endFrame": 1235
+    },
+    {
+      "viseme": "D",
+      "startFrame": 1235,
+      "endFrame": 1238
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1238,
+      "endFrame": 1240
+    },
+    {
+      "viseme": "H",
+      "startFrame": 1240,
+      "endFrame": 1245
+    },
+    {
+      "viseme": "C",
+      "startFrame": 1245,
+      "endFrame": 1249
+    },
+    {
+      "viseme": "A",
+      "startFrame": 1249,
+      "endFrame": 1251
+    },
+    {
+      "viseme": "F",
+      "startFrame": 1251,
+      "endFrame": 1253
+    },
+    {
+      "viseme": "H",
+      "startFrame": 1253,
+      "endFrame": 1255
+    },
+    {
+      "viseme": "G",
+      "startFrame": 1255,
+      "endFrame": 1257
+    },
+    {
+      "viseme": "C",
+      "startFrame": 1257,
+      "endFrame": 1259
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1259,
+      "endFrame": 1261
+    },
+    {
+      "viseme": "D",
+      "startFrame": 1261,
+      "endFrame": 1271
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1271,
+      "endFrame": 1281
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1281,
+      "endFrame": 1284
+    },
+    {
+      "viseme": "C",
+      "startFrame": 1284,
+      "endFrame": 1287
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1287,
+      "endFrame": 1289
+    },
+    {
+      "viseme": "E",
+      "startFrame": 1289,
+      "endFrame": 1291
+    },
+    {
+      "viseme": "A",
+      "startFrame": 1291,
+      "endFrame": 1293
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1293,
+      "endFrame": 1295
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1295,
+      "endFrame": 1297
+    },
+    {
+      "viseme": "C",
+      "startFrame": 1297,
+      "endFrame": 1299
+    },
+    {
+      "viseme": "F",
+      "startFrame": 1299,
+      "endFrame": 1304
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1304,
+      "endFrame": 1308
+    },
+    {
+      "viseme": "H",
+      "startFrame": 1308,
+      "endFrame": 1312
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1312,
+      "endFrame": 1314
+    },
+    {
+      "viseme": "A",
+      "startFrame": 1314,
+      "endFrame": 1316
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1316,
+      "endFrame": 1318
+    },
+    {
+      "viseme": "C",
+      "startFrame": 1318,
+      "endFrame": 1320
+    },
+    {
+      "viseme": "A",
+      "startFrame": 1320,
+      "endFrame": 1323
+    },
+    {
+      "viseme": "D",
+      "startFrame": 1323,
+      "endFrame": 1325
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1325,
+      "endFrame": 1327
+    },
+    {
+      "viseme": "G",
+      "startFrame": 1350,
+      "endFrame": 1352
+    },
+    {
+      "viseme": "C",
+      "startFrame": 1352,
+      "endFrame": 1354
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1354,
+      "endFrame": 1356
+    },
+    {
+      "viseme": "E",
+      "startFrame": 1356,
+      "endFrame": 1358
+    },
+    {
+      "viseme": "A",
+      "startFrame": 1358,
+      "endFrame": 1360
+    },
+    {
+      "viseme": "F",
+      "startFrame": 1387,
+      "endFrame": 1388
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1388,
+      "endFrame": 1391
+    },
+    {
+      "viseme": "H",
+      "startFrame": 1391,
+      "endFrame": 1394
+    },
+    {
+      "viseme": "D",
+      "startFrame": 1394,
+      "endFrame": 1396
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1396,
+      "endFrame": 1399
+    },
+    {
+      "viseme": "E",
+      "startFrame": 1399,
+      "endFrame": 1401
+    },
+    {
+      "viseme": "A",
+      "startFrame": 1401,
+      "endFrame": 1403
+    },
+    {
+      "viseme": "H",
+      "startFrame": 1403,
+      "endFrame": 1405
+    },
+    {
+      "viseme": "C",
+      "startFrame": 1405,
+      "endFrame": 1407
+    },
+    {
+      "viseme": "G",
+      "startFrame": 1407,
+      "endFrame": 1409
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1409,
+      "endFrame": 1411
+    },
+    {
+      "viseme": "E",
+      "startFrame": 1411,
+      "endFrame": 1414
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1414,
+      "endFrame": 1417
+    },
+    {
+      "viseme": "H",
+      "startFrame": 1417,
+      "endFrame": 1420
+    },
+    {
+      "viseme": "A",
+      "startFrame": 1420,
+      "endFrame": 1423
+    },
+    {
+      "viseme": "D",
+      "startFrame": 1423,
+      "endFrame": 1425
+    },
+    {
+      "viseme": "G",
+      "startFrame": 1425,
+      "endFrame": 1432
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1432,
+      "endFrame": 1439
+    },
+    {
+      "viseme": "A",
+      "startFrame": 1439,
+      "endFrame": 1441
+    },
+    {
+      "viseme": "C",
+      "startFrame": 1441,
+      "endFrame": 1443
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1443,
+      "endFrame": 1445
+    },
+    {
+      "viseme": "C",
+      "startFrame": 1445,
+      "endFrame": 1447
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1447,
+      "endFrame": 1459
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1459,
+      "endFrame": 1461
+    },
+    {
+      "viseme": "C",
+      "startFrame": 1461,
+      "endFrame": 1463
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1463,
+      "endFrame": 1465
+    },
+    {
+      "viseme": "C",
+      "startFrame": 1465,
+      "endFrame": 1467
+    },
+    {
+      "viseme": "F",
+      "startFrame": 1467,
+      "endFrame": 1472
+    },
+    {
+      "viseme": "D",
+      "startFrame": 1472,
+      "endFrame": 1476
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1476,
+      "endFrame": 1480
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1494,
+      "endFrame": 1496
+    },
+    {
+      "viseme": "G",
+      "startFrame": 1496,
+      "endFrame": 1498
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1498,
+      "endFrame": 1501
+    },
+    {
+      "viseme": "A",
+      "startFrame": 1501,
+      "endFrame": 1503
+    },
+    {
+      "viseme": "H",
+      "startFrame": 1503,
+      "endFrame": 1506
+    },
+    {
+      "viseme": "A",
+      "startFrame": 1506,
+      "endFrame": 1508
+    },
+    {
+      "viseme": "H",
+      "startFrame": 1508,
+      "endFrame": 1510
+    },
+    {
+      "viseme": "D",
+      "startFrame": 1510,
+      "endFrame": 1512
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1512,
+      "endFrame": 1515
+    },
+    {
+      "viseme": "F",
+      "startFrame": 1515,
+      "endFrame": 1518
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1518,
+      "endFrame": 1520
+    },
+    {
+      "viseme": "D",
+      "startFrame": 1520,
+      "endFrame": 1528
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1528,
+      "endFrame": 1535
+    },
+    {
+      "viseme": "C",
+      "startFrame": 1535,
+      "endFrame": 1538
+    },
+    {
+      "viseme": "G",
+      "startFrame": 1538,
+      "endFrame": 1541
+    },
+    {
+      "viseme": "C",
+      "startFrame": 1541,
+      "endFrame": 1544
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1544,
+      "endFrame": 1546
+    },
+    {
+      "viseme": "A",
+      "startFrame": 1546,
+      "endFrame": 1549
+    },
+    {
+      "viseme": "C",
+      "startFrame": 1549,
+      "endFrame": 1551
+    },
+    {
+      "viseme": "A",
+      "startFrame": 1551,
+      "endFrame": 1553
+    },
+    {
+      "viseme": "E",
+      "startFrame": 1553,
+      "endFrame": 1555
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1555,
+      "endFrame": 1558
+    },
+    {
+      "viseme": "F",
+      "startFrame": 1558,
+      "endFrame": 1560
+    },
+    {
+      "viseme": "A",
+      "startFrame": 1560,
+      "endFrame": 1562
+    },
+    {
+      "viseme": "C",
+      "startFrame": 1562,
+      "endFrame": 1565
+    },
+    {
+      "viseme": "D",
+      "startFrame": 1565,
+      "endFrame": 1567
+    },
+    {
+      "viseme": "C",
+      "startFrame": 1567,
+      "endFrame": 1569
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1603,
+      "endFrame": 1606
+    },
+    {
+      "viseme": "F",
+      "startFrame": 1606,
+      "endFrame": 1609
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1609,
+      "endFrame": 1613
+    },
+    {
+      "viseme": "F",
+      "startFrame": 1613,
+      "endFrame": 1617
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1617,
+      "endFrame": 1619
+    },
+    {
+      "viseme": "C",
+      "startFrame": 1619,
+      "endFrame": 1621
+    },
+    {
+      "viseme": "F",
+      "startFrame": 1621,
+      "endFrame": 1623
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1623,
+      "endFrame": 1625
+    },
+    {
+      "viseme": "H",
+      "startFrame": 1625,
+      "endFrame": 1627
+    },
+    {
+      "viseme": "D",
+      "startFrame": 1627,
+      "endFrame": 1629
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1629,
+      "endFrame": 1631
+    },
+    {
+      "viseme": "A",
+      "startFrame": 1631,
+      "endFrame": 1633
+    },
+    {
+      "viseme": "C",
+      "startFrame": 1633,
+      "endFrame": 1635
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1635,
+      "endFrame": 1638
+    },
+    {
+      "viseme": "C",
+      "startFrame": 1638,
+      "endFrame": 1641
+    },
+    {
+      "viseme": "A",
+      "startFrame": 1641,
+      "endFrame": 1643
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1643,
+      "endFrame": 1645
+    },
+    {
+      "viseme": "E",
+      "startFrame": 1645,
+      "endFrame": 1648
+    },
+    {
+      "viseme": "G",
+      "startFrame": 1648,
+      "endFrame": 1650
+    },
+    {
+      "viseme": "D",
+      "startFrame": 1650,
+      "endFrame": 1653
+    },
+    {
+      "viseme": "A",
+      "startFrame": 1653,
+      "endFrame": 1656
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1656,
+      "endFrame": 1659
+    },
+    {
+      "viseme": "F",
+      "startFrame": 1659,
+      "endFrame": 1661
+    },
+    {
+      "viseme": "D",
+      "startFrame": 1661,
+      "endFrame": 1663
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1663,
+      "endFrame": 1665
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1692,
+      "endFrame": 1693
+    },
+    {
+      "viseme": "A",
+      "startFrame": 1693,
+      "endFrame": 1695
+    },
+    {
+      "viseme": "H",
+      "startFrame": 1695,
+      "endFrame": 1697
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1697,
+      "endFrame": 1699
+    },
+    {
+      "viseme": "C",
+      "startFrame": 1699,
+      "endFrame": 1701
+    },
+    {
+      "viseme": "C",
+      "startFrame": 1701,
+      "endFrame": 1705
+    },
+    {
+      "viseme": "G",
+      "startFrame": 1705,
+      "endFrame": 1708
+    },
+    {
+      "viseme": "C",
+      "startFrame": 1708,
+      "endFrame": 1711
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1711,
+      "endFrame": 1714
+    },
+    {
+      "viseme": "A",
+      "startFrame": 1714,
+      "endFrame": 1717
+    },
+    {
+      "viseme": "E",
+      "startFrame": 1717,
+      "endFrame": 1720
+    },
+    {
+      "viseme": "G",
+      "startFrame": 1720,
+      "endFrame": 1723
+    },
+    {
+      "viseme": "C",
+      "startFrame": 1723,
+      "endFrame": 1725
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1725,
+      "endFrame": 1730
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1730,
+      "endFrame": 1733
+    },
+    {
+      "viseme": "C",
+      "startFrame": 1733,
+      "endFrame": 1735
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1735,
+      "endFrame": 1737
+    },
+    {
+      "viseme": "A",
+      "startFrame": 1763,
+      "endFrame": 1764
+    },
+    {
+      "viseme": "D",
+      "startFrame": 1764,
+      "endFrame": 1766
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1766,
+      "endFrame": 1769
+    },
+    {
+      "viseme": "A",
+      "startFrame": 1769,
+      "endFrame": 1772
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1772,
+      "endFrame": 1775
+    },
+    {
+      "viseme": "C",
+      "startFrame": 1775,
+      "endFrame": 1778
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1778,
+      "endFrame": 1780
+    },
+    {
+      "viseme": "A",
+      "startFrame": 1780,
+      "endFrame": 1783
+    },
+    {
+      "viseme": "G",
+      "startFrame": 1783,
+      "endFrame": 1785
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1785,
+      "endFrame": 1795
+    },
+    {
+      "viseme": "F",
+      "startFrame": 1795,
+      "endFrame": 1798
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1798,
+      "endFrame": 1800
+    },
+    {
+      "viseme": "C",
+      "startFrame": 1800,
+      "endFrame": 1802
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1802,
+      "endFrame": 1807
+    },
+    {
+      "viseme": "D",
+      "startFrame": 1807,
+      "endFrame": 1809
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1809,
+      "endFrame": 1811
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1811,
+      "endFrame": 1814
+    },
+    {
+      "viseme": "C",
+      "startFrame": 1814,
+      "endFrame": 1817
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1817,
+      "endFrame": 1819
+    },
+    {
+      "viseme": "A",
+      "startFrame": 1819,
+      "endFrame": 1822
+    },
+    {
+      "viseme": "F",
+      "startFrame": 1822,
+      "endFrame": 1824
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1824,
+      "endFrame": 1826
+    },
+    {
+      "viseme": "D",
+      "startFrame": 1848,
+      "endFrame": 1849
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1849,
+      "endFrame": 1851
+    },
+    {
+      "viseme": "A",
+      "startFrame": 1851,
+      "endFrame": 1853
+    },
+    {
+      "viseme": "C",
+      "startFrame": 1853,
+      "endFrame": 1855
+    },
+    {
+      "viseme": "A",
+      "startFrame": 1855,
+      "endFrame": 1858
+    },
+    {
+      "viseme": "D",
+      "startFrame": 1858,
+      "endFrame": 1861
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1861,
+      "endFrame": 1864
+    },
+    {
+      "viseme": "A",
+      "startFrame": 1864,
+      "endFrame": 1870
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1870,
+      "endFrame": 1876
+    },
+    {
+      "viseme": "A",
+      "startFrame": 1876,
+      "endFrame": 1880
+    },
+    {
+      "viseme": "C",
+      "startFrame": 1880,
+      "endFrame": 1884
+    },
+    {
+      "viseme": "H",
+      "startFrame": 1884,
+      "endFrame": 1886
+    },
+    {
+      "viseme": "E",
+      "startFrame": 1886,
+      "endFrame": 1889
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1889,
+      "endFrame": 1891
+    },
+    {
+      "viseme": "F",
+      "startFrame": 1891,
+      "endFrame": 1894
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1894,
+      "endFrame": 1896
+    },
+    {
+      "viseme": "G",
+      "startFrame": 1896,
+      "endFrame": 1899
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1899,
+      "endFrame": 1902
+    },
+    {
+      "viseme": "D",
+      "startFrame": 1902,
+      "endFrame": 1904
+    },
+    {
+      "viseme": "H",
+      "startFrame": 1904,
+      "endFrame": 1906
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1906,
+      "endFrame": 1908
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1908,
+      "endFrame": 1910
+    },
+    {
+      "viseme": "E",
+      "startFrame": 1910,
+      "endFrame": 1912
+    },
+    {
+      "viseme": "A",
+      "startFrame": 1912,
+      "endFrame": 1914
+    },
+    {
+      "viseme": "H",
+      "startFrame": 1914,
+      "endFrame": 1916
+    },
+    {
+      "viseme": "C",
+      "startFrame": 1916,
+      "endFrame": 1918
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1918,
+      "endFrame": 1920
+    },
+    {
+      "viseme": "H",
+      "startFrame": 1920,
+      "endFrame": 1923
+    },
+    {
+      "viseme": "C",
+      "startFrame": 1923,
+      "endFrame": 1925
+    },
+    {
+      "viseme": "B",
+      "startFrame": 1925,
+      "endFrame": 1929
+    }
+  ]
+}
