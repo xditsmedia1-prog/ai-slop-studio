@@ -1,0 +1,992 @@
+import React, { useId } from "react";
+import { AE_CAMERA_EASINGS } from "./cameraCraft";
+import { WARM_INK, clamp, popOvershoot } from "./puppetCraft";
+
+function sanitizeSvgId(raw: string): string {
+  return raw.replace(/[^a-zA-Z0-9_-]/g, "");
+}
+
+/** Deterministic pseudo-random float in `[-1, 1]` derived purely from seed + index. */
+function hashSigned(seed: number, index: number): number {
+  const x = Math.sin(seed * 127.1 + index * 311.7) * 43758.5453123;
+  return (x - Math.floor(x)) * 2 - 1;
+}
+
+/* ============================================================================
+ * 1. CURATED MUTED MATTE PASTEL PAPER-STOCK PALETTES
+ * ============================================================================ */
+
+export type PastelCraftPaletteId =
+  | "sage_chess"
+  | "twilight_rooftop"
+  | "terracotta_street"
+  | "sunset_bar"
+  | "slate_battleworld"
+  | "velvet_hivemind"
+  | "parchment_book";
+
+export interface PastelCraftPalette {
+  id: PastelCraftPaletteId;
+  label: string;
+  skyTop: string;
+  skyBottom: string;
+  mid: string;
+  midAccent: string;
+  floor: string;
+  floorAccent: string;
+  ink: string;
+  paperRim: string;
+  accent: string;
+  accentSecondary: string;
+  shadowColor: string;
+  highlight: string;
+  grainOpacity: number;
+  vignetteColor: string;
+  vignetteOpacity: number;
+}
+
+export const PASTEL_CRAFT_PALETTES: Readonly<Record<PastelCraftPaletteId, PastelCraftPalette>> = {
+  sage_chess: {
+    id: "sage_chess",
+    label: "Sage Chessboard Diorama",
+    skyTop: "#364438",
+    skyBottom: "#55644E",
+    mid: "#6E7A61",
+    midAccent: "#4E634D",
+    floor: "#E7DFCA",
+    floorAccent: "#36312D",
+    ink: "#241E1C",
+    paperRim: "#F3EDE0",
+    accent: "#D9B35F",
+    accentSecondary: "#5F8D6A",
+    shadowColor: "#1A1815",
+    highlight: "#F7F1E1",
+    grainOpacity: 0.085,
+    vignetteColor: "#1A1B16",
+    vignetteOpacity: 0.36,
+  },
+  twilight_rooftop: {
+    id: "twilight_rooftop",
+    label: "Twilight Rooftop Dusk",
+    skyTop: "#27324E",
+    skyBottom: "#465172",
+    mid: "#39415D",
+    midAccent: "#56496C",
+    floor: "#3A3747",
+    floorAccent: "#544B61",
+    ink: WARM_INK,
+    paperRim: "#F1ECE2",
+    accent: "#C86D63",
+    accentSecondary: "#7C9BB5",
+    shadowColor: "#161422",
+    highlight: "#E8E3D5",
+    grainOpacity: 0.08,
+    vignetteColor: "#151421",
+    vignetteOpacity: 0.38,
+  },
+  terracotta_street: {
+    id: "terracotta_street",
+    label: "Terracotta Clay Street",
+    skyTop: "#6F8894",
+    skyBottom: "#C8B8A2",
+    mid: "#B87A62",
+    midAccent: "#926251",
+    floor: "#7C746B",
+    floorAccent: "#A69B8C",
+    ink: "#2A1F1B",
+    paperRim: "#F5EEE0",
+    accent: "#6B8B7B",
+    accentSecondary: "#DFAC68",
+    shadowColor: "#261B16",
+    highlight: "#F9F2E4",
+    grainOpacity: 0.075,
+    vignetteColor: "#2B201B",
+    vignetteOpacity: 0.28,
+  },
+  sunset_bar: {
+    id: "sunset_bar",
+    label: "Sunset Lounge Booth",
+    skyTop: "#8B5E68",
+    skyBottom: "#DDA27E",
+    mid: "#785354",
+    midAccent: "#556E72",
+    floor: "#5C4034",
+    floorAccent: "#7A5847",
+    ink: "#261A1D",
+    paperRim: "#F5EDE0",
+    accent: "#E3B26C",
+    accentSecondary: "#7EA8A6",
+    shadowColor: "#1F1316",
+    highlight: "#FBEBD3",
+    grainOpacity: 0.08,
+    vignetteColor: "#201316",
+    vignetteOpacity: 0.32,
+  },
+  slate_battleworld: {
+    id: "slate_battleworld",
+    label: "Weathered Slate Street",
+    skyTop: "#44524E",
+    skyBottom: "#67726E",
+    mid: "#596361",
+    midAccent: "#77A188",
+    floor: "#404646",
+    floorAccent: "#58605F",
+    ink: "#222423",
+    paperRim: "#EFEADF",
+    accent: "#83BA99",
+    accentSecondary: "#D7A96D",
+    shadowColor: "#181C1B",
+    highlight: "#E6E9E1",
+    grainOpacity: 0.09,
+    vignetteColor: "#181D1B",
+    vignetteOpacity: 0.36,
+  },
+  velvet_hivemind: {
+    id: "velvet_hivemind",
+    label: "Velvet Hivemind Void",
+    skyTop: "#281F38",
+    skyBottom: "#4A3A63",
+    mid: "#3D3052",
+    midAccent: "#6E5888",
+    floor: "#231E2E",
+    floorAccent: "#383047",
+    ink: "#1E1626",
+    paperRim: "#F1E9E2",
+    accent: "#D99A6C",
+    accentSecondary: "#9E89C2",
+    shadowColor: "#120D1A",
+    highlight: "#EADFF2",
+    grainOpacity: 0.085,
+    vignetteColor: "#130D1B",
+    vignetteOpacity: 0.42,
+  },
+  parchment_book: {
+    id: "parchment_book",
+    label: "Aged Parchment Spread",
+    skyTop: "#433C31",
+    skyBottom: "#5D5342",
+    mid: "#EAE1C9",
+    midAccent: "#C8B692",
+    floor: "#593F2E",
+    floorAccent: "#8B6E4E",
+    ink: "#2D231C",
+    paperRim: "#F7F2E7",
+    accent: "#B85343",
+    accentSecondary: "#C9A159",
+    shadowColor: "#241B14",
+    highlight: "#FBF6EA",
+    grainOpacity: 0.095,
+    vignetteColor: "#231C14",
+    vignetteOpacity: 0.34,
+  },
+};
+
+/* ============================================================================
+ * 2. FULL-FRAME SUBTLE MATTE PAPER GRAIN + RADIAL VIGNETTE
+ * ============================================================================ */
+
+export interface PaperGrainOverlayProps {
+  /** Logical SVG width (default `1080`). */
+  width?: number;
+  /** Logical SVG height (default `1920`). */
+  height?: number;
+  /** Matte noise blend opacity (recommended `0.06–0.10`, clamped to `[0.03, 0.16]`). */
+  grainOpacity?: number;
+  /** Soft edge vignette opacity (`0..0.65`, default `0.34`). */
+  vignetteOpacity?: number;
+  /** Edge vignette tint color (defaults to warm charcoal). */
+  vignetteColor?: string;
+  /** Turbulence spatial frequency (default `0.78` for fine matte construction paper). */
+  baseFrequency?: number;
+  /** Fractal noise octaves (default `3`). */
+  numOctaves?: number;
+  /** Static deterministic turbulence seed (never animates / zero modulo frame strobing). */
+  seed?: number;
+  /** `"html"` renders an absolute overlay div; `"svg"` renders a `<g>` inside an existing `<svg>`. */
+  mode?: "html" | "svg";
+  zIndex?: number;
+}
+
+/**
+ * Lightweight pure-SVG `feTurbulence` fine matte paper grain + soft radial edge
+ * vignette. Strictly `useId()`-scoped and deterministic (zero strobe flicker).
+ */
+export const PaperGrainOverlay: React.FC<PaperGrainOverlayProps> = ({
+  width = 1080,
+  height = 1920,
+  grainOpacity = 0.08,
+  vignetteOpacity = 0.34,
+  vignetteColor = "#1B1618",
+  baseFrequency = 0.78,
+  numOctaves = 3,
+  seed = 11,
+  mode = "html",
+  zIndex = 36,
+}) => {
+  const uid = sanitizeSvgId(useId());
+  const noiseFilterId = `pg-noise-${uid}`;
+  const vigGradId = `pg-vig-${uid}`;
+  const safeGrain = clamp(grainOpacity, 0.03, 0.16);
+  const safeVig = clamp(vignetteOpacity, 0, 0.65);
+
+  const innerSvgContent = (
+    <g pointerEvents="none">
+      <defs>
+        <filter
+          id={noiseFilterId}
+          x="0%"
+          y="0%"
+          width="100%"
+          height="100%"
+          colorInterpolationFilters="sRGB"
+        >
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency={baseFrequency}
+            numOctaves={numOctaves}
+            seed={seed}
+            stitchTiles="stitch"
+            result="rawNoise"
+          />
+          <feColorMatrix type="saturate" values="0" in="rawNoise" result="monoNoise" />
+          <feComponentTransfer in="monoNoise" result="softPaper">
+            <feFuncR type="linear" slope="0.85" intercept="0.08" />
+            <feFuncG type="linear" slope="0.85" intercept="0.08" />
+            <feFuncB type="linear" slope="0.85" intercept="0.08" />
+          </feComponentTransfer>
+        </filter>
+        <radialGradient id={vigGradId} cx="50%" cy="46%" r="72%">
+          <stop offset="52%" stopColor={vignetteColor} stopOpacity={0} />
+          <stop offset="100%" stopColor={vignetteColor} stopOpacity={safeVig} />
+        </radialGradient>
+      </defs>
+      <rect
+        x={0}
+        y={0}
+        width={width}
+        height={height}
+        filter={`url(#${noiseFilterId})`}
+        opacity={safeGrain}
+        style={{ mixBlendMode: "soft-light" }}
+      />
+      {safeVig > 0 ? (
+        <rect x={0} y={0} width={width} height={height} fill={`url(#${vigGradId})`} />
+      ) : null}
+    </g>
+  );
+
+  if (mode === "svg") return innerSvgContent;
+
+  return (
+    <div
+      style={{
+        position: "absolute",
+        inset: 0,
+        pointerEvents: "none",
+        zIndex,
+      }}
+    >
+      <svg
+        viewBox={`0 0 ${width} ${height}`}
+        preserveAspectRatio="none"
+        style={{ width: "100%", height: "100%", display: "block" }}
+      >
+        {innerSvgContent}
+      </svg>
+    </div>
+  );
+};
+
+/* ============================================================================
+ * 3. TACTILE PAPER-CUT DIE-CUT RIM + 2.5D DROP SHADOW WRAPPER
+ * ============================================================================ */
+
+export interface PaperCutoutGroupProps {
+  /** Enables crisp `1.5–2px` warm off-white cutout rim around children. */
+  enableRim?: boolean;
+  /** Enables soft 2.5D layer drop shadow behind cutout. */
+  enableShadow?: boolean;
+  /** Cutout border width in user units (default `1.8`). */
+  rimWidth?: number;
+  /** Warm off-white paper rim color (default `"#F3EDE0"`). */
+  rimColor?: string;
+  rimOpacity?: number;
+  shadowDx?: number;
+  shadowDy?: number;
+  shadowBlur?: number;
+  shadowColor?: string;
+  shadowOpacity?: number;
+  /** Filter region overscan percentage (default `25` -> `-25%..150%`). */
+  filterPaddingPct?: number;
+  transform?: string;
+  opacity?: number;
+  children: React.ReactNode;
+}
+
+/**
+ * Wraps any pure-SVG puppet or prop with a crisp warm off-white die-cut paper
+ * rim and soft 2.5D drop shadow (`useId()`-scoped filter) so characters visibly
+ * float above diorama backgrounds.
+ */
+export const PaperCutoutGroup: React.FC<PaperCutoutGroupProps> = ({
+  enableRim = true,
+  enableShadow = true,
+  rimWidth = 1.8,
+  rimColor = "#F3EDE0",
+  rimOpacity = 0.96,
+  shadowDx = 4,
+  shadowDy = 7,
+  shadowBlur = 4.5,
+  shadowColor = "#1A1418",
+  shadowOpacity = 0.42,
+  filterPaddingPct = 25,
+  transform,
+  opacity,
+  children,
+}) => {
+  const uid = sanitizeSvgId(useId());
+  const filterId = `pc-cutout-${uid}`;
+
+  if (!enableRim && !enableShadow) {
+    return (
+      <g transform={transform} opacity={opacity}>
+        {children}
+      </g>
+    );
+  }
+
+  const pad = Math.max(10, filterPaddingPct);
+  const extent = 100 + pad * 2;
+  const safeRimWidth = clamp(rimWidth, 0.5, 6);
+
+  return (
+    <g transform={transform} opacity={opacity}>
+      <defs>
+        <filter
+          id={filterId}
+          x={`-${pad}%`}
+          y={`-${pad}%`}
+          width={`${extent}%`}
+          height={`${extent}%`}
+          colorInterpolationFilters="sRGB"
+        >
+          {enableRim ? (
+            <feMorphology
+              in="SourceAlpha"
+              operator="dilate"
+              radius={safeRimWidth}
+              result="cutoutAlpha"
+            />
+          ) : null}
+          {enableShadow ? (
+            <>
+              <feGaussianBlur
+                in={enableRim ? "cutoutAlpha" : "SourceAlpha"}
+                stdDeviation={shadowBlur}
+                result="shadowBlurred"
+              />
+              <feOffset
+                in="shadowBlurred"
+                dx={shadowDx}
+                dy={shadowDy}
+                result="shadowOffset"
+              />
+              <feFlood
+                floodColor={shadowColor}
+                floodOpacity={clamp(shadowOpacity, 0, 1)}
+                result="shadowFlood"
+              />
+              <feComposite
+                in="shadowFlood"
+                in2="shadowOffset"
+                operator="in"
+                result="shadowLayer"
+              />
+            </>
+          ) : null}
+          {enableRim ? (
+            <>
+              <feFlood
+                floodColor={rimColor}
+                floodOpacity={clamp(rimOpacity, 0, 1)}
+                result="rimFlood"
+              />
+              <feComposite
+                in="rimFlood"
+                in2="cutoutAlpha"
+                operator="in"
+                result="rimLayer"
+              />
+            </>
+          ) : null}
+          <feMerge>
+            {enableShadow ? <feMergeNode in="shadowLayer" /> : null}
+            {enableRim ? <feMergeNode in="rimLayer" /> : null}
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+      </defs>
+      <g filter={`url(#${filterId})`}>{children}</g>
+    </g>
+  );
+};
+
+/* ============================================================================
+ * 4. TORN-EDGE DECKLED POLAROID / MEMORY SCRAP CARD
+ * ============================================================================ */
+
+export interface DeckledEdgeOptions {
+  jaggedness?: number;
+  segmentPx?: number;
+}
+
+/**
+ * Deterministic SVG path generator for a torn, deckled-edge paper rectangle.
+ */
+export const buildDeckledRectPath = (
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  seed: number,
+  options?: DeckledEdgeOptions
+): string => {
+  const jag = options?.jaggedness ?? 5.5;
+  const segPx = Math.max(12, options?.segmentPx ?? 24);
+  const topSteps = Math.max(4, Math.round(width / segPx));
+  const sideSteps = Math.max(4, Math.round(height / segPx));
+
+  const pts: Array<{ px: number; py: number }> = [];
+  let idx = 0;
+
+  // Top edge (left -> right)
+  for (let i = 0; i <= topSteps; i++) {
+    const t = i / topSteps;
+    const jitterY = i === 0 || i === topSteps ? hashSigned(seed, idx) * jag * 0.45 : hashSigned(seed, idx) * jag;
+    pts.push({ px: x + width * t, py: y + jitterY });
+    idx++;
+  }
+  // Right edge (top -> bottom)
+  for (let i = 1; i <= sideSteps; i++) {
+    const t = i / sideSteps;
+    const jitterX = i === sideSteps ? hashSigned(seed, idx) * jag * 0.45 : hashSigned(seed, idx) * jag;
+    pts.push({ px: x + width + jitterX, py: y + height * t });
+    idx++;
+  }
+  // Bottom edge (right -> left)
+  for (let i = 1; i <= topSteps; i++) {
+    const t = 1 - i / topSteps;
+    const jitterY = i === topSteps ? hashSigned(seed, idx) * jag * 0.45 : hashSigned(seed, idx) * jag;
+    pts.push({ px: x + width * t, py: y + height + jitterY });
+    idx++;
+  }
+  // Left edge (bottom -> top)
+  for (let i = 1; i < sideSteps; i++) {
+    const t = 1 - i / sideSteps;
+    const jitterX = hashSigned(seed, idx) * jag;
+    pts.push({ px: x + jitterX, py: y + height * t });
+    idx++;
+  }
+
+  return (
+    pts
+      .map((p, i) => `${i === 0 ? "M" : "L"} ${p.px.toFixed(1)} ${p.py.toFixed(1)}`)
+      .join(" ") + " Z"
+  );
+};
+
+export interface TornPaperMemoryCardProps {
+  /** Center X in SVG world space. */
+  x: number;
+  /** Center Y in SVG world space. */
+  y: number;
+  width?: number;
+  height?: number;
+  /** Deterministic deckle & sway seed. */
+  seed?: number;
+  /** Base tilt angle in degrees (default `-3`). */
+  rotationDeg?: number;
+  /** Frame used for gentle float sway and `popOvershoot` reveal. */
+  frame?: number;
+  /** Frame when the memory card pops into view. */
+  enterFrame?: number;
+  enterDurationFrames?: number;
+  paperColor?: string;
+  innerBgColor?: string;
+  borderPx?: number;
+  /** Optional larger bottom lip resembling a torn Polaroid photo strip. */
+  polaroidLipPx?: number;
+  jaggedness?: number;
+  swayDeg?: number;
+  swayY?: number;
+  caption?: string;
+  captionColor?: string;
+  children?: React.ReactNode;
+}
+
+/**
+ * Procedural jagged deckled-edge Polaroid / memory scrap container with
+ * `useId()`-scoped artwork clipping, soft paper shadow, gentle float sway,
+ * and `popOvershoot` entrance reveal.
+ */
+export const TornPaperMemoryCard: React.FC<TornPaperMemoryCardProps> = ({
+  x,
+  y,
+  width = 230,
+  height = 176,
+  seed = 3,
+  rotationDeg = -3,
+  frame = 0,
+  enterFrame,
+  enterDurationFrames = 14,
+  paperColor = "#F2EBDC",
+  innerBgColor = "#DFC7A0",
+  borderPx = 14,
+  polaroidLipPx = 10,
+  jaggedness = 5.5,
+  swayDeg = 1.6,
+  swayY = 4.5,
+  caption,
+  captionColor = "#2E241E",
+  children,
+}) => {
+  const uid = sanitizeSvgId(useId());
+  const clipId = `tmc-clip-${uid}`;
+  const shadowId = `tmc-sh-${uid}`;
+  const washId = `tmc-wash-${uid}`;
+
+  const hw = width * 0.5;
+  const hh = height * 0.5;
+  const outerPath = buildDeckledRectPath(-hw, -hh, width, height, seed, { jaggedness });
+
+  const innerX = -hw + borderPx;
+  const innerY = -hh + borderPx;
+  const innerW = Math.max(20, width - borderPx * 2);
+  const innerH = Math.max(20, height - borderPx * 2 - polaroidLipPx);
+
+  const revealScale =
+    enterFrame === undefined
+      ? 1
+      : frame < enterFrame
+        ? 0
+        : popOvershoot(frame, enterFrame, enterDurationFrames);
+  const revealOpacity =
+    enterFrame === undefined ? 1 : frame < enterFrame ? 0 : clamp((frame - enterFrame) / 5, 0, 1);
+
+  if (revealOpacity <= 0.005 || revealScale <= 0.005) return null;
+
+  const phase = seed * 1.37;
+  const floatRot = rotationDeg + Math.sin(frame * 0.032 + phase) * swayDeg;
+  const floatY = Math.cos(frame * 0.028 + phase * 0.7) * swayY;
+
+  return (
+    <g
+      transform={`translate(${x.toFixed(1)} ${(y + floatY).toFixed(1)}) rotate(${floatRot.toFixed(2)}) scale(${revealScale.toFixed(3)})`}
+      opacity={revealOpacity}
+    >
+      <defs>
+        <clipPath id={clipId}>
+          <rect x={innerX} y={innerY} width={innerW} height={innerH} rx={3} />
+        </clipPath>
+        <linearGradient id={washId} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.22" />
+          <stop offset="55%" stopColor="#FFFFFF" stopOpacity="0" />
+          <stop offset="100%" stopColor="#5C4932" stopOpacity="0.14" />
+        </linearGradient>
+        <filter id={shadowId} x="-20%" y="-20%" width="140%" height="145%">
+          <feDropShadow dx="4" dy="8" stdDeviation="6" floodColor="#181216" floodOpacity="0.42" />
+        </filter>
+      </defs>
+
+      {/* Deckled torn paper base + subtle shadow */}
+      <path
+        d={outerPath}
+        fill={paperColor}
+        stroke="#D8CDB7"
+        strokeWidth={1.6}
+        strokeLinejoin="round"
+        filter={`url(#${shadowId})`}
+      />
+      <path d={outerPath} fill={`url(#${washId})`} pointerEvents="none" />
+
+      {/* Artwork window */}
+      <rect x={innerX} y={innerY} width={innerW} height={innerH} rx={3} fill={innerBgColor} />
+      {children ? <g clipPath={`url(#${clipId})`}>{children}</g> : null}
+      <rect
+        x={innerX}
+        y={innerY}
+        width={innerW}
+        height={innerH}
+        rx={3}
+        fill="none"
+        stroke="#2E241E"
+        strokeOpacity={0.14}
+        strokeWidth={1.5}
+      />
+
+      {/* Optional handwritten caption inside the bottom Polaroid lip */}
+      {caption ? (
+        <text
+          x={0}
+          y={hh - Math.max(8, polaroidLipPx * 0.65)}
+          textAnchor="middle"
+          fontSize={Math.max(13, Math.round(borderPx * 0.95))}
+          fontWeight={700}
+          letterSpacing="0.06em"
+          fill={captionColor}
+          opacity={0.86}
+        >
+          {caption}
+        </text>
+      ) : null}
+    </g>
+  );
+};
+
+/* ============================================================================
+ * 5. WORLD-SPACE HAND-DRAWN MARKER CALLOUT (STROKE-DASHOFFSET DRAW-ON)
+ * ============================================================================ */
+
+/**
+ * Generates an organic hand-drawn imperfect marker ellipse/circle path with
+ * subtle wobble and slight felt-tip overlap tail.
+ */
+export const buildImperfectCirclePath = (
+  cx: number,
+  cy: number,
+  rx: number,
+  ry: number,
+  seed = 1,
+  wobble = 0.065
+): string => {
+  const steps = 28;
+  const startAngle = -0.35;
+  const totalSweep = Math.PI * 2 + 0.28; // slight authentic marker loop overlap
+  const pts: Array<{ x: number; y: number }> = [];
+
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const angle = startAngle + totalSweep * t;
+    const radialJitter =
+      1 +
+      Math.sin(angle * 2 + seed * 1.9) * wobble * 0.55 +
+      hashSigned(seed, i) * wobble * 0.65;
+    pts.push({
+      x: cx + Math.cos(angle) * rx * radialJitter,
+      y: cy + Math.sin(angle) * ry * radialJitter,
+    });
+  }
+
+  let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+  for (let i = 1; i < pts.length; i++) {
+    const prev = pts[i - 1];
+    const curr = pts[i];
+    const mx = (prev.x + curr.x) * 0.5;
+    const my = (prev.y + curr.y) * 0.5;
+    d += ` Q ${prev.x.toFixed(1)} ${prev.y.toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)}`;
+  }
+  const end = pts[pts.length - 1];
+  d += ` L ${end.x.toFixed(1)} ${end.y.toFixed(1)}`;
+  return d;
+};
+
+export interface MarkerArrowPaths {
+  shaft: string;
+  head: string;
+  shaftLength: number;
+  headLength: number;
+}
+
+/**
+ * Generates an organic curved hand-drawn marker arrow + arrowhead wings along
+ * with deterministic arc-length estimates for `stroke-dashoffset` draw-on.
+ */
+export const buildCurvedMarkerArrowPath = (
+  fromX: number,
+  fromY: number,
+  toX: number,
+  toY: number,
+  curveOffset = 38,
+  headSize = 22
+): MarkerArrowPaths => {
+  const dx = toX - fromX;
+  const dy = toY - fromY;
+  const chord = Math.max(1, Math.hypot(dx, dy));
+  const nx = -dy / chord;
+  const ny = dx / chord;
+
+  const ctrlX = (fromX + toX) * 0.5 + nx * curveOffset;
+  const ctrlY = (fromY + toY) * 0.5 + ny * curveOffset;
+
+  // Tangent at end of quadratic bezier points along (to - ctrl).
+  const tx = toX - ctrlX;
+  const ty = toY - ctrlY;
+  const tangentLen = Math.max(1, Math.hypot(tx, ty));
+  const ux = tx / tangentLen;
+  const uy = ty / tangentLen;
+  const px = -uy;
+  const py = ux;
+
+  const wing1X = toX - ux * headSize + px * (headSize * 0.56);
+  const wing1Y = toY - uy * headSize + py * (headSize * 0.56);
+  const wing2X = toX - ux * headSize - px * (headSize * 0.56);
+  const wing2Y = toY - uy * headSize - py * (headSize * 0.56);
+
+  // Sample quadratic curve at 12 segments for accurate deterministic arc length.
+  let shaftLength = 0;
+  let prevX = fromX;
+  let prevY = fromY;
+  const samples = 12;
+  for (let i = 1; i <= samples; i++) {
+    const t = i / samples;
+    const inv = 1 - t;
+    const sx = inv * inv * fromX + 2 * inv * t * ctrlX + t * t * toX;
+    const sy = inv * inv * fromY + 2 * inv * t * ctrlY + t * t * toY;
+    shaftLength += Math.hypot(sx - prevX, sy - prevY);
+    prevX = sx;
+    prevY = sy;
+  }
+
+  const headLength =
+    Math.hypot(toX - wing1X, toY - wing1Y) + Math.hypot(toX - wing2X, toY - wing2Y);
+
+  return {
+    shaft: `M ${fromX.toFixed(1)} ${fromY.toFixed(1)} Q ${ctrlX.toFixed(1)} ${ctrlY.toFixed(1)} ${toX.toFixed(1)} ${toY.toFixed(1)}`,
+    head: `M ${wing1X.toFixed(1)} ${wing1Y.toFixed(1)} L ${toX.toFixed(1)} ${toY.toFixed(1)} L ${wing2X.toFixed(1)} ${wing2Y.toFixed(1)}`,
+    shaftLength: Number((shaftLength + 12).toFixed(1)),
+    headLength: Number((headLength + 8).toFixed(1)),
+  };
+};
+
+export interface MarkerCircleTarget {
+  cx: number;
+  cy: number;
+  rx: number;
+  ry?: number;
+  wobble?: number;
+}
+
+export interface MarkerArrowTarget {
+  fromX: number;
+  fromY: number;
+  toX: number;
+  toY: number;
+  curveOffset?: number;
+  headSize?: number;
+}
+
+export interface DrawOnMarkerCalloutProps {
+  frame: number;
+  startFrame: number;
+  drawDurationFrames?: number;
+  circle?: MarkerCircleTarget;
+  arrow?: MarkerArrowTarget;
+  color?: string;
+  strokeWidth?: number;
+  /** Optional dark-warm outline backing for crisp legibility over bright paper stock. */
+  backingColor?: string;
+  seed?: number;
+}
+
+/**
+ * World-space animated hand-drawn marker circle and curved arrow using
+ * `stroke-dashoffset` draw-on synced directly to the active SVG camera plane.
+ */
+export const DrawOnMarkerCallout: React.FC<DrawOnMarkerCalloutProps> = ({
+  frame,
+  startFrame,
+  drawDurationFrames = 18,
+  circle,
+  arrow,
+  color = "#E5B94C",
+  strokeWidth = 7.5,
+  backingColor = "#241726",
+  seed = 7,
+}) => {
+  const dur = Math.max(4, drawDurationFrames);
+  const rawT = clamp((frame - startFrame) / dur, 0, 1);
+  if (rawT <= 0.002) return null;
+
+  const eased = AE_CAMERA_EASINGS.aeSmoothGlide(rawT);
+  const circleProg = arrow && circle ? clamp(eased / 0.62, 0, 1) : eased;
+  const shaftProg = arrow && circle ? clamp((eased - 0.36) / 0.44, 0, 1) : clamp(eased / 0.78, 0, 1);
+  const headProg = arrow && circle ? clamp((eased - 0.76) / 0.24, 0, 1) : clamp((eased - 0.7) / 0.3, 0, 1);
+
+  const circleData = circle
+    ? {
+        d: buildImperfectCirclePath(
+          circle.cx,
+          circle.cy,
+          circle.rx,
+          circle.ry ?? circle.rx,
+          seed,
+          circle.wobble ?? 0.065
+        ),
+        len: Number((Math.PI * (circle.rx + (circle.ry ?? circle.rx)) * 1.25 + 24).toFixed(1)),
+      }
+    : null;
+
+  const arrowData = arrow
+    ? buildCurvedMarkerArrowPath(
+        arrow.fromX,
+        arrow.fromY,
+        arrow.toX,
+        arrow.toY,
+        arrow.curveOffset ?? 38,
+        arrow.headSize ?? 22
+      )
+    : null;
+
+  return (
+    <g fill="none" strokeLinecap="round" strokeLinejoin="round" pointerEvents="none">
+      {circleData && circleProg > 0.01 ? (
+        <>
+          <path
+            d={circleData.d}
+            stroke={backingColor}
+            strokeWidth={strokeWidth + 4}
+            strokeOpacity={0.32}
+            strokeDasharray={circleData.len}
+            strokeDashoffset={circleData.len * (1 - circleProg)}
+          />
+          <path
+            d={circleData.d}
+            stroke={color}
+            strokeWidth={strokeWidth}
+            strokeDasharray={circleData.len}
+            strokeDashoffset={circleData.len * (1 - circleProg)}
+          />
+        </>
+      ) : null}
+
+      {arrowData && shaftProg > 0.01 ? (
+        <>
+          <path
+            d={arrowData.shaft}
+            stroke={backingColor}
+            strokeWidth={strokeWidth + 4}
+            strokeOpacity={0.32}
+            strokeDasharray={arrowData.shaftLength}
+            strokeDashoffset={arrowData.shaftLength * (1 - shaftProg)}
+          />
+          <path
+            d={arrowData.shaft}
+            stroke={color}
+            strokeWidth={strokeWidth}
+            strokeDasharray={arrowData.shaftLength}
+            strokeDashoffset={arrowData.shaftLength * (1 - shaftProg)}
+          />
+        </>
+      ) : null}
+
+      {arrowData && headProg > 0.01 ? (
+        <>
+          <path
+            d={arrowData.head}
+            stroke={backingColor}
+            strokeWidth={strokeWidth + 4}
+            strokeOpacity={0.32}
+            strokeDasharray={arrowData.headLength}
+            strokeDashoffset={arrowData.headLength * (1 - headProg)}
+          />
+          <path
+            d={arrowData.head}
+            stroke={color}
+            strokeWidth={strokeWidth}
+            strokeDasharray={arrowData.headLength}
+            strokeDashoffset={arrowData.headLength * (1 - headProg)}
+          />
+        </>
+      ) : null}
+    </g>
+  );
+};
+
+/* ============================================================================
+ * 6. TACTILE MARIONETTE SPLIT-PIN BRAD JOINT DETAIL
+ * ============================================================================ */
+
+export type SplitPinVariant = "brass" | "pewter" | "copper" | "ivory";
+
+const SPLIT_PIN_COLORS: Readonly<
+  Record<SplitPinVariant, { rim: string; light: string; mid: string; dark: string }>
+> = {
+  brass: { rim: "#2B2014", light: "#F2DFA0", mid: "#C6A052", dark: "#7D5E24" },
+  pewter: { rim: "#1F2224", light: "#E0E4E6", mid: "#9AA2A7", dark: "#565D62" },
+  copper: { rim: "#2A1812", light: "#EBB89D", mid: "#B97352", dark: "#6D3B26" },
+  ivory: { rim: "#3B3227", light: "#F8F3E8", mid: "#DFD4BD", dark: "#A99B81" },
+};
+
+export interface SplitPinJointProps {
+  cx: number;
+  cy: number;
+  radius?: number;
+  variant?: SplitPinVariant;
+  showSlot?: boolean;
+  rotationDeg?: number;
+  opacity?: number;
+}
+
+/**
+ * Subtle metallic split-pin brad fastener for optional tactile marionette
+ * joints on puppet shoulders, elbows, hips, and knees.
+ */
+export const SplitPinJoint: React.FC<SplitPinJointProps> = ({
+  cx,
+  cy,
+  radius = 4.8,
+  variant = "brass",
+  showSlot = false,
+  rotationDeg = -22,
+  opacity = 0.94,
+}) => {
+  const uid = sanitizeSvgId(useId());
+  const gradId = `sp-grad-${uid}`;
+  const palette = SPLIT_PIN_COLORS[variant];
+  const r = Math.max(2, radius);
+
+  return (
+    <g
+      transform={`translate(${cx.toFixed(1)} ${cy.toFixed(1)}) rotate(${rotationDeg.toFixed(1)})`}
+      opacity={opacity}
+      pointerEvents="none"
+    >
+      <defs>
+        <radialGradient id={gradId} cx="35%" cy="32%" r="72%">
+          <stop offset="0%" stopColor={palette.light} />
+          <stop offset="52%" stopColor={palette.mid} />
+          <stop offset="100%" stopColor={palette.dark} />
+        </radialGradient>
+      </defs>
+      <circle cx={0} cy={0.9} r={r + 1.2} fill={palette.rim} opacity={0.48} />
+      <circle
+        cx={0}
+        cy={0}
+        r={r}
+        fill={`url(#${gradId})`}
+        stroke={palette.rim}
+        strokeWidth={Math.max(1.1, r * 0.24)}
+      />
+      {showSlot ? (
+        <line
+          x1={-r * 0.62}
+          y1={0}
+          x2={r * 0.62}
+          y2={0}
+          stroke={palette.rim}
+          strokeWidth={Math.max(0.9, r * 0.18)}
+          strokeLinecap="round"
+          opacity={0.62}
+        />
+      ) : null}
+      <path
+        d={`M ${(-r * 0.45).toFixed(1)} ${(-r * 0.22).toFixed(1)} A ${(r * 0.52).toFixed(1)} ${(r * 0.52).toFixed(1)} 0 0 1 ${(r * 0.18).toFixed(1)} ${(-r * 0.48).toFixed(1)}`}
+        fill="none"
+        stroke="#FFFFFF"
+        strokeWidth={Math.max(0.9, r * 0.2)}
+        strokeLinecap="round"
+        opacity={0.68}
+      />
+    </g>
+  );
+};
