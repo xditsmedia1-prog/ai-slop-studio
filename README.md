@@ -9,13 +9,54 @@ Full project inventory, asset hashes, and composition paths live in [REPO_MAP.md
 ---
 
 ## Table of Contents
-1. [5 Style Windows & 35 Compositions](#5-style-windows--35-compositions)
-2. [Canonical File & Asset Locations](#canonical-file--asset-locations)
-3. [Complete Step-by-Step Installation Guide](#complete-step-by-step-installation-guide)
-4. [React Multi-Window Workbench (`studio_server.py`)](#react-multi-window-workbench-studio_serverpy)
-5. [Rendering & CLI Workflows](#rendering--cli-workflows)
-6. [Skills & Subagents Cluster Reference](#skills--subagents-cluster-reference)
-7. [`pipeline_config.json` & Troubleshooting](#pipeline_configjson--troubleshooting)
+1. [Showcase & Reference Outputs](#showcase--reference-outputs)
+2. [5 Style Windows & 35 Compositions](#5-style-windows--35-compositions)
+3. [Canonical File & Asset Locations](#canonical-file--asset-locations)
+4. [Complete Step-by-Step Installation Guide](#complete-step-by-step-installation-guide)
+5. [React Multi-Window Workbench (`studio_server.py`)](#react-multi-window-workbench-studio_serverpy)
+6. [Rendering & CLI Workflows](#rendering--cli-workflows)
+7. [Skills & Subagents Cluster Reference](#skills--subagents-cluster-reference)
+8. [`pipeline_config.json` & Troubleshooting](#pipeline_configjson--troubleshooting)
+
+---
+
+## Showcase & Reference Outputs
+
+Every frame below is **100% pure-code SVG + TypeScript/Remotion** (zero external PNG/JPG artwork, zero AI stock backgrounds), rendered directly from this repository.
+
+> **Reference Videos:** Full `.mp4` masters are kept local and ignored by git to stay under GitHub's file-size limits. Use the **Render Command** column below to reproduce any video locally, or drop your published YouTube / Reels URLs into the table.
+
+### 1. Refined Comic-Noir v3.0 — `16:9` Video Essay (`DoomsdayExplainedEssay`)
+
+![Avengers: Doomsday Explained — God Emperor Thumbnail](docs/showcase/doomsday_explained_thumb_16x9.jpg)
+
+![Avengers: Doomsday Explained — 24-Frame Contact Sheet](docs/showcase/doomsday_explained_sheet.jpg)
+
+### 2. Refined Comic-Noir v3.0 — `9:16` Vertical Shorts (`TobeyPart2VerticalShort` & `SpiderMan1127VerticalShort`)
+
+| `TobeyPart2VerticalShort` (16:9 Cover) | `SpiderMan1127VerticalShort` (16:9 Cover) |
+|---|---|
+| ![Tobey Part 2 16:9 Thumbnail](docs/showcase/tobey_part2_thumb_16x9.jpg) | ![Spider-Man Earth-1127 16:9 Thumbnail](docs/showcase/spiderman_1127_thumb_16x9.jpg) |
+
+| `TobeyPart2CoverVertical` (`9:16` IG Safe Crop) | `TobeyPart2VerticalShort` 4×2 Contact Sheet |
+|---|---|
+| <img src="docs/showcase/tobey_part2_cover_9x16.jpg" width="240" alt="Tobey Part 2 9:16 Cover" /> | ![Tobey Part 2 4x2 Contact Sheet](docs/showcase/tobey_part2_sheet.jpg) |
+
+### 3. Flat-Vector Puppet Studio — `9:16` Shorts (`BlackHoleVerticalShort` & `BattleworldVerticalShort`)
+
+| `BlackHoleVerticalShort` (`16:9` Cover) | `BattleworldVerticalShort` (`9:16` Cover) |
+|---|---|
+| ![Black Hole Short Thumbnail](docs/showcase/black_hole_thumb_16x9.jpg) | <img src="docs/showcase/battleworld_cover_9x16.jpg" width="240" alt="Battleworld 9:16 Cover" /> |
+
+### Reference Video Catalog
+
+| Composition ID | Style Track | Aspect & Target | Sample Render Command |
+|---|---|---|---|
+| `DoomsdayExplainedEssay` | Refined Comic-Noir v3.0 | `16:9` (`1920x1080 @ 30fps`) · Essay | `npx remotion render src/index.ts DoomsdayExplainedEssay ../output/doomsday_explained/doomsday_explained_master.mp4 --codec=h264 --concurrency=4` |
+| `TobeyPart2VerticalShort` | Refined Comic-Noir v3.0 | `9:16` (`1080x1920 @ 30fps`) · `47.5s` Short | `npx remotion render src/index.ts TobeyPart2VerticalShort ../output/tobey_part2_short/tobey_part2_short_master.mp4 --codec=h264 --concurrency=4` |
+| `SpiderMan1127VerticalShort` | Refined Comic-Noir v3.0 | `9:16` (`1080x1920 @ 30fps`) · Short + CTA | `npx remotion render src/index.ts SpiderMan1127VerticalShort ../output/spiderman_1127_short/spiderman_1127_short_master.mp4 --codec=h264 --concurrency=4` |
+| `BlackHoleVerticalShort` | Flat-Vector Puppet Studio | `9:16` (`1080x1920 @ 30fps`) · `54.1s` Short | `npx remotion render src/index.ts BlackHoleVerticalShort ../output/black_hole_short/black_hole_vertical_short_master.mp4 --codec=h264 --concurrency=4` |
+| `BattleworldVerticalShort` | Flat-Vector Puppet Studio | `9:16` (`1080x1920 @ 30fps`) · `50.6s` Short | `npx remotion render src/index.ts BattleworldVerticalShort ../output/battleworld_short/battleworld_vertical_short_master.mp4 --codec=h264 --concurrency=4` |
 
 ---
 
