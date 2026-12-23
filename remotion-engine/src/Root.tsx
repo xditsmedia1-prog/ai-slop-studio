@@ -139,6 +139,17 @@ import {
   SpiderMan1127CoverVertical,
   SpiderMan1127Thumb16x9,
 } from "./compositions/spiderman1127Short/SpiderMan1127Thumb";
+import {
+  TobeyPart2VerticalShort,
+  TOBEY_PART2_DEFAULT_PROPS,
+  calculateTobeyPart2Metadata,
+  tobeyPart2VerticalShortSchema,
+} from "./compositions/tobeyPart2Short/TobeyPart2VerticalShort";
+import { TOBEY_PART2_TOTAL_FRAMES } from "./compositions/tobeyPart2Short/timelineData";
+import {
+  TobeyPart2CoverVertical,
+  TobeyPart2Thumb16x9,
+} from "./compositions/tobeyPart2Short/TobeyPart2Thumb";
 import React from "react";
 import { Composition } from "remotion";
 import { MasterTalkingHead } from "./compositions/MasterTalkingHead";
@@ -674,6 +685,33 @@ export const Root: React.FC = () => (
       <Composition
         id="SpiderMan1127Thumb16x9"
         component={SpiderMan1127Thumb16x9}
+        width={1920}
+        height={1080}
+        fps={30}
+        durationInFrames={1}
+      />
+      <Composition
+        id="TobeyPart2VerticalShort"
+        component={TobeyPart2VerticalShort}
+        schema={tobeyPart2VerticalShortSchema}
+        width={1080}
+        height={1920}
+        fps={30}
+        durationInFrames={TOBEY_PART2_TOTAL_FRAMES}
+        defaultProps={TOBEY_PART2_DEFAULT_PROPS}
+        calculateMetadata={calculateTobeyPart2Metadata}
+      />
+      <Composition
+        id="TobeyPart2CoverVertical"
+        component={TobeyPart2CoverVertical}
+        width={1080}
+        height={1920}
+        fps={30}
+        durationInFrames={1}
+      />
+      <Composition
+        id="TobeyPart2Thumb16x9"
+        component={TobeyPart2Thumb16x9}
         width={1920}
         height={1080}
         fps={30}
