@@ -555,3 +555,517 @@ export const isBlinking = (frame: number, seed: number): boolean => {
   const phase = ((Math.floor(frame) + offset) % period + period) % period;
   return phase >= period - 3;
 };
+
+/* ============================================================================
+ * v2.0 EXPRESSIVE ACTING POSES, FACE EXPRESSIONS & EMOTION POP SPRING
+ * (Additive & strictly backward-compatible with v1.x exports above.)
+ * ============================================================================ */
+
+export type ActingPose =
+  | "idle"
+  | "scratch_head"
+  | "hand_on_heart"
+  | "pleading_reach"
+  | "slumped_sad"
+  | "hands_on_hips"
+  | "cheerful_hug"
+  | "web_pull_lean"
+  | "scheming_reach";
+
+export type FaceExpression =
+  | "neutral"
+  | "curious"
+  | "worried"
+  | "sad_closed"
+  | "happy_squint"
+  | "shocked_o"
+  | "proud_smile"
+  | "scheming";
+
+export type ActingHandPose = "mitten" | "point" | "fist" | "grip";
+
+export interface ActingPoseSpec {
+  id: ActingPose;
+  torsoTiltDeg: number;
+  torsoDropY: number;
+  shoulderSlopeDeg: number;
+  headTiltDeg: number;
+  headOffsetY: number;
+  /** Target hand coordinates relative to character shoulder-center origin `(0, 0)`. */
+  leftHandTarget: { x: number; y: number };
+  rightHandTarget: { x: number; y: number };
+  leftHandPose: ActingHandPose;
+  rightHandPose: ActingHandPose;
+  leftBendDir: 1 | -1;
+  rightBendDir: 1 | -1;
+  breathingAmp: number;
+}
+
+export const ACTING_POSE_PRESETS: Readonly<Record<ActingPose, ActingPoseSpec>> = {
+  idle: {
+    id: "idle",
+    torsoTiltDeg: 0,
+    torsoDropY: 0,
+    shoulderSlopeDeg: 0,
+    headTiltDeg: 0,
+    headOffsetY: 0,
+    leftHandTarget: { x: -64, y: 112 },
+    rightHandTarget: { x: 64, y: 112 },
+    leftHandPose: "mitten",
+    rightHandPose: "mitten",
+    leftBendDir: -1,
+    rightBendDir: 1,
+    breathingAmp: 0.015,
+  },
+  scratch_head: {
+    id: "scratch_head",
+    torsoTiltDeg: -3.5,
+    torsoDropY: 2,
+    shoulderSlopeDeg: -4,
+    headTiltDeg: -8.5,
+    headOffsetY: 2,
+    leftHandTarget: { x: -66, y: 108 },
+    rightHandTarget: { x: 46, y: -96 },
+    leftHandPose: "mitten",
+    rightHandPose: "point",
+    leftBendDir: -1,
+    rightBendDir: 1,
+    breathingAmp: 0.018,
+  },
+  hand_on_heart: {
+    id: "hand_on_heart",
+    torsoTiltDeg: 2,
+    torsoDropY: 1,
+    shoulderSlopeDeg: 2.5,
+    headTiltDeg: 5,
+    headOffsetY: 2,
+    leftHandTarget: { x: -60, y: 110 },
+    rightHandTarget: { x: -8, y: 34 },
+    leftHandPose: "mitten",
+    rightHandPose: "mitten",
+    leftBendDir: -1,
+    rightBendDir: 1,
+    breathingAmp: 0.02,
+  },
+  pleading_reach: {
+    id: "pleading_reach",
+    torsoTiltDeg: 6.5,
+    torsoDropY: 4,
+    shoulderSlopeDeg: -2,
+    headTiltDeg: -4,
+    headOffsetY: 0,
+    leftHandTarget: { x: -72, y: 92 },
+    rightHandTarget: { x: 118, y: 26 },
+    leftHandPose: "mitten",
+    rightHandPose: "point",
+    leftBendDir: -1,
+    rightBendDir: 1,
+    breathingAmp: 0.022,
+  },
+  slumped_sad: {
+    id: "slumped_sad",
+    torsoTiltDeg: 8.5,
+    torsoDropY: 14,
+    shoulderSlopeDeg: 9,
+    headTiltDeg: 13,
+    headOffsetY: 11,
+    leftHandTarget: { x: -46, y: 126 },
+    rightHandTarget: { x: 46, y: 126 },
+    leftHandPose: "mitten",
+    rightHandPose: "mitten",
+    leftBendDir: -1,
+    rightBendDir: 1,
+    breathingAmp: 0.012,
+  },
+  hands_on_hips: {
+    id: "hands_on_hips",
+    torsoTiltDeg: -2,
+    torsoDropY: -3,
+    shoulderSlopeDeg: -3,
+    headTiltDeg: -3,
+    headOffsetY: -2,
+    leftHandTarget: { x: -50, y: 86 },
+    rightHandTarget: { x: 50, y: 86 },
+    leftHandPose: "fist",
+    rightHandPose: "fist",
+    leftBendDir: 1,
+    rightBendDir: -1,
+    breathingAmp: 0.018,
+  },
+  cheerful_hug: {
+    id: "cheerful_hug",
+    torsoTiltDeg: -2.5,
+    torsoDropY: -4,
+    shoulderSlopeDeg: -2,
+    headTiltDeg: 4,
+    headOffsetY: -3,
+    leftHandTarget: { x: -96, y: 42 },
+    rightHandTarget: { x: 96, y: 42 },
+    leftHandPose: "mitten",
+    rightHandPose: "mitten",
+    leftBendDir: -1,
+    rightBendDir: 1,
+    breathingAmp: 0.022,
+  },
+  web_pull_lean: {
+    id: "web_pull_lean",
+    torsoTiltDeg: -11,
+    torsoDropY: 6,
+    shoulderSlopeDeg: -6,
+    headTiltDeg: 7.5,
+    headOffsetY: 2,
+    leftHandTarget: { x: 92, y: 24 },
+    rightHandTarget: { x: 118, y: -20 },
+    leftHandPose: "grip",
+    rightHandPose: "grip",
+    leftBendDir: -1,
+    rightBendDir: 1,
+    breathingAmp: 0.024,
+  },
+  scheming_reach: {
+    id: "scheming_reach",
+    torsoTiltDeg: 5,
+    torsoDropY: 3,
+    shoulderSlopeDeg: -5,
+    headTiltDeg: -6,
+    headOffsetY: 4,
+    leftHandTarget: { x: -64, y: 66 },
+    rightHandTarget: { x: 108, y: 12 },
+    leftHandPose: "fist",
+    rightHandPose: "grip",
+    leftBendDir: -1,
+    rightBendDir: 1,
+    breathingAmp: 0.014,
+  },
+};
+
+/**
+ * Returns the acting pose kinematics for a puppet rig. Optionally mirrors the
+ * pose horizontally (`facing: "left"`) and layers subtle living secondary sway
+ * when `frame` is passed.
+ */
+export const getActingPoseSpec = (
+  pose: ActingPose,
+  opts?: { frame?: number; seed?: number; facing?: "left" | "right" }
+): ActingPoseSpec => {
+  const base = ACTING_POSE_PRESETS[pose];
+  const f = opts?.frame;
+  const seed = opts?.seed ?? 1;
+  const mirror = opts?.facing === "left" ? -1 : 1;
+
+  const sway = f === undefined ? 0 : Math.sin(f * 0.06 + seed * 1.13);
+  const scratchWiggle =
+    pose === "scratch_head" && f !== undefined ? Math.sin(f * 0.34 + seed) * 5.5 : 0;
+  const reachPulse =
+    (pose === "pleading_reach" || pose === "scheming_reach" || pose === "web_pull_lean") &&
+    f !== undefined
+      ? Math.sin(f * 0.14 + seed) * 4.0
+      : 0;
+
+  return {
+    ...base,
+    torsoTiltDeg: Number((base.torsoTiltDeg * mirror + sway * 0.85).toFixed(2)),
+    headTiltDeg: Number((base.headTiltDeg * mirror + sway * 1.4).toFixed(2)),
+    leftHandTarget: {
+      x: Number((base.leftHandTarget.x * mirror).toFixed(1)),
+      y: Number((base.leftHandTarget.y + sway * 2.2).toFixed(1)),
+    },
+    rightHandTarget: {
+      x: Number(((base.rightHandTarget.x + reachPulse) * mirror).toFixed(1)),
+      y: Number((base.rightHandTarget.y + scratchWiggle - sway * 1.8).toFixed(1)),
+    },
+    leftBendDir: (mirror === 1 ? base.leftBendDir : -base.leftBendDir) as 1 | -1,
+    rightBendDir: (mirror === 1 ? base.rightBendDir : -base.rightBendDir) as 1 | -1,
+  };
+};
+
+export interface FaceExpressionSpec {
+  id: FaceExpression;
+  browExpression: BrowExpression;
+  leftBrowTiltDeg: number;
+  rightBrowTiltDeg: number;
+  browLiftY: number;
+  eyeOpenScale: number;
+  upperLidSquint: number;
+  lowerLidSquint: number;
+  pupilScale: number;
+  cheekBlushOpacity: number;
+  mouth: CartoonMouthSpec;
+  sweatDropSuggested: boolean;
+}
+
+const FACE_EXPRESSION_CONFIG: Readonly<
+  Record<
+    FaceExpression,
+    {
+      browExpression: BrowExpression;
+      leftBrowTiltDeg: number;
+      rightBrowTiltDeg: number;
+      browLiftY: number;
+      eyeOpenScale: number;
+      upperLidSquint: number;
+      lowerLidSquint: number;
+      pupilScale: number;
+      cheekBlushOpacity: number;
+      sweatDropSuggested: boolean;
+    }
+  >
+> = {
+  neutral: {
+    browExpression: "neutral",
+    leftBrowTiltDeg: 0,
+    rightBrowTiltDeg: 0,
+    browLiftY: 0,
+    eyeOpenScale: 1.0,
+    upperLidSquint: 0.0,
+    lowerLidSquint: 0.0,
+    pupilScale: 1.0,
+    cheekBlushOpacity: 0.14,
+    sweatDropSuggested: false,
+  },
+  curious: {
+    browExpression: "confident",
+    leftBrowTiltDeg: -8,
+    rightBrowTiltDeg: 4,
+    browLiftY: -4,
+    eyeOpenScale: 1.06,
+    upperLidSquint: 0.0,
+    lowerLidSquint: 0.08,
+    pupilScale: 1.04,
+    cheekBlushOpacity: 0.16,
+    sweatDropSuggested: false,
+  },
+  worried: {
+    browExpression: "worried",
+    leftBrowTiltDeg: -16,
+    rightBrowTiltDeg: 16,
+    browLiftY: -3,
+    eyeOpenScale: 1.02,
+    upperLidSquint: 0.14,
+    lowerLidSquint: 0.18,
+    pupilScale: 0.72,
+    cheekBlushOpacity: 0.08,
+    sweatDropSuggested: true,
+  },
+  sad_closed: {
+    browExpression: "worried",
+    leftBrowTiltDeg: -18,
+    rightBrowTiltDeg: 18,
+    browLiftY: 3,
+    eyeOpenScale: 0.08,
+    upperLidSquint: 0.92,
+    lowerLidSquint: 0.35,
+    pupilScale: 0.9,
+    cheekBlushOpacity: 0.12,
+    sweatDropSuggested: false,
+  },
+  happy_squint: {
+    browExpression: "confident",
+    leftBrowTiltDeg: -5,
+    rightBrowTiltDeg: 5,
+    browLiftY: -5,
+    eyeOpenScale: 0.22,
+    upperLidSquint: 0.25,
+    lowerLidSquint: 0.75,
+    pupilScale: 1.08,
+    cheekBlushOpacity: 0.42,
+    sweatDropSuggested: false,
+  },
+  shocked_o: {
+    browExpression: "shocked",
+    leftBrowTiltDeg: -10,
+    rightBrowTiltDeg: 10,
+    browLiftY: -10,
+    eyeOpenScale: 1.24,
+    upperLidSquint: 0.0,
+    lowerLidSquint: 0.0,
+    pupilScale: 0.62,
+    cheekBlushOpacity: 0.06,
+    sweatDropSuggested: true,
+  },
+  proud_smile: {
+    browExpression: "confident",
+    leftBrowTiltDeg: -4,
+    rightBrowTiltDeg: -2,
+    browLiftY: -2,
+    eyeOpenScale: 0.86,
+    upperLidSquint: 0.18,
+    lowerLidSquint: 0.26,
+    pupilScale: 1.0,
+    cheekBlushOpacity: 0.3,
+    sweatDropSuggested: false,
+  },
+  scheming: {
+    browExpression: "stern",
+    leftBrowTiltDeg: 15,
+    rightBrowTiltDeg: -15,
+    browLiftY: 4,
+    eyeOpenScale: 0.76,
+    upperLidSquint: 0.42,
+    lowerLidSquint: 0.24,
+    pupilScale: 0.88,
+    cheekBlushOpacity: 0.05,
+    sweatDropSuggested: false,
+  },
+};
+
+/**
+ * Generates an expressive mouth path spec for all 8 v2.0 `FaceExpression` states,
+ * including crisp `shocked_o` oval O-mouth, `sad_closed` droop, `happy_squint`
+ * wide joyful grin, `proud_smile`, and `scheming` smirk, with seamless `talkOpen`.
+ */
+export const buildFaceExpressionMouthSpec = (
+  expression: FaceExpression,
+  opts?: {
+    cx?: number;
+    cy?: number;
+    width?: number;
+    talkOpen?: number;
+  }
+): CartoonMouthSpec => {
+  const cx = opts?.cx ?? 0;
+  const cy = opts?.cy ?? 0;
+  const width = opts?.width ?? 36;
+  const hw = width * 0.5;
+  const talkOpen = clamp(opts?.talkOpen ?? 0, 0, 1);
+
+  if (expression === "shocked_o") {
+    const rx = width * (0.28 + talkOpen * 0.08);
+    const ry = 10.5 + talkOpen * 8.5;
+    const d = [
+      `M ${(cx - rx).toFixed(1)} ${cy.toFixed(1)}`,
+      `A ${rx.toFixed(1)} ${ry.toFixed(1)} 0 1 0 ${(cx + rx).toFixed(1)} ${cy.toFixed(1)}`,
+      `A ${rx.toFixed(1)} ${ry.toFixed(1)} 0 1 0 ${(cx - rx).toFixed(1)} ${cy.toFixed(1)}`,
+      "Z",
+    ].join(" ");
+    const tonguePath = `M ${(cx - rx * 0.55).toFixed(1)} ${(cy + ry * 0.65).toFixed(1)} Q ${cx.toFixed(1)} ${(cy + ry * 0.1).toFixed(1)} ${(cx + rx * 0.55).toFixed(1)} ${(cy + ry * 0.65).toFixed(1)} Z`;
+    return { d, fill: "#591A2B", strokeOnly: false, tonguePath };
+  }
+
+  if (talkOpen > 0.12) {
+    return buildCartoonMouthSpec(FACE_EXPRESSION_CONFIG[expression].browExpression, {
+      cx,
+      cy,
+      width,
+      talkOpen,
+    });
+  }
+
+  switch (expression) {
+    case "curious":
+      return {
+        d: `M ${(cx - hw * 0.55).toFixed(1)} ${(cy + 2.5).toFixed(1)} Q ${(cx + 2).toFixed(1)} ${(cy + 5.2).toFixed(1)} ${(cx + hw * 0.65).toFixed(1)} ${(cy - 2.0).toFixed(1)}`,
+        fill: "none",
+        strokeOnly: true,
+      };
+    case "sad_closed":
+      return {
+        d: `M ${(cx - hw * 0.85).toFixed(1)} ${(cy + 7.5).toFixed(1)} Q ${cx.toFixed(1)} ${(cy - 6.5).toFixed(1)} ${(cx + hw * 0.85).toFixed(1)} ${(cy + 7.5).toFixed(1)}`,
+        fill: "none",
+        strokeOnly: true,
+      };
+    case "happy_squint": {
+      const d = `M ${(cx - hw * 0.98).toFixed(1)} ${(cy - 3.5).toFixed(1)} Q ${cx.toFixed(1)} ${(cy + 16.5).toFixed(1)} ${(cx + hw * 0.98).toFixed(1)} ${(cy - 3.5).toFixed(1)} Q ${cx.toFixed(1)} ${(cy + 1.0).toFixed(1)} ${(cx - hw * 0.98).toFixed(1)} ${(cy - 3.5).toFixed(1)} Z`;
+      const teethPath = `M ${(cx - hw * 0.8).toFixed(1)} ${(cy - 2.2).toFixed(1)} Q ${cx.toFixed(1)} ${(cy + 1.4).toFixed(1)} ${(cx + hw * 0.8).toFixed(1)} ${(cy - 2.2).toFixed(1)} L ${(cx + hw * 0.65).toFixed(1)} ${(cy + 3.2).toFixed(1)} Q ${cx.toFixed(1)} ${(cy + 6.0).toFixed(1)} ${(cx - hw * 0.65).toFixed(1)} ${(cy + 3.2).toFixed(1)} Z`;
+      return { d, fill: "#6B1F33", strokeOnly: false, teethPath };
+    }
+    case "proud_smile":
+      return {
+        d: `M ${(cx - hw * 0.88).toFixed(1)} ${(cy + 1.0).toFixed(1)} Q ${(cx + 2).toFixed(1)} ${(cy + 11.5).toFixed(1)} ${(cx + hw * 0.96).toFixed(1)} ${(cy - 4.5).toFixed(1)}`,
+        fill: "none",
+        strokeOnly: true,
+      };
+    case "scheming": {
+      const d = `M ${(cx - hw * 0.92).toFixed(1)} ${(cy + 2.5).toFixed(1)} Q ${(cx + 1).toFixed(1)} ${(cy + 7.5).toFixed(1)} ${(cx + hw).toFixed(1)} ${(cy - 7.5).toFixed(1)} Q ${(cx + hw * 0.2).toFixed(1)} ${(cy + 1.0).toFixed(1)} ${(cx - hw * 0.92).toFixed(1)} ${(cy + 2.5).toFixed(1)} Z`;
+      return { d, fill: "#FFFDF8", strokeOnly: false };
+    }
+    case "worried":
+    case "neutral":
+    default:
+      return buildCartoonMouthSpec(FACE_EXPRESSION_CONFIG[expression].browExpression, {
+        cx,
+        cy,
+        width,
+        talkOpen: 0,
+      });
+  }
+};
+
+/** Returns complete brow, eyelid, pupil, cheek-blush, and mouth spec for a `FaceExpression`. */
+export const getFaceExpressionSpec = (
+  expression: FaceExpression,
+  opts?: { cx?: number; cy?: number; width?: number; talkOpen?: number }
+): FaceExpressionSpec => {
+  const cfg = FACE_EXPRESSION_CONFIG[expression];
+  return {
+    id: expression,
+    ...cfg,
+    mouth: buildFaceExpressionMouthSpec(expression, opts),
+  };
+};
+
+/** Builds a tapered wedge eyebrow path directly from a v2.0 `FaceExpression`. */
+export const buildExpressiveBrowPath = (
+  side: "left" | "right",
+  expression: FaceExpression,
+  opts?: { cx?: number; cy?: number; width?: number; thickness?: number }
+): string => {
+  const cfg = FACE_EXPRESSION_CONFIG[expression];
+  return buildWedgeBrowPath(side, cfg.browExpression, {
+    cx: opts?.cx,
+    cy: (opts?.cy ?? 0) + cfg.browLiftY,
+    width: opts?.width,
+    thickness: opts?.thickness,
+  });
+};
+
+export interface ExpressionPopScaleResult {
+  scaleX: number;
+  scaleY: number;
+  translateY: number;
+  progress: number;
+  transform: string;
+}
+
+/**
+ * Deterministic micro squash-and-stretch spring pulse fired when a puppet changes
+ * facial expression (`changeFrame`). Volume-preserving (~scaleX * scaleY ≈ 1)
+ * and settles cleanly to `(1, 1, 0)` within `durationFrames`.
+ */
+export const expressionPopScale = (
+  frame: number,
+  changeFrame: number,
+  opts?: { durationFrames?: number; intensity?: number }
+): ExpressionPopScaleResult => {
+  const dur = Math.max(4, opts?.durationFrames ?? 12);
+  const intensity = clamp(opts?.intensity ?? 1, 0, 2);
+  const dt = frame - changeFrame;
+
+  if (dt < 0 || dt >= dur) {
+    return {
+      scaleX: 1,
+      scaleY: 1,
+      translateY: 0,
+      progress: 1,
+      transform: "translate(0, 0) scale(1, 1)",
+    };
+  }
+
+  const t = clamp(dt / dur, 0, 1);
+  // Damped spring pulse: stretches vertically on frame 1–2, rebounds wider, settles cleanly to 1.
+  const envelope = Math.exp(-t * 4.2) * (1 - t);
+  const wave = Math.sin(t * Math.PI * 2.5);
+  const stretch = wave * 0.1 * intensity * envelope;
+
+  const scaleY = Number(clamp(1 + stretch, 0.85, 1.18).toFixed(4));
+  const scaleX = Number(clamp(1 - stretch * 0.9, 0.86, 1.16).toFixed(4));
+  const translateY = Number((-stretch * 28).toFixed(2));
+
+  return {
+    scaleX,
+    scaleY,
+    translateY,
+    progress: Number(t.toFixed(4)),
+    transform: `translate(0, ${translateY}) scale(${scaleX}, ${scaleY})`,
+  };
+};
