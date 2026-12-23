@@ -17,6 +17,8 @@ pipeline/sfx/cinematic/_synth_*.wav
 *.wav
 *.mp3
 *.ogg
+!remotion-engine/public/sfx/*.wav
+!remotion-engine/public/sfx/*.ogg
 *.zip
 assets/part *.mp3
 assets/vo_parts/
