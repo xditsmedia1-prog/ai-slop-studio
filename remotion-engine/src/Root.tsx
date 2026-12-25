@@ -161,6 +161,12 @@ import {
   DoomChessSpiderCoverVertical,
   DoomChessSpiderThumb16x9,
 } from "./compositions/doomChessSpiderShort/DoomChessSpiderThumb";
+import {
+  RoverV22Showcase,
+  ROVER_V22_SHOWCASE_FRAMES,
+  ROVER_V22_SHOWCASE_HEIGHT,
+  ROVER_V22_SHOWCASE_WIDTH,
+} from "./explainer25d/puppets/RoverV22Showcase";
 import React from "react";
 import { Composition } from "remotion";
 import { MasterTalkingHead } from "./compositions/MasterTalkingHead";
@@ -754,6 +760,14 @@ export const Root: React.FC = () => (
         height={1080}
         fps={30}
         durationInFrames={1}
+      />
+      <Composition
+        id="RoverV22Showcase"
+        component={RoverV22Showcase}
+        width={ROVER_V22_SHOWCASE_WIDTH}
+        height={ROVER_V22_SHOWCASE_HEIGHT}
+        fps={30}
+        durationInFrames={ROVER_V22_SHOWCASE_FRAMES}
       />
   </>
 );
