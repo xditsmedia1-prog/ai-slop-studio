@@ -1,10 +1,10 @@
 ---
 name: flat-vector-puppet-studio
-description: Standalone pure-code SVG flat-vector puppet animation style (v2.1.0 — Tactile Pastel Cardstock + AE-Style Virtual Camera + Mandatory 0-3s Hook) for 100% faceless full-screen 9:16 Shorts (1080x1920) and 16:9 YouTube essays (1920x1080) using VirtualCamera25D, PaperCraftPrimitives, puppetCraft.ts, and articulated joint rigs. Completely separate from dark comic cinematic-motion-bg, AI-keyframe rover-hybrid-25d, and agency talking-head daily-reel-pipeline.
-version: 2.1.0
+description: Standalone pure-code SVG flat-vector puppet animation style (v2.2.0 — Rover Explains Performance, Micro-Acting, Gesture & Visual Gag Engine + Tactile Pastel Cardstock + AE-Style Virtual Camera + Mandatory 0-3s Hook) for 100% faceless full-screen 9:16 Shorts (1080x1920) and 16:9 YouTube essays (1920x1080) using puppetActing.ts, PuppetGestures.tsx, RoverGagPrimitives.tsx, VirtualCamera25D, PaperCraftPrimitives, puppetCraft.ts, and articulated joint rigs. Completely separate from dark comic cinematic-motion-bg, AI-keyframe rover-hybrid-25d, and agency talking-head daily-reel-pipeline.
+version: 2.2.0
 ---
 
-# Flat-Vector Puppet Studio Skill (v2.1.0)
+# Flat-Vector Puppet Studio Skill (v2.2.0)
 
 Use this skill when producing **100% faceless, full-screen, pure-code SVG flat-vector puppet animations** (mythology explainers, lore theories, character-driven narrative Shorts & long-form YouTube episodes) with **tactile pastel paper-cut depth** and **After Effects–smooth virtual camera choreography** inside `anti-slop-studio/`.
 
@@ -77,7 +77,39 @@ Achieve authentic construction-paper / felt-stock stop-motion charm in 100% pure
 - **Emotion Change Pop (`expressionPopScale`):** Volume-preserving deterministic squash-and-stretch spring pulse fired on emotion change frames so puppets feel genuinely animated instead of snapping rigidly between faces.
 - **Legacy Camera & Timing (Preserved for v1.x Compositions):** `computeShotCamera`, `popOvershoot` (`0.72 -> 1.12 -> 0.96 -> 1.0`), and `isBlinking(frame, seed)` (3-frame staggered blinks every `~97–119` frames).
 
-### D. Existing Support Modules (Preserved & Reusable)
+### D. Rover Explains Performance, Micro-Acting, Gesture & Visual Gag Engine (v2.2.0)
+Elevate flat-vector puppet scenes from posed slides into full Rover Explains dry-wit character performance — **100% pure-code SVG + deterministic math**, strictly zero external images, zero `Math.random()`, zero CSS `@keyframes`, and zero Track 1 Noir imports:
+
+1. **Mid-Sentence Micro-Acting & Comedic Timing (`puppetActing.ts`):**
+   - **Types:** `ActingExpression` (`"neutral" | "smug" | "worried" | "stern" | "confident" | "shocked" | "deadpan" | "suspicious"`), `GestureType`, `ActingCue`, `ActingExpressionPreset`, `ResolvedActingState`, `ComedicBeatPushMode` (`"awkwardCreep" | "punchlineSnap"`), `ComedicBeatPushResult`.
+   - **Exports:** `ACTING_EXPRESSION_PRESETS`, `resolveActingState(frame, cues, seed)`, `computeComedicBeatPush(frame, triggerFrame, durationFrames, mode)`, `dampedSpringProgress(t)`, `isContrastingExpressionFlip(from, to)`, `mapActingToBrowExpression(expr)`, `mapActingToFaceExpression(expr)`.
+   - **Behavior:**
+     - `resolveActingState` smoothly interpolates mid-sentence `ActingCue` transitions with damped spring overshoot/settle so puppets react on the **exact punchline word** without requiring a hard cut.
+     - Automatically injects a **3-frame blink bridge** (`blinkBridgeActive`) on abrupt contrasting expression flips (e.g., `smug -> shocked`, `confident -> worried`, `shocked -> deadpan`).
+     - Layers organic speech-accented head-bob anticipation, shoulder settle, and subtle breathing (`seed`-offset deterministic harmonics).
+     - `deadpanFreeze: true` freezes torso breathing, head-bob, shoulder settle, and hand micro-motion (`handMotionScale: 0`) completely while keeping a slow comedic eye-dart (`gazeX`/`gazeY`) and one delayed 3-frame blink alive.
+   - **Camera Beat Pushes:** `computeComedicBeatPush` pairs directly with `<VirtualCamera25D>` (`zoom: baseZoom * push.scale`):
+     - `"awkwardCreep"`: smooth monotonic zoom `1.0 -> 1.09` across deadpan silence holds (pair with `bgmEnabled: false` clean silence beats).
+     - `"punchlineSnap"`: fast 5-frame monotonic pop `1.0 -> 1.13` with smooth damped settle resting at `1.07` (strictly `>= 1.0`).
+
+2. **Expressive Tapered Hand & Articulated Arm Library (`PuppetGestures.tsx`):**
+   - **10 Distinct Sculpted Hand Poses (`GestureType`):** `"point" | "palmUpShrug" | "airQuotes" | "fingerWag" | "chinRub" | "facepalm" | "thumbsUpClear" | "propGrip" | "openExplain" | "dramaticStop"`.
+   - **Exports:** `PuppetHandGesture`, `ArticulatedGestureArm`, `applyThumbsUpFaceClearance`, re-exported `GestureType`.
+   - **Craft Rules:** Tapered Bezier fingers, thumb creases, knuckle arcs, layered shirt cuffs, `WARM_INK = "#241726"` (`~1.98x` heavier bottom-right shadow ink), two-layer cardstock cel gradients, and deterministic gesture micro-motion (double-bob `airQuotes`, sinusoidal `fingerWag`, scaled by `handMotionScale`). `ArticulatedGestureArm` welds `shoulder -> tapered upper arm -> seamless rounded elbow -> tapered forearm -> cuff -> PuppetHandGesture` with zero elbow gaps, optional `SplitPinJoint` brads, pose target interpolation, and automatic `applyThumbsUpFaceClearance` guarding cheeks, eyes, and ears.
+
+3. **Paper-Cut Deadpan Visual Gag & Cutaway Kit (`RoverGagPrimitives.tsx`):**
+   - **Exports:** `StickyNoteGag`, `RedPenCrossoutGag`, `MiniWhiteboardGag`, `DeadpanReactionCallout`, `AwkwardSilenceBeat`, `CutawayEvidenceCard`, `clampReactionCalloutBounds`, `SHORTS_SAFE_RAIL_X` (`910`), `SHORTS_SAFE_TOP_Y` (`200`), `SHORTS_SAFE_BOTTOM_Y` (`1280`).
+   - **Components:**
+     - `StickyNoteGag`: tilted pastel cardstock note, translucent masking-tape strip, curled bottom-right corner shadow, crisp `<= 4`-word dry punchline (auto-wrapped, zero clipping).
+     - `RedPenCrossoutGag`: animated double-stroke red marker strikethrough across a wrong claim + angled rubber-stamp replacement (`"ACTUALLY..."`, `"NOPE"`, `"NOT EVEN CLOSE"`).
+     - `MiniWhiteboardGag`: dry-erase paper-cut easel board supporting `"comparison"` (2-item ironic side-by-side bars) and `"chart"` (escalating curved arrow chart) with brass tack pins and resting markers.
+     - `DeadpanReactionCallout`: comic side-eye thought/speech bubble with built-in safe-zone clamping (`rightEdge <= 910`, `topEdge >= 200`, `bottomEdge <= 1280` in `9x16` mode).
+     - `AwkwardSilenceBeat`: animated falling cardstock sweat drop + rhythmic stillness tick marks + subtle ellipsis pause chip.
+     - `CutawayEvidenceCard`: tactile `"dossier" | "receipt" | "fact"` card with folder tab, brass fastener brad, badge stamp, headline, evidence rows, and footer note for 10–12 min `16:9` essays and `9:16` mid-beat reveals.
+
+4. **Visual QA Showcase (`RoverV22Showcase.tsx`):** Registered in `Root.tsx` as `RoverV22Showcase` (`1080x1920`, `30fps`, `180f`), exercising all 10 `GestureType` poses, `smug -> shocked` blink-bridge double-take, `deadpanFreeze` + `awkwardCreep`, `punchlineSnap`, and all 6 gag primitives against `y = 1420` horizon, `y = 1340` caption reference line, and `x = 910` right-rail safe guide.
+
+### E. Existing Support Modules (Preserved & Reusable)
 1. **Tactile Cinema Engine (`CinemaFXLayer.tsx`):** `CinemaMaterialDefs`, `RimLightOverlay`, `DepthStageLayer`, `ImpactFX`, `springPopScale`, `computeSpeechEnvelope`, `BlackoutTimerHUD`. Never use full-screen `backdropFilter: blur()`.
 2. **Acting & Environment Parity (`PuppetActingKit.tsx`, `PuppetEnvironmentPack.tsx`, `AmbientWorldFX.tsx`):**
    - `computeEyeLeadState` (eyes dart 3 frames before head turns, 2–3f secondary follow-through)
@@ -131,12 +163,22 @@ Achieve authentic construction-paper / felt-stock stop-motion charm in 100% pure
 
 ---
 
-## 5. Autonomous Production & QA Protocol (v2.0.0)
+## 5. Rover Performance Formula & Autonomous Production/QA Protocol (v2.2.0)
 
-1. **Script-to-Diorama Blueprinting:** Decompose the script into **6–10 contrasting paper-cut scenes** (or modular `16:9` acts), assigning each beat a `PASTEL_CRAFT_PALETTES` world, a multi-keyframe `VirtualCamera25D` move (`aeSnapZoom`, `aeSmoothGlide`, `aeMatchDive`, `aeMicroSettle`), expressive `ActingPose` + `FaceExpression` transitions (with `expressionPopScale`), and one tactile focal action beat (`TornPaperMemoryCard` reveal, `DrawOnMarkerCallout` clue spotlight, moving chess piece, or physical prop interaction).
+### Rover Performance Formula (Mandatory Pacing & Gag Cadence)
+- **Mid-Sentence Micro-Acting Cadence:** Fire at least **1 `ActingCue` every `1.5–2.5s`** (`45–75` frames) inside `resolveActingState` so puppets react live on key punchline words (brows, squint, pupil shrink, gaze dart, shoulder lift, lean) rather than holding a single frozen expression per shot.
+- **Gesture Cadence:** Drive at least **1 expressive `ArticulatedGestureArm` / `PuppetHandGesture` per spoken beat**, rotating across all 10 poses and respecting `applyThumbsUpFaceClearance` on thumbs-up beats.
+- **Visual Gag Cadence:** Land **1 deadpan paper-cut visual gag every 2 beats** (`StickyNoteGag`, `RedPenCrossoutGag`, `MiniWhiteboardGag`, `DeadpanReactionCallout`, `AwkwardSilenceBeat`, or `CutawayEvidenceCard`), strictly inside `x <= 910` / `y = 200..1280` on `9:16` Shorts.
+- **Clean Silence-Beat Option (`bgmEnabled: false`):** Pair `deadpanFreeze: true` + `AwkwardSilenceBeat` + `computeComedicBeatPush(..., "awkwardCreep")` with `bgmEnabled: false` (or sharp BGM mute) on punchline deadpan holds so dry timing lands cleanly and external music mode remains collision-free.
+- **Format-Specific Pacing:**
+  - **`9:16` Vertical Shorts (`1080x1920`, `35–75s`):** Tight `1.5–2.2s` visual cadence, rapid `smug -> shocked` double-takes, `<= 4`-word `StickyNoteGag` punchlines, `x <= 910` right-rail clamp, `y = 1320..1410` captions, `y >= 460` cover headroom.
+  - **`16:9` Long-Form YouTube Essays (`1920x1080`, `10–12 min`):** Modular act chapters over `PuppetStage16x9` (horizon `y = 735..800`), alternating dry narrator monologue beats with `CutawayEvidenceCard` dossier/receipt cutaways and `MiniWhiteboardGag` diagrams every `20–35s`, micro-acting cues every `1.5–2.5s` during character dialogue/reaction holds, subtle `awkwardCreep` pauses between narrative reversals, and exported `.srt` captions (zero burned-in Shorts captions).
+
+### Production & QA Steps
+1. **Script-to-Diorama Blueprinting:** Decompose the script into **6–10 contrasting paper-cut scenes** (or modular `16:9` acts for `10–12 min` essays), assigning each beat a `PASTEL_CRAFT_PALETTES` world, a multi-keyframe `VirtualCamera25D` move (`aeSnapZoom`, `aeSmoothGlide`, `aeMatchDive`, `aeMicroSettle`) plus `computeComedicBeatPush`, `resolveActingState` mid-sentence cues every `1.5–2.5s`, expressive `ArticulatedGestureArm` poses, and tactile deadpan gags every 2 beats.
 2. **Pure-Code Paper-Cut Anatomy & Multiplane Staging:** Wrap hero puppets/props in `PaperCutoutGroup` (`1.5–2px` `#F3EDE0` rim + soft drop shadow), add optional `SplitPinJoint` brass/pewter brads on articulated joints, layer `bg: 0.55x / mid: 0.85x / hero: 1.0x / fg: 1.25x` with `>= 240px` overscan bleed, fill `55–75%` of the eye-zone (`y >= 220` watermark clearance), enforce hard-handoff `aeMatchDive` cuts (zero double-exposure fades), and drop v2.1 two-layer `PaperGrainOverlay` (`grainOpacity: 0.18`, `fiberOpacity: 0.12`, `frame`) in the non-camera `overlay` slot.
-3. **Audio & Caption Safeguards:** Prepend a clean `0.15s` VO lead-in, master to `-14.0 LUFS / -1.0 dBTP`, respect `bgmEnabled: false` whenever pairing external music, enforce 100% Faster-Whisper word coverage inside `sync_*.py` (`y = 1320..1410`, zero trailing commas/periods, preserve `?`, zero unintended intra-scene gaps), and cut standalone Shorts `0.3–0.5s` after the punchline (`includeEndCard: false`).
+3. **Audio & Caption Safeguards:** Prepend a clean `0.15s` VO lead-in, master to `-14.0 LUFS / -1.0 dBTP`, respect `bgmEnabled: false` whenever pairing external music or dry silence beats, enforce 100% Faster-Whisper word coverage inside `sync_*.py` (`y = 1320..1410`, zero trailing commas/periods, preserve `?`, zero unintended intra-scene gaps), and cut standalone Shorts `0.3–0.5s` after the punchline (`includeEndCard: false`).
 4. **Automated Tests & Visual QA Gate:**
-   - Add unit tests in `remotion-engine/src/test/` covering camera keyframe bounds/motion deltas, `useId()` scoping, zero strobes, `x <= 910` right-rail clearance, `y >= 460` cover headroom, caption placement, and backward compatibility.
-   - Run `npm.cmd --prefix remotion-engine run typecheck` and `npm.cmd --prefix remotion-engine test`.
+   - Add unit tests in `remotion-engine/src/test/` covering acting determinism / 3-frame blink bridge / `deadpanFreeze`, comedic push curves, camera keyframe bounds/motion deltas, `useId()` scoping, zero strobes, `x <= 910` right-rail clearance, `thumbsUpClear` face clearance, `y >= 460` cover headroom, caption placement, SKILL.md SHA-256 mirror parity, and backward compatibility.
+   - Run `npm.cmd --prefix remotion-engine run typecheck`, `npm.cmd --prefix remotion-engine test`, and Python compile/unit checks.
    - Render **6–16 QA stills** across keyframe peaks + **`320px`-wide contact sheet** (`output/<project>/qa/*_qa_sheet.png`) + high-CTR thumbnail(s) (`<project>_thumb_16x9.png`, `<project>_cover_9x16.png` + `320x180` preview check), visually inspect every frame, and complete at least **1 polish pass** on any defect before encoding or reporting done.
