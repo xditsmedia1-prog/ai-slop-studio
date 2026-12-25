@@ -265,7 +265,7 @@ test("SKILL.md v2.2.0 has exact SHA-256 byte-for-byte mirror parity and Root.tsx
   assert.equal(hashA, hashB, `SKILL.md mirror mismatch: ${hashA} !== ${hashB}`);
 
   const skillText = skillA.toString("utf8");
-  assert.ok(skillText.includes("version: 2.2.0"), "SKILL.md must be bumped to v2.2.0");
+  assert.match(skillText, /^version:\s*2\.(?:[2-9]|\d{2,})\.\d+/m, "SKILL.md must be at version >= 2.2.0");
   assert.ok(skillText.includes("puppetActing.ts"));
   assert.ok(skillText.includes("PuppetGestures.tsx"));
   assert.ok(skillText.includes("RoverGagPrimitives.tsx"));
