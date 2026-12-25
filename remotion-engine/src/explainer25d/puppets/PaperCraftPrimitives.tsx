@@ -274,39 +274,61 @@ export const PaperGrainOverlay: React.FC<PaperGrainOverlayProps> = ({
         </filter>
         <pattern
           id={fiberPatId}
-          width={240}
-          height={240}
+          width={384}
+          height={384}
           patternUnits="userSpaceOnUse"
           patternTransform={`translate(${boilDx.toFixed(1)} ${boilDy.toFixed(1)})`}
         >
-          {/* Deterministic fine kraft fibers (light + warm-dark threads) */}
-          <path
-            d="M 18 32 Q 44 26 70 36 M 112 18 Q 136 28 158 20 M 188 54 Q 214 48 232 62 M 34 108 Q 52 126 76 116 M 128 96 Q 154 88 176 106 M 16 176 Q 48 164 78 182 M 104 166 Q 132 180 156 168 M 184 196 Q 208 182 228 202 M 66 224 Q 98 214 124 228"
-            fill="none"
-            stroke="#3C2D22"
-            strokeWidth={1.3}
-            strokeLinecap="round"
-            opacity={0.55}
-          />
-          <path
-            d="M 42 58 Q 68 68 92 56 M 148 52 Q 178 44 202 60 M 22 142 Q 46 132 68 148 M 96 132 Q 124 144 148 128 M 168 146 Q 198 134 224 152 M 46 202 Q 72 192 98 206 M 136 212 Q 168 202 192 218"
-            fill="none"
-            stroke="#F6EFE0"
-            strokeWidth={1.1}
-            strokeLinecap="round"
-            opacity={0.52}
-          />
-          {/* Subtle organic paper micro-flecks */}
-          <circle cx={28} cy={74} r={1.8} fill="#36281F" opacity={0.52} />
-          <circle cx={92} cy={38} r={1.4} fill="#F7F0E1" opacity={0.5} />
-          <circle cx={142} cy={78} r={2.0} fill="#3A2B20" opacity={0.44} />
-          <circle cx={206} cy={92} r={1.5} fill="#F7F0E1" opacity={0.46} />
-          <circle cx={64} cy={156} r={1.9} fill="#3A2B20" opacity={0.48} />
-          <circle cx={162} cy={186} r={1.6} fill="#F7F0E1" opacity={0.45} />
-          <circle cx={218} cy={172} r={1.8} fill="#36281F" opacity={0.46} />
-          <circle cx={118} cy={222} r={1.5} fill="#3A2B20" opacity={0.42} />
-          <circle cx={18} cy={218} r={1.4} fill="#F7F0E1" opacity={0.42} />
-          <circle cx={194} cy={24} r={1.7} fill="#3A2B20" opacity={0.45} />
+          {/* Irregular organic cardstock speckles & subtle straight short micro-fibers (zero repeating curved horizontal arcs!) */}
+          <circle cx={29} cy={41} r={1.3} fill="#3C2D22" opacity={0.42} />
+          <circle cx={73} cy={19} r={0.9} fill="#F6EFE0" opacity={0.44} />
+          <circle cx={118} cy={67} r={1.6} fill="#36281F" opacity={0.38} />
+          <circle cx={164} cy={31} r={1.1} fill="#F7F0E1" opacity={0.42} />
+          <circle cx={211} cy={58} r={1.4} fill="#3A2B20" opacity={0.36} />
+          <circle cx={263} cy={22} r={1.0} fill="#F6EFE0" opacity={0.46} />
+          <circle cx={319} cy={49} r={1.5} fill="#3C2D22" opacity={0.40} />
+          <circle cx={361} cy={17} r={1.1} fill="#F7F0E1" opacity={0.41} />
+          <circle cx={47} cy={104} r={1.5} fill="#36281F" opacity={0.39} />
+          <circle cx={96} cy={138} r={1.0} fill="#F6EFE0" opacity={0.43} />
+          <circle cx={143} cy={112} r={1.2} fill="#3A2B20" opacity={0.41} />
+          <circle cx={189} cy={156} r={1.7} fill="#3C2D22" opacity={0.35} />
+          <circle cx={247} cy={121} r={1.1} fill="#F7F0E1" opacity={0.45} />
+          <circle cx={298} cy={148} r={1.4} fill="#36281F" opacity={0.37} />
+          <circle cx={348} cy={97} r={0.9} fill="#F6EFE0" opacity={0.44} />
+          <circle cx={371} cy={134} r={1.3} fill="#3A2B20" opacity={0.39} />
+          <circle cx={19} cy={198} r={1.1} fill="#F7F0E1" opacity={0.42} />
+          <circle cx={68} cy={214} r={1.6} fill="#3C2D22" opacity={0.38} />
+          <circle cx={127} cy={187} r={1.0} fill="#F6EFE0" opacity={0.46} />
+          <circle cx={176} cy={229} r={1.4} fill="#36281F" opacity={0.40} />
+          <circle cx={229} cy={196} r={1.2} fill="#F7F0E1" opacity={0.43} />
+          <circle cx={277} cy={238} r={1.5} fill="#3A2B20" opacity={0.36} />
+          <circle cx={334} cy={207} r={1.0} fill="#F6EFE0" opacity={0.41} />
+          <circle cx={359} cy={251} r={1.7} fill="#3C2D22" opacity={0.35} />
+          <circle cx={37} cy={286} r={1.3} fill="#3A2B20" opacity={0.39} />
+          <circle cx={88} cy={312} r={1.0} fill="#F7F0E1" opacity={0.44} />
+          <circle cx={151} cy={279} r={1.5} fill="#3C2D22" opacity={0.41} />
+          <circle cx={204} cy={306} r={1.1} fill="#F6EFE0" opacity={0.45} />
+          <circle cx={256} cy={288} r={1.6} fill="#36281F" opacity={0.37} />
+          <circle cx={309} cy={317} r={1.2} fill="#F7F0E1" opacity={0.42} />
+          <circle cx={366} cy={294} r={1.0} fill="#3A2B20" opacity={0.40} />
+          <circle cx={24} cy={358} r={1.4} fill="#F6EFE0" opacity={0.43} />
+          <circle cx={112} cy={369} r={1.2} fill="#3C2D22" opacity={0.39} />
+          <circle cx={182} cy={351} r={0.9} fill="#F7F0E1" opacity={0.44} />
+          <circle cx={241} cy={364} r={1.5} fill="#36281F" opacity={0.38} />
+          <circle cx={326} cy={359} r={1.3} fill="#F6EFE0" opacity={0.41} />
+          {/* Sparse randomly oriented tiny straight fiber flecks (non-horizontal, non-arc!) */}
+          <line x1={54} y1={72} x2={61} y2={81} stroke="#3C2D22" strokeWidth={0.9} strokeLinecap="round" opacity={0.34} />
+          <line x1={194} y1={84} x2={189} y2={94} stroke="#F6EFE0" strokeWidth={0.85} strokeLinecap="round" opacity={0.38} />
+          <line x1={302} y1={63} x2={310} y2={56} stroke="#3A2B20" strokeWidth={0.85} strokeLinecap="round" opacity={0.32} />
+          <line x1={81} y1={171} x2={75} y2={180} stroke="#36281F" strokeWidth={0.9} strokeLinecap="round" opacity={0.34} />
+          <line x1={264} y1={177} x2={273} y2={184} stroke="#F7F0E1" strokeWidth={0.85} strokeLinecap="round" opacity={0.37} />
+          <line x1={134} y1={248} x2={141} y2={239} stroke="#3C2D22" strokeWidth={0.9} strokeLinecap="round" opacity={0.31} />
+          <line x1={291} y1={261} x2={284} y2={270} stroke="#F6EFE0" strokeWidth={0.8} strokeLinecap="round" opacity={0.36} />
+          <line x1={59} y1={338} x2={68} y2={333} stroke="#3A2B20" strokeWidth={0.85} strokeLinecap="round" opacity={0.33} />
+          <line x1={219} y1={336} x2={224} y2={346} stroke="#F7F0E1" strokeWidth={0.85} strokeLinecap="round" opacity={0.35} />
+          <line x1={347} y1={182} x2={355} y2={175} stroke="#3C2D22" strokeWidth={0.8} strokeLinecap="round" opacity={0.32} />
+          <line x1={157} y1={136} x2={162} y2={146} stroke="#F6EFE0" strokeWidth={0.85} strokeLinecap="round" opacity={0.34} />
+          <line x1={19} y1={139} x2={26} y2={146} stroke="#3A2B20" strokeWidth={0.85} strokeLinecap="round" opacity={0.33} />
         </pattern>
         <radialGradient id={vigGradId} cx="50%" cy="46%" r="72%">
           <stop offset="52%" stopColor={vignetteColor} stopOpacity={0} />
