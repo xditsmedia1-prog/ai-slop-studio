@@ -566,55 +566,74 @@ export const PuppetHandGesture: React.FC<PuppetHandGestureProps> = ({
       case "thumbsUpClear":
         return (
           <g>
-            {/* Chunky curled fist + unmistakable upright thumb on inner top edge */}
+            {/* Chunky side-view curled-finger fist + prominent angled thumb (unmistakably thumbs-up, never an index finger) */}
             <InkedCardstockPart
-              d="M -16 6 Q -18 -5 -13 -13 L -15 -34 Q -16 -45 -8 -47 Q -1 -48 1 -38 L 0 -17 Q 10 -18 17 -11 Q 22 -4 18 6 Q 12 15 -2 15 Q -13 14 -16 6 Z"
+              d="M -18 8 Q -22 -4 -17 -14 Q -13 -22 -14 -31 Q -18 -40 -14 -45 Q -9 -50 -3 -45 Q 2 -39 3 -28 Q 4 -18 11 -16 Q 20 -13 21 -3 Q 22 9 13 15 Q 2 18 -11 15 Q -16 13 -18 8 Z"
               fill={`url(#${shadeGradId})`}
               ink={inkColor}
             />
-            {/* Thumb nail highlight & crease */}
+            {/* Thick curved thumb web / saddle crease separating thumb from fist */}
             <path
-              d="M -11.5 -35 Q -8.5 -42 -4.5 -39 L -5 -31 Q -9 -29 -11.5 -31 Z"
-              fill={skinHighlight}
-              opacity={0.8}
-              stroke={inkColor}
-              strokeWidth={1.4}
-            />
-            <path
-              d="M -12 -20 Q -6 -23 -1 -20"
+              d="M -12 -18 Q -3 -16 3 -12"
               fill="none"
               stroke={inkColor}
-              strokeWidth={1.6}
+              strokeWidth={2.4}
               strokeLinecap="round"
-              opacity={0.56}
+              opacity={0.78}
             />
-            {/* Four sculpted stacked curled fingers */}
+            {/* Angled thumbnail highlight facing viewer near rounded thumb tip */}
+            <path
+              d="M -13.5 -36 Q -11.5 -43 -6 -41.5 Q -3.5 -38 -5 -33 Q -9.5 -31.5 -13.5 -36 Z"
+              fill={skinHighlight}
+              opacity={0.86}
+              stroke={inkColor}
+              strokeWidth={1.7}
+            />
+            {/* Thumb inner knuckle bend crease */}
+            <path
+              d="M -12 -25 Q -6 -27 -1 -23"
+              fill="none"
+              stroke={inkColor}
+              strokeWidth={1.8}
+              strokeLinecap="round"
+              opacity={0.62}
+            />
+            {/* Four prominent horizontal stacked curled fingers across front of fist */}
             {[
-              { y: -13, w: 17 },
-              { y: -6, w: 19 },
-              { y: 1, w: 18 },
-              { y: 7, w: 15 },
+              { y: -15, w: 23 },
+              { y: -7.5, w: 25 },
+              { y: 0, w: 24 },
+              { y: 7.2, w: 20 },
             ].map((f, idx) => (
               <g key={`tu-f-${idx}`}>
                 <rect
-                  x={1}
+                  x={-2}
                   y={f.y}
                   width={f.w}
-                  height={7.2}
-                  rx={3.6}
+                  height={7.6}
+                  rx={3.8}
                   fill={skinColor}
                   stroke={inkColor}
-                  strokeWidth={2.5}
+                  strokeWidth={2.7}
+                />
+                {/* Curled fingertip tuck shadow dot on inner side */}
+                <path
+                  d={`M 2.5 ${(f.y + 1.8).toFixed(1)} Q 1.2 ${(f.y + 3.8).toFixed(1)} 2.5 ${(f.y + 5.8).toFixed(1)}`}
+                  fill="none"
+                  stroke={skinShade}
+                  strokeWidth={2.0}
+                  strokeLinecap="round"
+                  opacity={0.65}
                 />
                 <line
-                  x1={4}
-                  y1={f.y + 2}
-                  x2={f.w - 4}
-                  y2={f.y + 2}
+                  x1={5}
+                  y1={f.y + 2.2}
+                  x2={f.w - 6}
+                  y2={f.y + 2.2}
                   stroke={skinHighlight}
-                  strokeWidth={1.4}
+                  strokeWidth={1.6}
                   strokeLinecap="round"
-                  opacity={0.58}
+                  opacity={0.68}
                 />
               </g>
             ))}
@@ -920,7 +939,27 @@ export const ArticulatedGestureArm: React.FC<ArticulatedGestureArmProps> = ({
   // - viewer-left arm (baseAngle ~ 135..200°): -1 rotates CCW toward +90° (natural DOWN-OUT elbow)
   // - viewer-right arm (baseAngle ~ -20..+45°): +1 rotates CW toward +90° (natural DOWN-OUT elbow)
   const resolvedBend: 1 | -1 = bendDir ?? (side === "left" ? -1 : 1);
-  const ik = solveTwoBoneArmIK(shoulder, resolvedTarget, upperLen, lowerLen, resolvedBend);
+  const rawIk = solveTwoBoneArmIK(shoulder, resolvedTarget, upperLen, lowerLen, resolvedBend);
+
+  // Drop the elbow tuck slightly on chinRub & facepalm so the upper arm hangs
+  // naturally down near the ribs instead of poking straight sideways.
+  const ik: ArmIKSolution =
+    gesture === "chinRub" || gesture === "facepalm"
+      ? (() => {
+          const sDir = side === "left" ? -1 : 1;
+          const tuckDropY = gesture === "chinRub" ? 34 : 26;
+          const tuckedX = lerp(rawIk.elbow.x, rawIk.shoulder.x + sDir * 44, 0.56);
+          const tuckedY = Math.max(rawIk.elbow.y, rawIk.shoulder.y + (gesture === "chinRub" ? 18 : 6)) + tuckDropY * 0.45;
+          const clampedX =
+            side === "left"
+              ? Math.min(rawIk.shoulder.x - 16, tuckedX)
+              : Math.max(rawIk.shoulder.x + 16, tuckedX);
+          return {
+            ...rawIk,
+            elbow: { x: Number(clampedX.toFixed(1)), y: Number(tuckedY.toFixed(1)) },
+          };
+        })()
+      : rawIk;
 
   const upperTube = buildTaperedTubePath(ik.shoulder, ik.elbow, upperRadius, elbowRadius);
   const foreTube = buildTaperedTubePath(ik.elbow, ik.wrist, elbowRadius, wristRadius);

@@ -318,6 +318,14 @@ export interface ResolvedActingState {
   headBobY: number;
   shoulderLift: number;
   torsoLeanDeg: number;
+  /** v2.3 volume-preserving full-body horizontal squash factor (`squashX * squashY ≈ 1.0`). */
+  squashX: number;
+  /** v2.3 volume-preserving full-body vertical stretch factor (`squashX * squashY ≈ 1.0`). */
+  squashY: number;
+  /** v2.3 organic horizontal weight shift in px (strictly `0` during `deadpanFreeze`). */
+  bodyShiftX: number;
+  /** v2.3 organic vertical hip anticipation/settle bounce in px (strictly `0` during `deadpanFreeze`). */
+  hipBounceY: number;
   breathing: number;
   mouthOpen: number;
   mouthSkew: number;
@@ -510,9 +518,10 @@ export const resolveActingState = (
           20
         ).toFixed(3)
       );
+  // v2.3 full-body torsoLeanDeg clamped tightly to [-8, +8] and frozen to 0 on deadpanFreeze.
   const torsoLeanDeg = deadpanFreeze
-    ? Number(currTarget.torsoLeanDeg.toFixed(3))
-    : Number(clamp(mix(prevTarget.torsoLeanDeg, currTarget.torsoLeanDeg), -20, 20).toFixed(3));
+    ? 0
+    : Number(clamp(mix(prevTarget.torsoLeanDeg, currTarget.torsoLeanDeg), -8, 8).toFixed(3));
 
   const mouthOpen = Number(
     mixClamped(prevTarget.mouthOpen, currTarget.mouthOpen, 0, 1).toFixed(3)
@@ -532,7 +541,29 @@ export const resolveActingState = (
       (1 - pt) *
       (contrastingFlip ? 0.095 : 0.048);
     popScaleY = Number(clamp(1 + stretch, 0.9, 1.14).toFixed(4));
-    popScaleX = Number(clamp(1 - stretch * 0.88, 0.9, 1.12).toFixed(4));
+    popScaleX = Number(clamp(1 / popScaleY, 0.88, 1.12).toFixed(4));
+  }
+
+  // v2.3 full-body squash-and-stretch, weight transfer shift, and hip bounce.
+  // Strictly locked to neutral (1, 1, 0, 0) during deadpanFreeze.
+  let squashX = 1;
+  let squashY = 1;
+  let bodyShiftX = 0;
+  let hipBounceY = 0;
+  if (!deadpanFreeze) {
+    if (hasPriorFlip && elapsed < 14) {
+      const bt = clamp(elapsed / 14, 0, 1);
+      const bounceAmp = contrastingFlip ? 0.068 : 0.042;
+      const wave = -Math.sin(bt * Math.PI * 2.4) * Math.exp(-bt * 3.8) * (1 - bt);
+      squashX = Number(clamp(1 + wave * bounceAmp, 0.93, 1.08).toFixed(4));
+      squashY = Number((1 / squashX).toFixed(4));
+      hipBounceY = Number((Math.sin(bt * Math.PI * 2.2) * Math.exp(-bt * 3.5) * (contrastingFlip ? -12 : -7)).toFixed(3));
+    }
+    const idleBob = Math.sin(safeFrame * 0.12 + phase * 0.7) * 2.4;
+    hipBounceY = Number((hipBounceY + idleBob).toFixed(3));
+    bodyShiftX = Number(
+      clamp(torsoLeanDeg * 1.15 + Math.sin(safeFrame * 0.075 + phase * 0.9) * 3.2, -16, 16).toFixed(3)
+    );
   }
 
   // Carry forward latest specified gesture from cues up to activeIdx.
@@ -571,6 +602,10 @@ export const resolveActingState = (
     headBobY: Number(headBobY.toFixed(3)),
     shoulderLift,
     torsoLeanDeg,
+    squashX,
+    squashY,
+    bodyShiftX,
+    hipBounceY,
     breathing: Number(breathing.toFixed(5)),
     mouthOpen,
     mouthSkew,
