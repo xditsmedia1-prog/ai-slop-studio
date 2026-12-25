@@ -5,6 +5,8 @@ import {
   type CameraEasingName,
   type CameraKeyframe,
   type CameraState25D,
+  FOREGROUND_SILHOUETTE_DEPTH,
+  MIN_CAMERA_OVERSCAN_PX,
   type ParallaxDepthBand,
   computeParallaxPlaneTransform,
   evaluateCameraTimeline,
@@ -15,6 +17,8 @@ export interface VirtualCamera25DContextValue {
   frame: number;
   width: number;
   height: number;
+  bgBlurPx: number;
+  overscanPx: number;
 }
 
 const DEFAULT_CAMERA_CONTEXT: VirtualCamera25DContextValue = {
@@ -31,6 +35,8 @@ const DEFAULT_CAMERA_CONTEXT: VirtualCamera25DContextValue = {
   frame: 0,
   width: 1080,
   height: 1920,
+  bgBlurPx: 0,
+  overscanPx: 240,
 };
 
 const Camera25DContext = createContext<VirtualCamera25DContextValue>(DEFAULT_CAMERA_CONTEXT);
@@ -66,6 +72,16 @@ export interface VirtualCamera25DProps {
   clampMaxZoom?: number;
   /** Optional stage backing fill preventing bright frame-edge flashes during deep zooms. */
   backgroundColor?: string;
+  /** Subtle depth-of-field blur (typically `1.5–3px`) automatically applied to `depth="bg"` planes. */
+  bgBlurPx?: number;
+  /** Optional `1.35x` foreground silhouette layer (desk edge, foliage, arch pillar) with soft corner blur. */
+  foregroundLayer?: React.ReactNode;
+  /** Soft edge blur on `foregroundLayer` in px (default `3.5`). */
+  foregroundBlurPx?: number;
+  /** Enforced overscan bleed in px (`>= 160`, default `240`). */
+  overscanPx?: number;
+  /** Optional subtle pure-SVG directional whip-pan speed streaks. */
+  motionStreak?: { strength: number; dir?: 1 | -1 };
   /** Screen-space overlay layer unaffected by camera moves (grain, captions, watermark). */
   overlay?: React.ReactNode;
   style?: React.CSSProperties;
@@ -87,6 +103,11 @@ export const VirtualCamera25D: React.FC<VirtualCamera25DProps> = ({
   clampMinZoom,
   clampMaxZoom,
   backgroundColor,
+  bgBlurPx = 0,
+  foregroundLayer,
+  foregroundBlurPx = 3.5,
+  overscanPx = 240,
+  motionStreak,
   overlay,
   style,
   children,
@@ -94,6 +115,8 @@ export const VirtualCamera25D: React.FC<VirtualCamera25DProps> = ({
   const currentFrame = useCurrentFrame();
   const activeFrame = frame ?? currentFrame;
   const resolvedDrift = drift === false ? undefined : (drift ?? DEFAULT_AMBIENT_DRIFT);
+  const safeOverscan = Math.max(MIN_CAMERA_OVERSCAN_PX, overscanPx);
+  const safeBgBlur = Math.max(0, Math.min(4, bgBlurPx));
 
   const camera = useMemo(
     () =>
@@ -107,9 +130,18 @@ export const VirtualCamera25D: React.FC<VirtualCamera25DProps> = ({
   );
 
   const ctxValue = useMemo<VirtualCamera25DContextValue>(
-    () => ({ camera, frame: activeFrame, width, height }),
-    [camera, activeFrame, width, height]
+    () => ({
+      camera,
+      frame: activeFrame,
+      width,
+      height,
+      bgBlurPx: safeBgBlur,
+      overscanPx: safeOverscan,
+    }),
+    [camera, activeFrame, width, height, safeBgBlur, safeOverscan]
   );
+
+  const streakStrength = motionStreak?.strength ?? 0;
 
   return (
     <Camera25DContext.Provider value={ctxValue}>
@@ -124,6 +156,48 @@ export const VirtualCamera25D: React.FC<VirtualCamera25DProps> = ({
         }}
       >
         {children}
+        {foregroundLayer ? (
+          <ParallaxPlane
+            depth={FOREGROUND_SILHOUETTE_DEPTH}
+            blurPx={Math.max(0, foregroundBlurPx)}
+            zIndex={28}
+          >
+            {foregroundLayer}
+          </ParallaxPlane>
+        ) : null}
+        {streakStrength > 0.04 ? (
+          <div
+            style={{
+              position: "absolute",
+              inset: 0,
+              pointerEvents: "none",
+              zIndex: 31,
+              opacity: Math.min(0.45, streakStrength * 0.34),
+            }}
+          >
+            <svg viewBox={`0 0 ${width} ${height}`} style={{ width: "100%", height: "100%", display: "block" }}>
+              {[0.16, 0.29, 0.44, 0.58, 0.72, 0.84].map((ry, i) => {
+                const y = ry * height;
+                const dir = motionStreak?.dir ?? 1;
+                const x1 = dir > 0 ? -60 + i * 110 : width + 60 - i * 110;
+                const x2 = x1 + dir * (260 + (i % 3) * 140);
+                return (
+                  <line
+                    key={`wk-${i}`}
+                    x1={x1}
+                    y1={y}
+                    x2={x2}
+                    y2={y}
+                    stroke="#FFFDF8"
+                    strokeWidth={3 + (i % 2) * 2.5}
+                    strokeLinecap="round"
+                    opacity={0.45 + (i % 3) * 0.14}
+                  />
+                );
+              })}
+            </svg>
+          </div>
+        ) : null}
         {overlay}
       </div>
     </Camera25DContext.Provider>
@@ -161,9 +235,10 @@ export const ParallaxPlane: React.FC<ParallaxPlaneProps> = ({
   style,
   children,
 }) => {
-  const { camera, width, height } = useVirtualCamera25D();
+  const { camera, width, height, bgBlurPx } = useVirtualCamera25D();
   const activeCamera = cameraOverride ?? camera;
   const plane = computeParallaxPlaneTransform(activeCamera, depth);
+  const resolvedBlur = blurPx ?? (depth === "bg" ? bgBlurPx : 0);
 
   return (
     <div
@@ -172,7 +247,7 @@ export const ParallaxPlane: React.FC<ParallaxPlaneProps> = ({
         inset: 0,
         transformOrigin: "50% 50%",
         transform: plane.transform,
-        filter: blurPx && blurPx > 0 ? `blur(${blurPx.toFixed(2)}px)` : undefined,
+        filter: resolvedBlur && resolvedBlur > 0 ? `blur(${resolvedBlur.toFixed(2)}px)` : undefined,
         opacity,
         pointerEvents,
         zIndex,
