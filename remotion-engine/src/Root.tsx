@@ -173,6 +173,18 @@ import {
   ROVER_V23_MOTION_HEIGHT,
   ROVER_V23_MOTION_WIDTH,
 } from "./explainer25d/puppets/RoverV23MotionTest";
+import {
+  SecretWarsBurgerVerticalShort,
+  BURGER_DEFAULT_DURATION_FRAMES,
+  BURGER_FPS,
+  SECRET_WARS_BURGER_DEFAULT_PROPS,
+  calculateSecretWarsBurgerMetadata,
+  secretWarsBurgerShortSchema,
+} from "./compositions/SecretWarsBurgerVerticalShort";
+import {
+  SecretWarsBurgerCoverVertical,
+  SecretWarsBurgerThumb,
+} from "./explainer25d/puppets/SecretWarsBurgerThumb";
 import React from "react";
 import { Composition } from "remotion";
 import { MasterTalkingHead } from "./compositions/MasterTalkingHead";
@@ -782,6 +794,33 @@ export const Root: React.FC = () => (
         height={ROVER_V23_MOTION_HEIGHT}
         fps={30}
         durationInFrames={ROVER_V23_MOTION_FRAMES}
+      />
+      <Composition
+        id="SecretWarsBurgerVerticalShort"
+        component={SecretWarsBurgerVerticalShort}
+        schema={secretWarsBurgerShortSchema}
+        width={1080}
+        height={1920}
+        fps={BURGER_FPS}
+        durationInFrames={BURGER_DEFAULT_DURATION_FRAMES}
+        defaultProps={SECRET_WARS_BURGER_DEFAULT_PROPS}
+        calculateMetadata={calculateSecretWarsBurgerMetadata}
+      />
+      <Composition
+        id="SecretWarsBurgerCoverVertical"
+        component={SecretWarsBurgerCoverVertical}
+        width={1080}
+        height={1920}
+        fps={30}
+        durationInFrames={1}
+      />
+      <Composition
+        id="SecretWarsBurgerThumb"
+        component={SecretWarsBurgerThumb}
+        width={1920}
+        height={1080}
+        fps={30}
+        durationInFrames={1}
       />
   </>
 );
