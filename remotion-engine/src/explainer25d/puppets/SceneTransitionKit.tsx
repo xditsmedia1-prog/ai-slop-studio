@@ -1,6 +1,7 @@
 import React, { useId } from "react";
 import { AbsoluteFill } from "remotion";
-import { AE_CAMERA_EASINGS } from "./cameraCraft";
+import { AE_CAMERA_EASINGS, type CameraKeyframe } from "./cameraCraft";
+import { type ActingCue, type ActingExpression, type GestureType } from "./puppetActing";
 import { WARM_INK, clamp } from "./puppetCraft";
 
 /* ============================================================================
@@ -31,7 +32,7 @@ export function buildTornWipePath(
   height: number,
   direction: "left" | "right" = "left",
   seed = 17,
-  jagAmp = 34,
+  jagAmp = 42,
   segments = 18
 ): string {
   const p = clamp(progress, 0, 1);
@@ -167,7 +168,7 @@ export const PaperWipeTransition: React.FC<PaperWipeTransitionProps> = ({
           d={edgePath}
           fill="none"
           stroke={paperRimColor}
-          strokeWidth={18}
+          strokeWidth={24}
           strokeLinejoin="round"
           strokeLinecap="round"
           filter={`url(#${shadowId})`}
@@ -176,7 +177,7 @@ export const PaperWipeTransition: React.FC<PaperWipeTransitionProps> = ({
           d={edgePath}
           fill="none"
           stroke={WARM_INK}
-          strokeWidth={4.5}
+          strokeWidth={6}
           strokeLinejoin="round"
           strokeLinecap="round"
         />
@@ -255,11 +256,11 @@ export const WhipSlideTransition: React.FC<WhipSlideTransitionProps> = ({
             position: "absolute",
             top: 0,
             bottom: 0,
-            left: `${(inX + (sign < 0 ? 0 : width) - 5).toFixed(1)}px`,
-            width: 10,
+            left: `${(inX + (sign < 0 ? 0 : width) - 8).toFixed(1)}px`,
+            width: 16,
             backgroundColor: seamColor,
-            borderLeft: `3px solid ${WARM_INK}`,
-            borderRight: `3px solid ${WARM_INK}`,
+            borderLeft: `4px solid ${WARM_INK}`,
+            borderRight: `4px solid ${WARM_INK}`,
             zIndex: 3,
             pointerEvents: "none",
           }}
@@ -270,11 +271,11 @@ export const WhipSlideTransition: React.FC<WhipSlideTransitionProps> = ({
             position: "absolute",
             left: 0,
             right: 0,
-            top: `${(inY + (sign < 0 ? 0 : height) - 5).toFixed(1)}px`,
-            height: 10,
+            top: `${(inY + (sign < 0 ? 0 : height) - 8).toFixed(1)}px`,
+            height: 16,
             backgroundColor: seamColor,
-            borderTop: `3px solid ${WARM_INK}`,
-            borderBottom: `3px solid ${WARM_INK}`,
+            borderTop: `4px solid ${WARM_INK}`,
+            borderBottom: `4px solid ${WARM_INK}`,
             zIndex: 3,
             pointerEvents: "none",
           }}
@@ -282,7 +283,7 @@ export const WhipSlideTransition: React.FC<WhipSlideTransitionProps> = ({
       )}
 
       {/* Velocity-peak SVG directional speed-streaks */}
-      {showStreaks && bell > 0.12 ? (
+      {showStreaks && bell > 0.1 ? (
         <svg
           id={`ws-st-${uid}`}
           viewBox={`0 0 ${width} ${height}`}
@@ -293,7 +294,7 @@ export const WhipSlideTransition: React.FC<WhipSlideTransitionProps> = ({
             height: "100%",
             zIndex: 4,
             pointerEvents: "none",
-            opacity: Number((bell * 0.42).toFixed(3)),
+            opacity: Number((bell * 0.58).toFixed(3)),
           }}
           aria-hidden
         >
@@ -366,7 +367,7 @@ export const ZoomDiveTransition: React.FC<ZoomDiveTransitionProps> = ({
   outgoing,
   incoming,
   origin = "50% 50%",
-  peakScale = 1.65,
+  peakScale = 1.72,
   width = 1920,
   height = 1080,
   accentRingColor = "#F3EDE0",
@@ -419,7 +420,7 @@ export const ZoomDiveTransition: React.FC<ZoomDiveTransitionProps> = ({
 
   const t = clamp((rawP - 0.5) / 0.5, 0, 1);
   const e = clamp(AE_CAMERA_EASINGS.aeSnapZoom(t), 0, 1);
-  const settleScale = 1.24 - 0.24 * e;
+  const settleScale = 1.07 - 0.07 * e;
 
   return (
     <AbsoluteFill style={{ overflow: "hidden" }}>
@@ -710,3 +711,198 @@ export const SubBeatSequencer: React.FC<SubBeatSequencerProps> = ({
       return <AbsoluteFill>{incomingNode}</AbsoluteFill>;
   }
 };
+
+/* ============================================================================
+ * v2.4.0 IMMERSIVE AE SHOT-FRAMING, IMPACT SHAKE & MULTI-CUE ACTING HELPERS
+ * ============================================================================ */
+
+export type ShotFramingPreset =
+  | "establishingWide"
+  | "tightCloseUp"
+  | "dreadDutchCreep"
+  | "macroPropSwoop"
+  | "epicPullbackReveal";
+
+export interface BuiltShotFraming {
+  keyframes: CameraKeyframe[];
+  bgBlurPx: number;
+  overscanPx: number;
+  vignetteBoost: number;
+}
+
+/**
+ * Builds AE speed-graph camera keyframes enforcing real shot-size alternation:
+ * - `establishingWide`: `1.00 -> 1.08`, lateral `dioramaTruck ±75px`
+ * - `tightCloseUp`: `1.45 -> 1.68`, rack-focus `bgBlurPx: 2.8`
+ * - `dreadDutchCreep`: `1.06 -> 1.24`, Dutch tilt `0° -> ±2.6°`, `bgBlurPx: 1.8`
+ * - `macroPropSwoop`: `1.32 -> 1.50`, crisp angled swoop onto prop (`bgBlurPx: 2.2`)
+ * - `epicPullbackReveal`: `1.28 -> 1.00`, grand diorama reveal
+ */
+export function buildShotFraming(
+  preset: ShotFramingPreset,
+  dur: number,
+  options?: {
+    focusX?: number;
+    focusY?: number;
+    truckDir?: 1 | -1;
+    tiltSign?: 1 | -1;
+  }
+): BuiltShotFraming {
+  const d = Math.max(24, Math.round(dur));
+  const fx = options?.focusX ?? 0;
+  const fy = options?.focusY ?? 0;
+  const dir = options?.truckDir ?? 1;
+  const tilt = options?.tiltSign ?? -1;
+
+  switch (preset) {
+    case "tightCloseUp":
+      return {
+        keyframes: [
+          { frame: 0, x: fx * 0.72, y: fy * 0.72, zoom: 1.45, rotate: 0, easing: "aeSnapZoom" },
+          { frame: d, x: fx, y: fy, zoom: 1.68, rotate: 0, easing: "aeMicroSettle" },
+        ],
+        bgBlurPx: 2.8,
+        overscanPx: 320,
+        vignetteBoost: 0.08,
+      };
+    case "dreadDutchCreep":
+      return {
+        keyframes: [
+          { frame: 0, x: fx * 0.6, y: fy * 0.6, zoom: 1.06, rotate: 0, easing: "aeSmoothGlide" },
+          { frame: d, x: fx, y: fy, zoom: 1.24, rotate: tilt * 2.6, easing: "aeSmoothGlide" },
+        ],
+        bgBlurPx: 2.0,
+        overscanPx: 300,
+        vignetteBoost: 0.14,
+      };
+    case "macroPropSwoop":
+      return {
+        keyframes: [
+          { frame: 0, x: fx - dir * 68, y: fy + 18, zoom: 1.32, rotate: -tilt * 1.1, easing: "aeSnapZoom" },
+          { frame: d, x: fx, y: fy, zoom: 1.5, rotate: 0, easing: "aeMicroSettle" },
+        ],
+        bgBlurPx: 2.3,
+        overscanPx: 300,
+        vignetteBoost: 0.08,
+      };
+    case "epicPullbackReveal":
+      return {
+        keyframes: [
+          { frame: 0, x: fx, y: fy, zoom: 1.28, rotate: 0, easing: "aeEaseInOut" },
+          { frame: d, x: 0, y: 0, zoom: 1.0, rotate: 0, easing: "aeMicroSettle" },
+        ],
+        bgBlurPx: 0.4,
+        overscanPx: 280,
+        vignetteBoost: 0.02,
+      };
+    case "establishingWide":
+    default:
+      return {
+        keyframes: [
+          { frame: 0, x: -dir * 75, y: 8, zoom: 1.0, rotate: 0, easing: "aeSmoothGlide" },
+          { frame: d, x: dir * 75, y: -10, zoom: 1.08, rotate: 0, easing: "aeSmoothGlide" },
+        ],
+        bgBlurPx: 0.2,
+        overscanPx: 280,
+        vignetteBoost: 0,
+      };
+  }
+}
+
+export interface ImpactShakeResult {
+  x: number;
+  y: number;
+  rotateDeg: number;
+  active: boolean;
+}
+
+/**
+ * Deterministic damped camera ground-rumble / impact shake (zero `Math.random()`).
+ * Use on heavy marches (Ben Grimm), punches (Doom -> Thanos), blasts, and hull breaches.
+ */
+export function computeImpactShake(
+  frame: number,
+  triggerFrame: number,
+  durationFrames = 18,
+  intensity = 14
+): ImpactShakeResult {
+  const local = frame - triggerFrame;
+  if (local < 0 || local >= durationFrames) {
+    return { x: 0, y: 0, rotateDeg: 0, active: false };
+  }
+  const t = local / Math.max(1, durationFrames);
+  const decay = (1 - t) * (1 - t);
+  const x = Math.sin(local * 2.7) * intensity * decay;
+  const y = Math.cos(local * 3.4 + 0.6) * intensity * 0.72 * decay;
+  const rotateDeg = Math.sin(local * 2.1 + 1.1) * Math.min(2.4, intensity * 0.12) * decay;
+  return {
+    x: Number(x.toFixed(2)),
+    y: Number(y.toFixed(2)),
+    rotateDeg: Number(rotateDeg.toFixed(3)),
+    active: true,
+  };
+}
+
+/**
+ * Generates 3 lively micro-acting `ActingCue` shifts spanning a 3–5.5s sub-beat
+ * (every ~1.1–1.8s) so characters blink, dart eyes, shift brows, lean, and emote
+ * naturally instead of holding a frozen mannequin pose.
+ */
+export function makeAliveCues(
+  expressions: readonly [ActingExpression, ActingExpression, ActingExpression],
+  gestures: readonly [GestureType, GestureType, GestureType],
+  beatDuration: number,
+  options?: {
+    leans?: readonly [number, number, number];
+    gazeXs?: readonly [number, number, number];
+    sweatAt?: number;
+    deadpanFreeze?: boolean;
+  }
+): ActingCue[] {
+  if (options?.deadpanFreeze) {
+    return [
+      {
+        atFrame: 0,
+        expression: "deadpan",
+        deadpanFreeze: true,
+        torsoLeanDeg: 0,
+        gesture: gestures[0],
+        transitionFrames: 4,
+      },
+    ];
+  }
+  const d = Math.max(48, beatDuration);
+  const c1 = Math.max(18, Math.round(d * 0.34));
+  const c2 = Math.max(c1 + 18, Math.round(d * 0.68));
+  const leans = options?.leans ?? [2.5, -3.2, 3.8];
+  const gazes = options?.gazeXs ?? [1.8, -2.4, 2.2];
+  return [
+    {
+      atFrame: 0,
+      expression: expressions[0],
+      gesture: gestures[0],
+      torsoLeanDeg: leans[0],
+      gazeX: gazes[0],
+      sweatDrop: options?.sweatAt === 0,
+      transitionFrames: 7,
+    },
+    {
+      atFrame: c1,
+      expression: expressions[1],
+      gesture: gestures[1],
+      torsoLeanDeg: leans[1],
+      gazeX: gazes[1],
+      sweatDrop: options?.sweatAt === 1,
+      transitionFrames: 7,
+    },
+    {
+      atFrame: c2,
+      expression: expressions[2],
+      gesture: gestures[2],
+      torsoLeanDeg: leans[2],
+      gazeX: gazes[2],
+      sweatDrop: options?.sweatAt === 2,
+      transitionFrames: 7,
+    },
+  ];
+}

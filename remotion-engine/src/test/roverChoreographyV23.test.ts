@@ -199,7 +199,7 @@ test("v2.3.0 files stay pure-code SVG, SKILL.md SHA-256 parity holds, and Root.t
   const hashA = crypto.createHash("sha256").update(skillA).digest("hex");
   const hashB = crypto.createHash("sha256").update(skillB).digest("hex");
   assert.equal(hashA, hashB, `SKILL.md mirror mismatch: ${hashA} !== ${hashB}`);
-  assert.ok(skillA.toString("utf8").includes("version: 2.3.0"));
+  assert.match(skillA.toString("utf8"), /^version:\s*2\.(?:[3-9]|\d{2,})\.\d+/m, "SKILL.md must be at version >= 2.3.0");
   assert.ok(skillA.toString("utf8").includes("DescriptionMotionKit.tsx"));
   assert.ok(skillA.toString("utf8").includes("buildChoreographedCameraTrack"));
 

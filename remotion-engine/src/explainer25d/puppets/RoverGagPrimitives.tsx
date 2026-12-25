@@ -112,8 +112,8 @@ export const StickyNoteGag: React.FC<StickyNoteGagProps> = ({
   text,
   tone = "butter",
   rotationDeg = -6,
-  width = 250,
-  height = 178,
+  width = 340,
+  height = 220,
   frame = 0,
   enterFrame = 0,
   subLabel,
@@ -127,7 +127,7 @@ export const StickyNoteGag: React.FC<StickyNoteGagProps> = ({
   const clippedWords = text.trim().split(/\s+/).filter(Boolean).slice(0, 4).join(" ");
   const lines = wrapShortLines(clippedWords.toUpperCase(), 11, 2);
   const longest = Math.max(1, ...lines.map((l) => l.length));
-  const fontSize = Math.round(clamp((width - 48) / (longest * 0.68), 22, 34));
+  const fontSize = Math.round(clamp((width - 42) / (longest * 0.62), 30, 50));
 
   const reveal = frame < enterFrame ? 0 : popOvershoot(frame, enterFrame, 12);
   if (reveal <= 0.01) return null;
@@ -245,13 +245,13 @@ export const StickyNoteGag: React.FC<StickyNoteGagProps> = ({
       {subLabel ? (
         <text
           x={0}
-          y={hh - 28}
+          y={hh - 32}
           textAnchor="middle"
           fontFamily="'Archivo', 'Segoe UI', sans-serif"
-          fontSize={16}
-          fontWeight={800}
-          fill="#6B4D35"
-          letterSpacing="0.08em"
+          fontSize={22}
+          fontWeight={900}
+          fill="#5A3F2B"
+          letterSpacing="0.06em"
         >
           {subLabel.toUpperCase()}
         </text>
@@ -284,8 +284,8 @@ export const RedPenCrossoutGag: React.FC<RedPenCrossoutGagProps> = ({
   y,
   wrongClaim,
   stampText = "NOPE",
-  width = 436,
-  height = 176,
+  width = 560,
+  height = 228,
   frame = 0,
   enterFrame = 0,
   strikeStartFrame,
@@ -306,9 +306,9 @@ export const RedPenCrossoutGag: React.FC<RedPenCrossoutGagProps> = ({
 
   const hw = width * 0.5;
   const hh = height * 0.5;
-  const claimSize = Math.round(clamp((width - 76) / Math.max(4, wrongClaim.length * 0.66), 24, 38));
-  const stampSize = Math.round(clamp(220 / Math.max(4, stampText.length * 0.68), 22, 34));
-  const stampW = Math.max(150, Math.min(280, stampText.length * stampSize * 0.72 + 44));
+  const claimSize = Math.round(clamp((width - 64) / Math.max(4, wrongClaim.length * 0.62), 32, 54));
+  const stampSize = Math.round(clamp(320 / Math.max(4, stampText.length * 0.62), 28, 46));
+  const stampW = Math.max(210, Math.min(width - 36, stampText.length * stampSize * 0.72 + 54));
 
   const strikeLen1 = width - 48;
   const strikeLen2 = width - 72;
@@ -362,19 +362,19 @@ export const RedPenCrossoutGag: React.FC<RedPenCrossoutGagProps> = ({
       {/* Wrong claim label */}
       <text
         x={0}
-        y={-48}
+        y={-hh + 38}
         textAnchor="middle"
         fontFamily="'Archivo', 'Segoe UI', sans-serif"
-        fontSize={16}
-        fontWeight={800}
-        fill="#7A6557"
-        letterSpacing="0.12em"
+        fontSize={22}
+        fontWeight={900}
+        fill="#6D584B"
+        letterSpacing="0.1em"
       >
         WHAT WE ASSUMED
       </text>
       <text
         x={0}
-        y={-6}
+        y={-8}
         textAnchor="middle"
         dominantBaseline="middle"
         fontFamily="'Archivo Black', 'Archivo', 'Segoe UI', sans-serif"
@@ -388,24 +388,24 @@ export const RedPenCrossoutGag: React.FC<RedPenCrossoutGagProps> = ({
       {/* Animated double-stroke red felt-tip marker crossout (crisp yet legible beneath) */}
       {strikeProg1 > 0.01 ? (
         <path
-          d={`M ${(-hw + 32).toFixed(1)} 2 Q -18 -14 ${(hw - 32).toFixed(1)} -10`}
+          d={`M ${(-hw + 32).toFixed(1)} 4 Q -18 -16 ${(hw - 32).toFixed(1)} -12`}
           fill="none"
           stroke="#C83E37"
-          strokeWidth={6.5}
+          strokeWidth={8.5}
           strokeLinecap="round"
-          opacity={0.9}
+          opacity={0.92}
           strokeDasharray={strikeLen1}
           strokeDashoffset={(strikeLen1 * (1 - strikeProg1)).toFixed(1)}
         />
       ) : null}
       {strikeProg2 > 0.01 ? (
         <path
-          d={`M ${(-hw + 44).toFixed(1)} -15 Q 12 -3 ${(hw - 40).toFixed(1)} 2`}
+          d={`M ${(-hw + 44).toFixed(1)} -17 Q 12 -3 ${(hw - 40).toFixed(1)} 4`}
           fill="none"
           stroke="#E05B52"
-          strokeWidth={3.8}
+          strokeWidth={5.2}
           strokeLinecap="round"
-          opacity={0.76}
+          opacity={0.82}
           strokeDasharray={strikeLen2}
           strokeDashoffset={(strikeLen2 * (1 - strikeProg2)).toFixed(1)}
         />
@@ -414,27 +414,27 @@ export const RedPenCrossoutGag: React.FC<RedPenCrossoutGagProps> = ({
       {/* Angled rubber-stamp replacement tucked cleanly below crossed-out claim */}
       {stampScale > 0.01 ? (
         <g
-          transform={`translate(${(hw * 0.28).toFixed(1)}, ${(hh * 0.7).toFixed(1)}) rotate(-7) scale(${stampScale.toFixed(3)})`}
+          transform={`translate(${(hw * 0.2).toFixed(1)}, ${(hh * 0.72).toFixed(1)}) rotate(-6) scale(${stampScale.toFixed(3)})`}
         >
           <rect
             x={-stampW * 0.5}
-            y={-28}
+            y={-36}
             width={stampW}
-            height={56}
-            rx={8}
+            height={72}
+            rx={10}
             fill="#F9EFEA"
             stroke="#B42D28"
-            strokeWidth={5.2}
+            strokeWidth={6}
           />
           <rect
-            x={-stampW * 0.5 + 6}
-            y={-22}
-            width={stampW - 12}
-            height={44}
-            rx={4}
+            x={-stampW * 0.5 + 8}
+            y={-28}
+            width={stampW - 16}
+            height={56}
+            rx={5}
             fill="none"
             stroke="#B42D28"
-            strokeWidth={2.2}
+            strokeWidth={2.6}
             strokeDasharray="10 4"
           />
           <text
@@ -446,7 +446,7 @@ export const RedPenCrossoutGag: React.FC<RedPenCrossoutGagProps> = ({
             fontSize={stampSize}
             fontWeight={900}
             fill="#B42D28"
-            letterSpacing="0.06em"
+            letterSpacing="0.05em"
           >
             {stampText.toUpperCase()}
           </text>
@@ -495,8 +495,8 @@ export const MiniWhiteboardGag: React.FC<MiniWhiteboardGagProps> = ({
   rightItem = { label: "REALITY", value: "12%", heightRatio: 0.2, color: "#C84B46" },
   chartLabelStart = "STEP 1",
   chartLabelEnd = "OH NO",
-  width = 390,
-  height = 250,
+  width = 480,
+  height = 300,
   frame = 0,
   enterFrame = 0,
   rotationDeg = 2,
@@ -557,10 +557,10 @@ export const MiniWhiteboardGag: React.FC<MiniWhiteboardGagProps> = ({
       {/* Title bar + dry-erase underline */}
       <text
         x={0}
-        y={-hh + 40}
+        y={-hh + 44}
         textAnchor="middle"
         fontFamily="'Archivo Black', 'Archivo', 'Segoe UI', sans-serif"
-        fontSize={22}
+        fontSize={30}
         fontWeight={900}
         fill={WARM_INK}
         letterSpacing="0.04em"
@@ -609,10 +609,10 @@ export const MiniWhiteboardGag: React.FC<MiniWhiteboardGagProps> = ({
                 />
                 <text
                   x={0}
-                  y={plotBot - barH - 12}
+                  y={plotBot - barH - 14}
                   textAnchor="middle"
                   fontFamily="'Archivo Black', 'Archivo', 'Segoe UI', sans-serif"
-                  fontSize={21}
+                  fontSize={28}
                   fontWeight={900}
                   fill={WARM_INK}
                 >
@@ -620,12 +620,12 @@ export const MiniWhiteboardGag: React.FC<MiniWhiteboardGagProps> = ({
                 </text>
                 <text
                   x={0}
-                  y={plotBot + 24}
+                  y={plotBot + 28}
                   textAnchor="middle"
                   fontFamily="'Archivo', 'Segoe UI', sans-serif"
-                  fontSize={18}
-                  fontWeight={800}
-                  fill="#4A3C38"
+                  fontSize={24}
+                  fontWeight={900}
+                  fill="#3B2E2B"
                 >
                   {item.label.toUpperCase()}
                 </text>
@@ -680,22 +680,22 @@ export const MiniWhiteboardGag: React.FC<MiniWhiteboardGagProps> = ({
             />
           ) : null}
           <text
-            x={-hw + 92}
-            y={plotBot + 24}
+            x={-hw + 104}
+            y={plotBot + 28}
             textAnchor="middle"
             fontFamily="'Archivo', 'Segoe UI', sans-serif"
-            fontSize={16}
-            fontWeight={800}
-            fill="#4A3C38"
+            fontSize={22}
+            fontWeight={900}
+            fill="#3B2E2B"
           >
             {chartLabelStart.toUpperCase()}
           </text>
           <text
-            x={hw - 88}
-            y={plotBot + 24}
+            x={hw - 102}
+            y={plotBot + 28}
             textAnchor="middle"
             fontFamily="'Archivo Black', 'Archivo', 'Segoe UI', sans-serif"
-            fontSize={18}
+            fontSize={25}
             fontWeight={900}
             fill="#C84B46"
           >
@@ -746,8 +746,8 @@ export const DeadpanReactionCallout: React.FC<DeadpanReactionCalloutProps> = ({
   text,
   tailSide = "left",
   variant = "thought",
-  width = 270,
-  height = 104,
+  width = 370,
+  height = 140,
   stageMode = "9x16",
   frame = 0,
   enterFrame = 0,
@@ -765,7 +765,7 @@ export const DeadpanReactionCallout: React.FC<DeadpanReactionCalloutProps> = ({
 
   const lines = wrapShortLines(text.trim().toUpperCase(), 14, 2);
   const longest = Math.max(1, ...lines.map((l) => l.length));
-  const fontSize = Math.round(clamp((width - 48) / (longest * 0.68), 20, 29));
+  const fontSize = Math.round(clamp((width - 44) / (longest * 0.62), 28, 42));
 
   return (
     <g
@@ -978,7 +978,7 @@ export const CutawayEvidenceCard: React.FC<CutawayEvidenceCardProps> = ({
   headline,
   rows,
   variant = "dossier",
-  width = 396,
+  width = 510,
   frame = 0,
   enterFrame = 0,
   rotationDeg = -2.2,
@@ -991,8 +991,8 @@ export const CutawayEvidenceCard: React.FC<CutawayEvidenceCardProps> = ({
   if (scale <= 0.01) return null;
 
   const rowCount = Math.max(1, rows.length);
-  const rowH = 44;
-  const height = 148 + rowCount * rowH + (footerNote ? 34 : 0);
+  const rowH = 56;
+  const height = 172 + rowCount * rowH + (footerNote ? 40 : 0);
   const hw = width * 0.5;
   const hh = height * 0.5;
 
@@ -1042,23 +1042,23 @@ export const CutawayEvidenceCard: React.FC<CutawayEvidenceCardProps> = ({
       <rect
         x={-hw + 24}
         y={-hh + 22}
-        width={Math.min(188, badgeText.length * 13 + 32)}
-        height={32}
-        rx={6}
+        width={Math.min(265, badgeText.length * 16.5 + 38)}
+        height={40}
+        rx={8}
         fill={accentColor}
         stroke={WARM_INK}
-        strokeWidth={2.6}
+        strokeWidth={3}
       />
       <text
-        x={-hw + 24 + Math.min(188, badgeText.length * 13 + 32) * 0.5}
-        y={-hh + 39}
+        x={-hw + 24 + Math.min(265, badgeText.length * 16.5 + 38) * 0.5}
+        y={-hh + 43}
         textAnchor="middle"
         dominantBaseline="middle"
         fontFamily="'Archivo Black', 'Archivo', 'Segoe UI', sans-serif"
-        fontSize={16}
+        fontSize={21}
         fontWeight={900}
         fill="#FFFDF8"
-        letterSpacing="0.08em"
+        letterSpacing="0.06em"
       >
         {badgeText.toUpperCase()}
       </text>
@@ -1066,10 +1066,10 @@ export const CutawayEvidenceCard: React.FC<CutawayEvidenceCardProps> = ({
       {/* Headline */}
       <text
         x={-hw + 24}
-        y={-hh + 88}
+        y={-hh + 104}
         textAnchor="start"
         fontFamily="'Archivo Black', 'Archivo', 'Segoe UI', sans-serif"
-        fontSize={28}
+        fontSize={Math.round(clamp((width - 54) / Math.max(8, headline.length * 0.64), 28, 38))}
         fontWeight={900}
         fill={WARM_INK}
       >
@@ -1077,28 +1077,28 @@ export const CutawayEvidenceCard: React.FC<CutawayEvidenceCardProps> = ({
       </text>
       <line
         x1={-hw + 24}
-        y1={-hh + 106}
+        y1={-hh + 124}
         x2={hw - 24}
-        y2={-hh + 106}
+        y2={-hh + 124}
         stroke={WARM_INK}
-        strokeWidth={3}
+        strokeWidth={3.6}
         strokeDasharray={variant === "receipt" ? "8 5" : undefined}
       />
 
       {/* Evidence rows */}
       {rows.map((row, idx) => {
-        const ry = -hh + 142 + idx * rowH;
+        const ry = -hh + 162 + idx * rowH;
         return (
           <g key={`ev-r-${idx}`}>
             {row.highlight ? (
               <rect
                 x={-hw + 18}
-                y={ry - 21}
+                y={ry - 24}
                 width={width - 36}
-                height={36}
-                rx={6}
+                height={46}
+                rx={8}
                 fill={accentColor}
-                opacity={0.18}
+                opacity={0.2}
               />
             ) : null}
             <text
@@ -1107,9 +1107,9 @@ export const CutawayEvidenceCard: React.FC<CutawayEvidenceCardProps> = ({
               textAnchor="start"
               dominantBaseline="middle"
               fontFamily="'Archivo', 'Segoe UI', sans-serif"
-              fontSize={19}
-              fontWeight={800}
-              fill="#4B3B35"
+              fontSize={25}
+              fontWeight={900}
+              fill="#3F302A"
             >
               {row.label.toUpperCase()}
             </text>
@@ -1119,7 +1119,7 @@ export const CutawayEvidenceCard: React.FC<CutawayEvidenceCardProps> = ({
               textAnchor="end"
               dominantBaseline="middle"
               fontFamily="'Archivo Black', 'Archivo', 'Segoe UI', sans-serif"
-              fontSize={20}
+              fontSize={26}
               fontWeight={900}
               fill={row.highlight ? accentColor : WARM_INK}
             >
@@ -1128,12 +1128,12 @@ export const CutawayEvidenceCard: React.FC<CutawayEvidenceCardProps> = ({
             {idx < rows.length - 1 ? (
               <line
                 x1={-hw + 24}
-                y1={ry + 21}
+                y1={ry + 28}
                 x2={hw - 24}
-                y2={ry + 21}
+                y2={ry + 28}
                 stroke={WARM_INK}
-                strokeOpacity={0.16}
-                strokeWidth={1.8}
+                strokeOpacity={0.18}
+                strokeWidth={2}
               />
             ) : null}
           </g>
@@ -1143,13 +1143,13 @@ export const CutawayEvidenceCard: React.FC<CutawayEvidenceCardProps> = ({
       {footerNote ? (
         <text
           x={0}
-          y={hh - 20}
+          y={hh - 24}
           textAnchor="middle"
           fontFamily="'Archivo', 'Segoe UI', sans-serif"
-          fontSize={15}
-          fontWeight={800}
-          fill="#6E5A4C"
-          letterSpacing="0.08em"
+          fontSize={20}
+          fontWeight={900}
+          fill="#5C4A3D"
+          letterSpacing="0.06em"
         >
           {footerNote.toUpperCase()}
         </text>

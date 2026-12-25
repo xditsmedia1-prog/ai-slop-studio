@@ -1,10 +1,10 @@
 ---
 name: flat-vector-puppet-studio
-description: Standalone pure-code SVG flat-vector puppet animation style (v2.3.0 — Rover 2.5D Camera Choreography, Description Motion & Full-Body Acting + Tactile Pastel Cardstock + Mandatory 0-3s Hook) for 100% faceless full-screen 9:16 Shorts (1080x1920) and 16:9 YouTube essays (1920x1080) using DescriptionMotionKit.tsx, cameraCraft.ts presets, VirtualCamera25D, puppetActing.ts, PuppetGestures.tsx, RoverGagPrimitives.tsx, PaperCraftPrimitives, puppetCraft.ts, and articulated joint rigs. Completely separate from dark comic cinematic-motion-bg, AI-keyframe rover-hybrid-25d, and agency talking-head daily-reel-pipeline.
-version: 2.3.0
+description: Standalone pure-code SVG flat-vector puppet animation style (v2.4.0 — Rover 3–5.5s Visual Beat Law, Mobile-Legible Chunky Typography, Alive Micro-Acting, Visual Action Staging, AE Camera Choreography & Tactile Pastel Cardstock + Mandatory 0-3s Hook) for 100% faceless full-screen 9:16 Shorts (1080x1920) and 16:9 YouTube essays (1920x1080) using SceneTransitionKit.tsx, DescriptionMotionKit.tsx, cameraCraft.ts presets, VirtualCamera25D, puppetActing.ts, PuppetGestures.tsx, RoverGagPrimitives.tsx, PaperCraftPrimitives, puppetCraft.ts, and articulated joint rigs. Completely separate from dark comic cinematic-motion-bg, AI-keyframe rover-hybrid-25d, and agency talking-head daily-reel-pipeline.
+version: 2.4.0
 ---
 
-# Flat-Vector Puppet Studio Skill (v2.3.0)
+# Flat-Vector Puppet Studio Skill (v2.4.0)
 
 Use this skill when producing **100% faceless, full-screen, pure-code SVG flat-vector puppet animations** (mythology explainers, lore theories, character-driven narrative Shorts & long-form YouTube episodes) with **tactile pastel paper-cut depth** and **After Effects–smooth virtual camera choreography** inside `anti-slop-studio/`.
 
@@ -140,7 +140,15 @@ Upgrades camera movement, visual explanations, and character mass with **100% pu
 
 4. **10-Second Animated Motion Test (`RoverV23MotionTest.tsx`):** Registered in `Root.tsx` as `RoverV23MotionTest` (`1080x1920`, `300f @ 30fps`) demonstrating `wideEstablish` + `CardboardStandee3D` (`popUpX`) → `whipPanToProp` + `ExplainerSpotlightDimmer` + `AnimatedTimelineStrip` + `SelfDrawingAnnotation` → `reactionPunch2x` + `bgBlurPx` DOF + `smug -> shocked` + `dutchShockSnap` → `flipY` `RedPenCrossoutGag` + rebuilt `thumbsUpClear` + `slowDreadCreep` deadpan freeze.
 
-### F. Existing Support Modules (Preserved & Reusable)
+### F. Rover v2.4.0 Visual Beat, Typography, Acting, Action & Transition Laws
+Mandatory standards locked across all pure-code SVG Shorts and 16:9 essays (implemented via `SceneTransitionKit.tsx` + upgraded `RoverGagPrimitives.tsx`):
+1. **3.0–5.5s Visual Beat Law & `<= 3.8s` Deadpan Cap:** Subdivide every long-form block into **`>= 4` narration-synced sub-beats** (`Act 0` cold open `>= 12` beats, `~3.0–5.5s` pacing) via `SubBeatSequencer`. Deadpan reaction holds stay strictly **`<= 3.8s`** (`<= 3.5s` preferred on Shorts).
+2. **Mobile-Legible Chunky Typography Law:** Oversized bold speech bubbles (`28–42px`), sticky notes (`30–50px`), crossout headers/stamps (`28–54px`), whiteboard titles/labels (`24–30px`), and dossier headers/rows (`25–38px`) effortlessly readable at `320px` thumbnail / mobile scale — zero tiny squint text.
+3. **Alive Micro-Acting & Anti-Clone Pose Law:** Fire **`2–3` `ActingCue` shifts per `3–5.5s` sub-beat** (`makeAliveCues` every `~1.1–1.8s`: eye darts, blinks, brow/mouth shifts, squash/lean, `computeImpactShake` ground-rumble on hits). **Strictly ban** identical mirrored `handsOnHips + point` clone poses across co-staged characters or consecutive beats.
+4. **Visual Action Over Sticky-Note Law:** Illustrate named actions and landmarks with **real sculpted paper-cut props, kinetic bursts, dust puffs, and physical lunge/recoil staging** (e.g., Gothic Castle Doom spires, curved-armor Galactus, dynamic strike + recoil) — strictly ban blank labeled placeholder rectangles (like a flat green `"CASTLE DOOM"` box).
+5. **Immersive AE Camera & Tactile Transition Law:** Alternate shot sizes every beat via `buildShotFraming` (`establishingWide` `1.00->1.08`, `tightCloseUp` `1.45->1.68` w/ `bgBlurPx: 2.8`, `dreadDutchCreep` `0°->±2.6°`, `macroPropSwoop` `1.32->1.50`, `epicPullbackReveal` `1.28->1.00`) across 4 parallax planes (`0.55x / 0.85x / 1.0x / 1.35x`). Chain tactile pure-code transitions via `SceneTransitionKit.tsx` (`PaperWipeTransition`, `WhipSlideTransition`, `ZoomDiveTransition` midpoint hard-handoff, selective shock `hard_cut`) — strictly ban slow opacity-crossfade ghosting.
+
+### G. Existing Support Modules (Preserved & Reusable)
 1. **Tactile Cinema Engine (`CinemaFXLayer.tsx`):** `CinemaMaterialDefs`, `RimLightOverlay`, `DepthStageLayer`, `ImpactFX`, `springPopScale`, `computeSpeechEnvelope`, `BlackoutTimerHUD`. Never use full-screen `backdropFilter: blur()`.
 2. **Acting & Environment Parity (`PuppetActingKit.tsx`, `PuppetEnvironmentPack.tsx`, `AmbientWorldFX.tsx`):**
    - `computeEyeLeadState` (eyes dart 3 frames before head turns, 2–3f secondary follow-through)
