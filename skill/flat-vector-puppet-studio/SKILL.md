@@ -1,10 +1,10 @@
 ---
 name: flat-vector-puppet-studio
-description: Standalone pure-code SVG flat-vector puppet animation style (v2.2.0 — Rover Explains Performance, Micro-Acting, Gesture & Visual Gag Engine + Tactile Pastel Cardstock + AE-Style Virtual Camera + Mandatory 0-3s Hook) for 100% faceless full-screen 9:16 Shorts (1080x1920) and 16:9 YouTube essays (1920x1080) using puppetActing.ts, PuppetGestures.tsx, RoverGagPrimitives.tsx, VirtualCamera25D, PaperCraftPrimitives, puppetCraft.ts, and articulated joint rigs. Completely separate from dark comic cinematic-motion-bg, AI-keyframe rover-hybrid-25d, and agency talking-head daily-reel-pipeline.
-version: 2.2.0
+description: Standalone pure-code SVG flat-vector puppet animation style (v2.3.0 — Rover 2.5D Camera Choreography, Description Motion & Full-Body Acting + Tactile Pastel Cardstock + Mandatory 0-3s Hook) for 100% faceless full-screen 9:16 Shorts (1080x1920) and 16:9 YouTube essays (1920x1080) using DescriptionMotionKit.tsx, cameraCraft.ts presets, VirtualCamera25D, puppetActing.ts, PuppetGestures.tsx, RoverGagPrimitives.tsx, PaperCraftPrimitives, puppetCraft.ts, and articulated joint rigs. Completely separate from dark comic cinematic-motion-bg, AI-keyframe rover-hybrid-25d, and agency talking-head daily-reel-pipeline.
+version: 2.3.0
 ---
 
-# Flat-Vector Puppet Studio Skill (v2.2.0)
+# Flat-Vector Puppet Studio Skill (v2.3.0)
 
 Use this skill when producing **100% faceless, full-screen, pure-code SVG flat-vector puppet animations** (mythology explainers, lore theories, character-driven narrative Shorts & long-form YouTube episodes) with **tactile pastel paper-cut depth** and **After Effects–smooth virtual camera choreography** inside `anti-slop-studio/`.
 
@@ -109,7 +109,38 @@ Elevate flat-vector puppet scenes from posed slides into full Rover Explains dry
 
 4. **Visual QA Showcase (`RoverV22Showcase.tsx`):** Registered in `Root.tsx` as `RoverV22Showcase` (`1080x1920`, `30fps`, `180f`), exercising all 10 `GestureType` poses, `smug -> shocked` blink-bridge double-take, `deadpanFreeze` + `awkwardCreep`, `punchlineSnap`, and all 6 gag primitives against `y = 1420` horizon, `y = 1340` caption reference line, and `x = 910` right-rail safe guide.
 
-### E. Existing Support Modules (Preserved & Reusable)
+### E. Rover 2.5D Camera Choreography, Description Motion & Full-Body Acting (v2.3.0)
+Upgrades camera movement, visual explanations, and character mass with **100% pure-code SVG + TypeScript + CSS 3D `perspective()` transforms ONLY** (zero `<Img>`, zero `@keyframes`, zero `Math.random()`, zero `backdropFilter: blur()`):
+
+1. **Camera Choreography Presets & 3-Plane Depth (`cameraCraft.ts` + `VirtualCamera25D.tsx`):**
+   - **Exports:** `buildChoreographedCameraTrack(segments, options?)`, `evaluateCameraBgBlur(frame, schedule)`, `evaluateCameraStreak(frame, schedule)`, `FOREGROUND_SILHOUETTE_DEPTH` (`1.35`), `MIN_CAMERA_OVERSCAN_PX` (`160`), `CameraChoreographyPreset`, `CameraChoreographySegment`, `BuiltChoreographedCamera`.
+   - **6 Reusable Presets:**
+     - `wideEstablish` — `1.0x` full set + gentle breathing push (`1.0 -> 1.045`).
+     - `reactionPunch2x` — fast-in (`aeSnapZoom`), silky-settle push locked on puppet chest/eyes (`1.85x–2.15x`) + dynamic `bgBlurPx` (`2.4–2.6px`).
+     - `whipPanToProp` — eased lateral/diagonal glide onto whiteboards/dossiers/timelines with directional SVG speed-streak impulse.
+     - `dutchShockSnap` — crisp 5-frame micro-tilt (`±4.5°`) + snap zoom punch on plot twists, damping cleanly back to `0°`.
+     - `slowDreadCreep` — smooth continuous monotonic `1.0x -> 1.12x` deadpan zoom.
+     - `setHandoffSlide` — lateral whip slide transitioning cleanly between miniature diorama sets with `>= 160px` overscan enforced.
+   - **3-Plane Depth Controls on `<VirtualCamera25D>`:**
+     - `bgBlurPx`: subtle `1.5–3px` optical DOF blur automatically applied to `depth="bg"` planes when punched in.
+     - `foregroundLayer` + `foregroundBlurPx` (`3.5px` default): dedicated `1.35x` parallax plane for blurred desk edges, foliage fronds, or arch pillars sweeping across corners during pans.
+     - `overscanPx`: enforced `>= 160px` (`240px` default) so aggressive `2.1x` zooms and whip pans never expose canvas edges.
+     - `motionStreak`: optional directional whip-pan speed-streak SVG overlay.
+
+2. **3D Cardboard Standee & Description Motion Kit (`DescriptionMotionKit.tsx`):**
+   - **`CardboardStandee3D` + `computeStandeeAngles`:** CSS `perspective(1200px)` wrapper with deterministic spring `popUpX` (tabletop pop-up hinge) or `flipY` (3D card turn with optional `backFace`) settling cleanly to exact `0deg` + expanding floor shadow.
+   - **`SelfDrawingAnnotation` + `computeDrawProgress`:** Pure SVG `strokeDashoffset` progressive draw-on (`1 -> 0`) for `"arrow" | "circle" | "underline" | "bracket" | "curve"` in warm-ink / red-marker style.
+   - **`ExplainerSpotlightDimmer`:** Smooth radial vignette room dimmer (`0 -> 0.42`, zero `backdropFilter`) focusing attention on charts, timelines, or evidence cards.
+   - **`AnimatedStepListCard` & `AnimatedTimelineStrip`:** Paper-cut explanation boards with sequential `popOvershoot` node reveals on `itemFrames[]` and self-drawing SVG spine/rail connectors (both `9:16` Shorts & `16:9` essays).
+
+3. **Full-Body Acting Physics + v2.2 Gesture Fixes (`puppetActing.ts` + `PuppetGestures.tsx`):**
+   - `resolveActingState` now outputs `torsoLeanDeg` (clamped `[-8, +8]`), volume-preserving `squashX` / `squashY` (`squashX * squashY ≈ 1.0`), `bodyShiftX`, and `hipBounceY` (all strictly locked to neutral `0 / 1 / 0 / 0` under `deadpanFreeze: true`).
+   - Rebuilt `thumbsUpClear` as an unmistakable chunky side-view curled-finger fist with prominent angled thumb + curved web saddle + horizontal stacked finger pads (zero index-finger ambiguity).
+   - Dropped elbow tuck slightly on `chinRub` and `facepalm` so upper arms hang naturally near the ribs instead of poking straight sideways.
+
+4. **10-Second Animated Motion Test (`RoverV23MotionTest.tsx`):** Registered in `Root.tsx` as `RoverV23MotionTest` (`1080x1920`, `300f @ 30fps`) demonstrating `wideEstablish` + `CardboardStandee3D` (`popUpX`) → `whipPanToProp` + `ExplainerSpotlightDimmer` + `AnimatedTimelineStrip` + `SelfDrawingAnnotation` → `reactionPunch2x` + `bgBlurPx` DOF + `smug -> shocked` + `dutchShockSnap` → `flipY` `RedPenCrossoutGag` + rebuilt `thumbsUpClear` + `slowDreadCreep` deadpan freeze.
+
+### F. Existing Support Modules (Preserved & Reusable)
 1. **Tactile Cinema Engine (`CinemaFXLayer.tsx`):** `CinemaMaterialDefs`, `RimLightOverlay`, `DepthStageLayer`, `ImpactFX`, `springPopScale`, `computeSpeechEnvelope`, `BlackoutTimerHUD`. Never use full-screen `backdropFilter: blur()`.
 2. **Acting & Environment Parity (`PuppetActingKit.tsx`, `PuppetEnvironmentPack.tsx`, `AmbientWorldFX.tsx`):**
    - `computeEyeLeadState` (eyes dart 3 frames before head turns, 2–3f secondary follow-through)
@@ -153,10 +184,15 @@ Elevate flat-vector puppet scenes from posed slides into full Rover Explains dry
 ## 4. Audio, Whisper Sync, `-14.0 LUFS` Mastering & External Music Track Mode
 
 - **Strict Zod Props Schema:** Accept optional `audioSrc`, `bgmSrc`, `bgmEnabled` (default `true` for standard scored Shorts, `false` for External Music Track Mode), `bgmVolume` (`~0.16` when enabled), `sfxCues`, `beatFrames`, `visemeSpans`, `energyProfile`, and `captions` so local TTS (`pipeline/local_tts.py`), CPU `int8` Faster-Whisper (`pipeline/sync_short_core.py`), and SFX drop straight into `--props` with zero geometry edits.
-- **External Music Track Mode (`bgmEnabled: false` — Mandatory When Pairing External Songs):**
+- **External Music Track Mode (`bgmEnabled: false` — Mandatory When Pairing External Songs & Clean Foley Pairing):**
   - Use whenever a Short will be paired with an external soundtrack in post or directly inside Instagram Reels / YouTube Shorts (e.g., *Avengers: Doomsday — The World Ends*).
   - **Skip `pipeline/bgm_director.py`** and render **ZERO BGM track** (`bgmSrc: undefined`, `bgmEnabled: false`).
-  - Mix **ONLY** mastered **`-14.0 LUFS` VO** + **subtle tactile SFX** (paper rustles, wooden chess clicks, marker scribbles, soft paper whooshes) so there is zero harmonic/rhythmic clash when the external song is layered in post.
+  - Mix **ONLY** mastered **`-14.0 LUFS` VO** + **subtle tactile foley SFX** (kept `<= 0.42` volume) locked to v2.3 motion events:
+    - `CardboardStandee3D` (`popUpX` / `flipY`): crisp matte cardstock *thump / flip-snap*.
+    - `whipPanToProp` / `setHandoffSlide`: soft airy paper *whoosh* (2–4f pre-lap).
+    - `SelfDrawingAnnotation` / `RedPenCrossoutGag`: dry felt-tip *marker scribble* & rubber-stamp *thud*.
+    - `dutchShockSnap` / `reactionPunch2x`: subtle punch *pop* or record *scratch-stop* leading into silence.
+    - `deadpanFreeze` + `slowDreadCreep`: drop all ambience to clean silence + single tiny sweat-drop *plink* or wooden chess *click*.
 - **Standard Scored Mode (`bgmEnabled: true`):** Use `pipeline/bgm_director.py` (`mystery_pulse`, `lore_wonder`, `hero_march`, `dread_doom`, `combat_surge`, `twist_drop` + `audio_energy.json`), dipping BGM sharply (`~0.02`) on final punchline setups.
 - **Mastering & Verification (`pipeline/audio_master.py`):** Target **`-14.0 LUFS` integrated loudness / `-1.0 dBTP` true peak**. Run an `ebur128=peak=true` check on the final MP4 and apply a lossless-video `-c:v copy` 2-pass `loudnorm=I=-14.0:TP=-1.5:LRA=7` pass whenever raw true peak exceeds `-1.0 dBTP`.
 - **Canonical File & Asset Locations (`README.md`):** Runtime audio/SFX ONLY in `remotion-engine/public/audio/<project>/` (or `remotion-engine/public/sfx/`), reusable puppet modules in `remotion-engine/src/explainer25d/puppets/`, compositions in `remotion-engine/src/compositions/`, and rendered masters, QA stills (`output/<project>/qa/`), and `<project>_props.json` ONLY in `output/<project>/`. Mirror edits between `.agents/skills/flat-vector-puppet-studio/SKILL.md` and `skill/flat-vector-puppet-studio/SKILL.md` with byte-for-byte SHA-256 parity.
