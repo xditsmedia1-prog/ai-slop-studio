@@ -12,6 +12,185 @@ function hashSigned(seed: number, index: number): number {
   return (x - Math.floor(x)) * 2 - 1;
 }
 
+/** Deterministic seeded PRNG (`mulberry32`) for in-memory procedural cardstock tile generation. */
+function mulberry32(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** Smooth cubic Hermite interpolation curve for seamless periodic noise lattices. */
+function smoothstep01(t: number): number {
+  return t * t * (3 - 2 * t);
+}
+
+/** Builds a small tileable float lattice (`size x size`) for seamless periodic value noise. */
+function buildPeriodicLattice(size: number, rand: () => number): Float32Array {
+  const grid = new Float32Array(size * size);
+  for (let i = 0; i < grid.length; i++) {
+    grid[i] = rand();
+  }
+  return grid;
+}
+
+/** Evaluates seamless wrapped bilinear-smoothstep noise in `[0, 1]` on a `512x512` tile. */
+function samplePeriodicNoise(
+  grid: Float32Array,
+  period: number,
+  u: number,
+  v: number
+): number {
+  const gx = u * period;
+  const gy = v * period;
+  const x0 = Math.floor(gx);
+  const y0 = Math.floor(gy);
+  const fx = smoothstep01(gx - x0);
+  const fy = smoothstep01(gy - y0);
+  const ix0 = ((x0 % period) + period) % period;
+  const iy0 = ((y0 % period) + period) % period;
+  const ix1 = (ix0 + 1) % period;
+  const iy1 = (iy0 + 1) % period;
+  const v00 = grid[iy0 * period + ix0];
+  const v10 = grid[iy0 * period + ix1];
+  const v01 = grid[iy1 * period + ix0];
+  const v11 = grid[iy1 * period + ix1];
+  const top = v00 + (v10 - v00) * fx;
+  const bot = v01 + (v11 - v01) * fx;
+  return top + (bot - top) * fy;
+}
+
+const CARDSTOCK_TILE_SIZE = 512;
+const cardstockTileCache = new Map<string, string>();
+
+/**
+ * Generates & caches ONE seamless deterministic `512x512` warm matte cardstock +
+ * kraft-fiber PNG data URL in memory per Chromium worker (zero external files on disk).
+ * Eliminates per-frame CPU SVG `<feTurbulence>` rasterization during `mode="html"` renders.
+ */
+export function getCachedCardstockTileDataUrl(
+  grainOpacity: number,
+  fiberOpacity: number,
+  seed = 11
+): string | null {
+  if (typeof document === "undefined") return null;
+  const safeGrain = clamp(grainOpacity, 0.03, 0.3);
+  const safeFiber = clamp(fiberOpacity, 0, 0.24);
+  const key = `${safeGrain.toFixed(3)}:${safeFiber.toFixed(3)}:${seed}`;
+  const cached = cardstockTileCache.get(key);
+  if (cached) return cached;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = CARDSTOCK_TILE_SIZE;
+  canvas.height = CARDSTOCK_TILE_SIZE;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+
+  const rand = mulberry32((seed * 2654435761) >>> 0);
+  const coarse = buildPeriodicLattice(8, rand);
+  const medium = buildPeriodicLattice(24, rand);
+  const fine = buildPeriodicLattice(64, rand);
+
+  const img = ctx.createImageData(CARDSTOCK_TILE_SIZE, CARDSTOCK_TILE_SIZE);
+  const data = img.data;
+  const toothAlpha = clamp(Math.round(safeGrain * 255 * 0.72), 12, 92);
+
+  // Seamless 3-octave warm matte construction-paper mottling & tooth matching v2.1 feTurbulence
+  for (let y = 0; y < CARDSTOCK_TILE_SIZE; y++) {
+    const v = y / CARDSTOCK_TILE_SIZE;
+    for (let x = 0; x < CARDSTOCK_TILE_SIZE; x++) {
+      const u = x / CARDSTOCK_TILE_SIZE;
+      const n =
+        samplePeriodicNoise(coarse, 8, u, v) * 0.34 +
+        samplePeriodicNoise(medium, 24, u, v) * 0.4 +
+        samplePeriodicNoise(fine, 64, u, v) * 0.26;
+      // Soft velvety cardstock curve matching v2.1 soft-light look without speckling/crushing
+      const centered = (n - 0.5) * 1.18;
+      const val = clamp(Math.round(128 + centered * 96), 36, 224);
+      const off = (y * CARDSTOCK_TILE_SIZE + x) * 4;
+      data[off] = clamp(val + 3, 0, 255); // subtle warm paper bias
+      data[off + 1] = val;
+      data[off + 2] = clamp(val - 4, 0, 255);
+      data[off + 3] = toothAlpha;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+
+  // Seamless wrapped organic kraft speckles & straight micro-fibers (subtle, matching v2.1)
+  if (safeFiber > 0) {
+    const fiberScale = safeFiber / 0.12;
+    const drawWrapped = (fn: (ox: number, oy: number) => void) => {
+      for (let oy = -CARDSTOCK_TILE_SIZE; oy <= CARDSTOCK_TILE_SIZE; oy += CARDSTOCK_TILE_SIZE) {
+        for (let ox = -CARDSTOCK_TILE_SIZE; ox <= CARDSTOCK_TILE_SIZE; ox += CARDSTOCK_TILE_SIZE) {
+          fn(ox, oy);
+        }
+      }
+    };
+
+    const speckCount = 86;
+    for (let i = 0; i < speckCount; i++) {
+      const sx = rand() * CARDSTOCK_TILE_SIZE;
+      const sy = rand() * CARDSTOCK_TILE_SIZE;
+      const sr = 0.65 + rand() * 0.95;
+      const isLight = rand() > 0.48;
+      const alpha = clamp((isLight ? 0.11 : 0.1) * fiberScale, 0.03, 0.22);
+      ctx.fillStyle = isLight ? `rgba(246, 239, 224, ${alpha.toFixed(3)})` : `rgba(54, 40, 31, ${alpha.toFixed(3)})`;
+      const nearEdge =
+        sx < 4 || sx > CARDSTOCK_TILE_SIZE - 4 || sy < 4 || sy > CARDSTOCK_TILE_SIZE - 4;
+      if (nearEdge) {
+        drawWrapped((ox, oy) => {
+          ctx.beginPath();
+          ctx.arc(sx + ox, sy + oy, sr, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      } else {
+        ctx.beginPath();
+        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    const fiberCount = 28;
+    ctx.lineCap = "round";
+    for (let i = 0; i < fiberCount; i++) {
+      const fx = rand() * CARDSTOCK_TILE_SIZE;
+      const fy = rand() * CARDSTOCK_TILE_SIZE;
+      // Avoid near-horizontal bands so no horizontal streaks appear
+      const rawAng = rand() * Math.PI * 2;
+      const ang = Math.abs(Math.sin(rawAng)) < 0.28 ? rawAng + 0.55 : rawAng;
+      const len = 4 + rand() * 7;
+      const ex = fx + Math.cos(ang) * len;
+      const ey = fy + Math.sin(ang) * len;
+      const isLight = rand() > 0.5;
+      const alpha = clamp((isLight ? 0.09 : 0.085) * fiberScale, 0.03, 0.18);
+      ctx.strokeStyle = isLight ? `rgba(247, 240, 225, ${alpha.toFixed(3)})` : `rgba(58, 43, 32, ${alpha.toFixed(3)})`;
+      ctx.lineWidth = 0.7 + rand() * 0.4;
+      const nearEdge =
+        fx < 16 || fx > CARDSTOCK_TILE_SIZE - 16 || fy < 16 || fy > CARDSTOCK_TILE_SIZE - 16;
+      if (nearEdge) {
+        drawWrapped((ox, oy) => {
+          ctx.beginPath();
+          ctx.moveTo(fx + ox, fy + oy);
+          ctx.lineTo(ex + ox, ey + oy);
+          ctx.stroke();
+        });
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(fx, fy);
+        ctx.lineTo(ex, ey);
+        ctx.stroke();
+      }
+    }
+  }
+
+  const dataUrl = canvas.toDataURL("image/png");
+  cardstockTileCache.set(key, dataUrl);
+  return dataUrl;
+}
+
 /* ============================================================================
  * 1. CURATED MUTED MATTE PASTEL PAPER-STOCK PALETTES
  * ============================================================================ */
@@ -364,6 +543,45 @@ export const PaperGrainOverlay: React.FC<PaperGrainOverlayProps> = ({
   );
 
   if (mode === "svg") return innerSvgContent;
+
+  const tileUrl = getCachedCardstockTileDataUrl(safeGrain, safeFiber, seed);
+  if (tileUrl) {
+    return (
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          pointerEvents: "none",
+          zIndex,
+          overflow: "hidden",
+        }}
+      >
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            backgroundImage: `url(${tileUrl})`,
+            backgroundRepeat: "repeat",
+            backgroundSize: `${CARDSTOCK_TILE_SIZE}px ${CARDSTOCK_TILE_SIZE}px`,
+            backgroundPosition: `${boilDx.toFixed(1)}px ${boilDy.toFixed(1)}px`,
+            mixBlendMode: "soft-light",
+            pointerEvents: "none",
+          }}
+        />
+        {safeVig > 0 ? (
+          <div
+            style={{
+              position: "absolute",
+              inset: 0,
+              background: `radial-gradient(ellipse 72% 72% at 50% 46%, rgba(0, 0, 0, 0) 52%, ${vignetteColor} 100%)`,
+              opacity: safeVig,
+              pointerEvents: "none",
+            }}
+          />
+        ) : null}
+      </div>
+    );
+  }
 
   return (
     <div
