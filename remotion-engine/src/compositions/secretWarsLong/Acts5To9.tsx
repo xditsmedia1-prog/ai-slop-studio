@@ -2,83 +2,79 @@ import React, { useId } from "react";
 import { AbsoluteFill } from "remotion";
 import { AmbientWorldFX } from "../../explainer25d/puppets/AmbientWorldFX";
 import {
+  type ColorWorldId16x9,
   PuppetStage16x9,
   WORLD_PALETTES_16X9,
 } from "../../explainer25d/puppets/PuppetStage16x9";
 import {
   SubBeatSequencer,
   type SubBeatSpec,
+  buildShotFraming,
+  computeImpactShake,
 } from "../../explainer25d/puppets/SceneTransitionKit";
 import { ParallaxPlane, VirtualCamera25D } from "../../explainer25d/puppets/VirtualCamera25D";
-import {
-  type CameraChoreographySegment,
-  buildChoreographedCameraTrack,
-  evaluateCameraBgBlur,
-  evaluateCameraStreak,
-} from "../../explainer25d/puppets/cameraCraft";
 import { ShadowEdgeRect, WARM_INK } from "../../explainer25d/puppets/puppetCraft";
 import {
   ACTS_5_TO_9_SUB_BEATS,
   SubBeatHero5To9,
+  getShotFraming5To9,
   renderStandeeOverlay5To9,
 } from "./ActSubBeats5To9";
 import { LONG_HEIGHT, LONG_HORIZON_Y, LONG_WIDTH, type LongBlockSpec } from "./types";
 
 /* ============================================================================
  * Acts5To9.tsx — Blocks 5.1..9.4 (20 blocks, 99 narration-synced sub-beats)
- * Visual Beat Density & Smooth Transition Overhaul (Step B):
- * - Every block subdivided into 4–6 sub-beats (`3.0–5.5s` VO pacing)
- * - Smooth pure-code SVG transitions via `SceneTransitionKit.tsx`:
- *   `PaperWipeTransition`, `WhipSlideTransition`, `ZoomDiveTransition`,
- *   `CardboardStandee3D` flips, and selective shock hard-cuts.
- * - True 4-plane parallax: bg (0.55x) + mid (0.85x) + hero (1.0x) + fg (1.32x, blur 3.0px)
- * - Continuity lock: Doom loses crown in 8.4b and stays crownless through 9.3!
- * - Zero opacity-crossfade ghosting, zero <Img>, zero Math.random(), zero backdropFilter.
+ * Rover Explains v2.4.0 Master Pass:
+ * - Alternating AE shot framing presets (`buildShotFraming`) + rack-focus `bgBlurPx`
+ * - Heavy `computeImpactShake` on Ben marching (`8.1b`/`8.1c`), Cyclops snap (`6.3c`),
+ *   Thanos spine rip (`8.2b`), Gauntlet clash (`8.3a`/`8.3b`), Maker slice (`8.4a`)
+ * - Cosmic starfield override for `9.1*` (rebuilding universes — NO Latverian shelves!)
+ * - Continuity lock: Doom drops crown in `8.4b` and stays crownless through `9.3`
+ * - Zero opacity-crossfade ghosting, zero <Img>, zero Math.random(), zero backdropFilter
  * ============================================================================ */
 
 function sanitizeId(raw: string): string {
   return raw.replace(/[^a-zA-Z0-9_-]/g, "");
 }
 
-function makeSubBeatCam(subBeatId: string, beatIndex: number, dur: number): CameraChoreographySegment[] {
-  const d = Math.max(36, dur);
-  switch (subBeatId) {
-    case "5.4d":
-    case "6.3e":
-    case "7.2c":
-    case "8.4d":
-    case "9.3b":
-      return [{ preset: "slowDreadCreep", startFrame: 0, durationFrames: d, fromZoom: 1.0, targetX: 0, targetY: -16, targetZoom: 1.1 }];
-    case "6.3c":
-    case "8.2b":
-    case "8.4a":
-      return [{ preset: "dutchShockSnap", startFrame: 0, durationFrames: d, targetX: 0, targetY: -12, targetZoom: 1.06, tiltSign: -1 }];
-    case "9.4f":
-      return [{ preset: "wideEstablish", startFrame: 0, durationFrames: d, targetX: -12, targetY: 0, targetZoom: 1.03 }];
-    default: {
-      const sign = beatIndex % 2 === 0 ? 1 : -1;
-      return [
-        {
-          preset: "wideEstablish",
-          startFrame: 0,
-          durationFrames: d,
-          targetX: sign * 22,
-          targetY: beatIndex % 3 === 0 ? -12 : -4,
-          targetZoom: 1.06,
-        },
-      ];
-    }
-  }
-}
-
 /** Act-specific mid-ground diorama architecture (0.85x parallax). */
-const Acts5To9MidLayer: React.FC<{ act: number; blockId: string; frame: number; uid: string }> = ({
-  act,
-  blockId,
-  frame,
-  uid,
-}) => {
+const Acts5To9MidLayer: React.FC<{
+  act: number;
+  blockId: string;
+  subBeatId: string;
+  frame: number;
+  uid: string;
+}> = ({ act, blockId, subBeatId, frame, uid }) => {
   const lanternId = `ct-lt-${uid}`;
+  const nebulaId = `nb-gl-${uid}`;
+
+  // Block 9.1 (Multiverse Rebirth): DEEP COSMIC STARFIELD + pastel nebula clouds (NOT Victor's library!)
+  if (blockId === "9.1" || subBeatId.startsWith("9.1")) {
+    return (
+      <g>
+        <defs>
+          <radialGradient id={nebulaId} cx="50%" cy="46%" r="58%">
+            <stop offset="0%" stopColor="#7C56A8" stopOpacity={0.44} />
+            <stop offset="48%" stopColor="#3B628A" stopOpacity={0.28} />
+            <stop offset="100%" stopColor="#241F35" stopOpacity={0} />
+          </radialGradient>
+        </defs>
+        <rect x={-260} y={-200} width={2440} height={1480} fill={`url(#${nebulaId})`} />
+        <ellipse cx={420} cy={285} rx={340} ry={160} fill="#68B894" opacity={0.14} />
+        <ellipse cx={1480} cy={315} rx={360} ry={175} fill="#C26487" opacity={0.16} />
+        {Array.from({ length: 34 }).map((_, i) => {
+          const sx = ((i * 197 + 80) % 2100) - 90;
+          const sy = ((i * 131 + 40) % 860) - 20;
+          const r = 2 + (i % 4) * 1.4;
+          const tw = 0.52 + Math.sin(frame * 0.08 + i * 1.7) * 0.34;
+          return <circle key={`cs9-${i}`} cx={sx} cy={sy} r={r} fill="#FAF4E6" opacity={tw.toFixed(2)} />;
+        })}
+        <circle cx={960} cy={440} r={330} fill="none" stroke="#E5C675" strokeWidth={2.5} strokeDasharray="16 14" opacity={0.34} />
+        <circle cx={960} cy={440} r={435} fill="none" stroke="#76E4F7" strokeWidth={2} strokeDasharray="10 22" opacity={0.26} />
+      </g>
+    );
+  }
+
   if (act === 5 || act === 6) {
     return (
       <g opacity={0.62}>
@@ -136,6 +132,7 @@ const Acts5To9MidLayer: React.FC<{ act: number; blockId: string; frame: number; 
     );
   }
   if (blockId === "9.4") return null;
+  // Block 9.2–9.3: Latverian arched balcony study with warm sunrise shafts & oak bookshelves
   return (
     <g>
       <polygon points="740,145 1180,145 1480,1080 560,1080" fill="#F0DFC2" opacity={0.14} />
@@ -190,8 +187,19 @@ const Acts5To9MidLayer: React.FC<{ act: number; blockId: string; frame: number; 
   );
 };
 
-/** Blurred foreground framing silhouettes (1.32x parallax, blurPx: 3.0). */
-const Acts5To9Foreground: React.FC<{ act: number }> = ({ act }) => {
+/** Blurred foreground framing silhouettes (1.35x parallax, blurPx: 3.0). */
+const Acts5To9Foreground: React.FC<{ act: number; blockId: string }> = ({ act, blockId }) => {
+  if (blockId === "9.1") {
+    // Floating soft cosmic dust silhouettes for rebirth sequence
+    return (
+      <g opacity={0.44} fill="#E5C675">
+        <circle cx={90} cy={180} r={24} />
+        <circle cx={1820} cy={220} r={30} />
+        <circle cx={140} cy={940} r={38} fill="#76E4F7" />
+        <circle cx={1780} cy={910} r={34} fill="#C26487" />
+      </g>
+    );
+  }
   if (act === 5 || act === 6) {
     return (
       <g opacity={0.8}>
@@ -241,7 +249,9 @@ export const Acts5To9Renderer: React.FC<{
 }> = ({ block, localFrame, globalFrame, isEndScreenActive }) => {
   const uid = sanitizeId(useId());
   const dur = Math.max(48, block.endFrame - block.startFrame);
-  const pal = WORLD_PALETTES_16X9[block.world];
+  // Cosmic starfield override for Block 9.1 (rebuilding universes — keeps 9.3a Latveria reveal fresh!)
+  const resolvedWorld: ColorWorldId16x9 = block.id === "9.1" ? "cosmic_creation" : block.world;
+  const pal = WORLD_PALETTES_16X9[resolvedWorld];
   const beats: readonly SubBeatSpec[] = ACTS_5_TO_9_SUB_BEATS[block.id] ?? [
     { id: `${block.id}a`, startFrac: 0, endFrac: 1, transition: "hard_cut" },
   ];
@@ -255,41 +265,59 @@ export const Acts5To9Renderer: React.FC<{
         width={LONG_WIDTH}
         height={LONG_HEIGHT}
         renderBeat={(beat, ctx) => {
-          const camTrack = buildChoreographedCameraTrack(
-            makeSubBeatCam(beat.id, ctx.beatIndex, ctx.beatDuration),
-            { overscanPx: 260, stageWidth: LONG_WIDTH }
-          );
-          const bgBlurPx =
-            beat.id === "5.4d" || beat.id === "6.3e" || beat.id === "7.2c"
-              ? 2.6
-              : evaluateCameraBgBlur(ctx.beatFrame, camTrack.bgBlurSchedule);
-          const motionStreak = evaluateCameraStreak(ctx.beatFrame, camTrack.motionStreakSchedule);
+          const spec = getShotFraming5To9(beat.id, ctx.beatIndex);
+          const framing = buildShotFraming(spec.preset, ctx.beatDuration, {
+            focusX: spec.focusX,
+            focusY: spec.focusY,
+            truckDir: spec.truckDir,
+            tiltSign: spec.tiltSign,
+          });
+          // Heavy deterministic ground-rumble / impact camera shakes on physical action beats!
+          const stompPeriod = 14;
+          const stompLocal = ctx.beatFrame - Math.floor(ctx.beatFrame / stompPeriod) * stompPeriod;
+          const shake =
+            beat.id === "8.1b" || beat.id === "8.1c"
+              ? computeImpactShake(stompLocal, 0, 10, 11)
+              : beat.id === "8.2b"
+                ? computeImpactShake(ctx.beatFrame, 0, 24, 22)
+                : beat.id === "6.3c" || beat.id === "8.4a"
+                  ? computeImpactShake(ctx.beatFrame, 0, 18, 16)
+                  : beat.id === "8.3a" || beat.id === "8.3b"
+                    ? computeImpactShake(ctx.beatFrame, 2, 16, 13)
+                    : { x: 0, y: 0, rotateDeg: 0, active: false };
           const standeeOverlay = renderStandeeOverlay5To9(beat.id, ctx.beatFrame, globalFrame);
 
           return (
-            <AbsoluteFill style={{ backgroundColor: pal.skyMid, overflow: "hidden" }}>
+            <AbsoluteFill
+              style={{
+                backgroundColor: pal.skyMid,
+                overflow: "hidden",
+                transform: shake.active
+                  ? `translate3d(${shake.x}px, ${shake.y}px, 0) rotate(${shake.rotateDeg}deg)`
+                  : undefined,
+              }}
+            >
               <VirtualCamera25D
-                keyframes={camTrack.keyframes}
+                keyframes={framing.keyframes}
                 frame={ctx.beatFrame}
                 width={LONG_WIDTH}
                 height={LONG_HEIGHT}
-                overscanPx={camTrack.overscanPx}
-                bgBlurPx={bgBlurPx}
-                motionStreak={motionStreak}
+                overscanPx={framing.overscanPx}
+                bgBlurPx={framing.bgBlurPx}
                 backgroundColor={pal.skyMid}
-                foregroundLayer={<Acts5To9Foreground act={block.act} />}
+                foregroundLayer={<Acts5To9Foreground act={block.act} blockId={block.id} />}
                 foregroundBlurPx={3.0}
               >
                 <ParallaxPlane depth="bg" asSvg={false} zIndex={4}>
                   <PuppetStage16x9
-                    world={block.world}
+                    world={resolvedWorld}
                     horizonY={LONG_HORIZON_Y}
                     durationInFrames={Math.max(24, ctx.beatDuration)}
                     shotCamera={{
                       scaleFrom: 1.0,
                       scaleTo: 1.03,
                       panXFrom: 0,
-                      panXTo: ctx.beatIndex % 2 === 0 ? 12 : -12,
+                      panXTo: ctx.beatIndex % 2 === 0 ? 16 : -16,
                       panYFrom: 0,
                       panYTo: 0,
                     }}
@@ -302,6 +330,7 @@ export const Acts5To9Renderer: React.FC<{
                   <Acts5To9MidLayer
                     act={block.act}
                     blockId={block.id}
+                    subBeatId={beat.id}
                     frame={globalFrame}
                     uid={`${uid}-${beat.id}`}
                   />

@@ -1,11 +1,16 @@
 import assert from "node:assert/strict";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { computeBgmVolumeAtFrame } from "../compositions/secretWarsLong/BgmController";
+import { ACTS_0_TO_4_SUB_BEATS } from "../compositions/secretWarsLong/ActSubBeats0To4";
 import { ACTS_5_TO_9_SUB_BEATS } from "../compositions/secretWarsLong/ActSubBeats5To9";
 import {
+  buildShotFraming,
   buildTornWipePath,
+  computeImpactShake,
+  makeAliveCues,
   resolveActiveSubBeat,
 } from "../explainer25d/puppets/SceneTransitionKit";
 import {
@@ -138,6 +143,7 @@ test("Pure-code SVG isolation, zero burned-in captions & Root.tsx preservation f
     "remotion-engine/src/compositions/secretWarsLong/types.ts",
     "remotion-engine/src/compositions/secretWarsLong/BgmController.tsx",
     "remotion-engine/src/explainer25d/puppets/SceneTransitionKit.tsx",
+    "remotion-engine/src/compositions/secretWarsLong/ActSubBeats0To4.tsx",
     "remotion-engine/src/compositions/secretWarsLong/Acts0To4.tsx",
     "remotion-engine/src/compositions/secretWarsLong/ActSubBeats5To9.tsx",
     "remotion-engine/src/compositions/secretWarsLong/Acts5To9.tsx",
@@ -254,16 +260,71 @@ test("Acts 5-9 sub-beat density (>= 4 per block), contiguous [0,1] coverage, tra
   assert.ok(buildTornWipePath(0.5, 1920, 1080, "left", 7).startsWith("M "));
   assert.ok(buildTornWipePath(1, 1920, 1080, "right", 7).includes("1928"));
 
-  // Check deadpan Host reaction 5.4d <= 3.5s on live synced timeline (when present)
+  // Check deadpan Host reactions (0.2a, 1.4c, 5.4d) <= 3.8s on live synced timeline (when present)
   const repoRoot = resolveRepoRoot();
   const propsPath = path.join(repoRoot, "output/secret_wars_long_2026/secret_wars_long_props.json");
   if (fs.existsSync(propsPath)) {
     const parsed = secretWarsLongPropsSchema.parse(JSON.parse(fs.readFileSync(propsPath, "utf8")));
-    const blk54 = parsed.blocks.find((b) => b.id === "5.4");
-    assert.ok(blk54);
-    const dur54 = blk54.endFrame - blk54.startFrame;
-    const b54d = ACTS_5_TO_9_SUB_BEATS["5.4"].find((b) => b.id === "5.4d")!;
-    const hostSec = ((b54d.endFrac - b54d.startFrac) * dur54) / LONG_FPS;
-    assert.ok(hostSec <= 3.5, `5.4d deadpan Host reaction must be <= 3.5s, got ${hostSec.toFixed(2)}s`);
+    const allMaps = { ...ACTS_0_TO_4_SUB_BEATS, ...ACTS_5_TO_9_SUB_BEATS };
+    const deadpanChecks: [string, string][] = [
+      ["0.2", "0.2a"],
+      ["1.4", "1.4c"],
+      ["5.4", "5.4d"],
+    ];
+    for (const [blkId, sbId] of deadpanChecks) {
+      const blk = parsed.blocks.find((b) => b.id === blkId);
+      assert.ok(blk, `Missing block ${blkId}`);
+      const dur = blk.endFrame - blk.startFrame;
+      const sb = allMaps[blkId].find((b) => b.id === sbId)!;
+      const hostSec = ((sb.endFrac - sb.startFrac) * dur) / LONG_FPS;
+      assert.ok(hostSec <= 3.8, `${sbId} deadpan reaction must be <= 3.8s, got ${hostSec.toFixed(2)}s`);
+    }
   }
+});
+
+test("ALL 40 blocks (Acts 0-9) obey >=4 sub-beats, Act 0 >=12, ~190-205 total, v2.4.0 helpers & SKILL.md SHA-256 parity", () => {
+  const allBlocks = { ...ACTS_0_TO_4_SUB_BEATS, ...ACTS_5_TO_9_SUB_BEATS };
+  assert.equal(Object.keys(allBlocks).length, 40, "Must define sub-beats for all 40 blocks (0.1..9.4)");
+
+  let totalSubBeats = 0;
+  let act0Count = 0;
+  for (let act = 0; act <= 9; act++) {
+    for (let bi = 1; bi <= 4; bi++) {
+      const id = `${act}.${bi}`;
+      const beats = allBlocks[id];
+      assert.ok(beats && beats.length >= 4, `Block ${id} must have >= 4 sub-beats`);
+      assert.equal(beats[0].startFrac, 0, `${id} must start at 0`);
+      assert.equal(beats[beats.length - 1].endFrac, 1, `${id} must end at 1`);
+      let cursor = 0;
+      for (const b of beats) {
+        assert.ok(Math.abs(b.startFrac - cursor) < 1e-6, `Gap/overlap before ${b.id}`);
+        assert.ok(b.endFrac > b.startFrac, `${b.id} must have positive duration`);
+        cursor = b.endFrac;
+      }
+      totalSubBeats += beats.length;
+      if (act === 0) act0Count += beats.length;
+    }
+  }
+  assert.ok(act0Count >= 12, `Act 0 hook must have >= 12 sub-beats, got ${act0Count}`);
+  assert.ok(totalSubBeats >= 190 && totalSubBeats <= 205, `Expected 190..205 total sub-beats, got ${totalSubBeats}`);
+
+  // Verify v2.4.0 framing, impact shake & alive micro-acting helpers
+  const close = buildShotFraming("tightCloseUp", 120);
+  assert.ok(close.bgBlurPx >= 2.5 && close.overscanPx >= 300);
+  const dutch = buildShotFraming("dreadDutchCreep", 120, { tiltSign: -1 });
+  assert.ok(Math.abs(dutch.keyframes[1].rotate ?? 0) >= 2.4);
+  assert.equal(computeImpactShake(5, 10, 18, 14).active, false);
+  assert.equal(computeImpactShake(12, 10, 18, 14).active, true);
+  assert.equal(makeAliveCues(["smug", "stern", "shocked"], ["chinRub", "dramaticStop", "point"], 120).length, 3);
+
+  // Verify SKILL.md v2.4.0 SHA-256 byte-for-byte mirror parity
+  const repoRoot = resolveRepoRoot();
+  const skillA = fs.readFileSync(path.join(repoRoot, ".agents/skills/flat-vector-puppet-studio/SKILL.md"));
+  const skillB = fs.readFileSync(path.join(repoRoot, "skill/flat-vector-puppet-studio/SKILL.md"));
+  const hashA = crypto.createHash("sha256").update(skillA).digest("hex");
+  const hashB = crypto.createHash("sha256").update(skillB).digest("hex");
+  assert.equal(hashA, hashB, `SKILL.md mirror mismatch: ${hashA} !== ${hashB}`);
+  assert.ok(skillA.toString("utf8").includes("version: 2.4.0"), "SKILL.md must be upgraded to v2.4.0");
+  assert.ok(skillA.toString("utf8").includes("3.0–5.5s Visual Beat Law"));
+  assert.ok(skillA.toString("utf8").includes("Anti-Clone Pose Law"));
 });

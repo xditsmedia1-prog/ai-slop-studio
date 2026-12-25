@@ -1612,15 +1612,40 @@ export const ThanosRig: React.FC<{
   frame: number;
   acting: ResolvedActingState;
   spineCutoutPop?: number;
-}> = ({ x = 0, y = 0, scale = 1, frame, acting, spineCutoutPop = 0 }) => {
+  leftGesture?: GestureType;
+  rightGesture?: GestureType;
+  leftTarget?: { x: number; y: number };
+  rightTarget?: { x: number; y: number };
+  bodyRotateDeg?: number;
+  shockEyes?: boolean;
+  mouthOpen?: boolean;
+}> = ({
+  x = 0,
+  y = 0,
+  scale = 1,
+  frame,
+  acting,
+  spineCutoutPop = 0,
+  leftGesture,
+  rightGesture,
+  leftTarget,
+  rightTarget,
+  bodyRotateDeg = 0,
+  shockEyes = false,
+  mouthOpen = false,
+}) => {
   const uid = sanitizeSvgId(useId());
   const armorGradId = `th-ar-${uid}`;
   const goldGradId = `th-gd-${uid}`;
-  const rightG: GestureType = acting.gesture ?? "point";
-  const useRightRest = rightG === "openExplain" || rightG === "palmUpShrug" || rightG === "dramaticStop";
+  const leftG: GestureType = leftGesture ?? "openExplain";
+  const rightG: GestureType = rightGesture ?? acting.gesture ?? "point";
+  const useLeftRest = leftGesture === undefined || leftG === "openExplain" || leftG === "palmUpShrug";
+  const useRightRest = rightGesture === undefined && (rightG === "openExplain" || rightG === "palmUpShrug" || rightG === "dramaticStop");
+  const resolvedLT = leftTarget ?? { x: -108, y: 60 };
+  const resolvedRT = rightTarget ?? { x: rightG === "point" ? 168 : 156, y: rightG === "point" ? -84 : -18 };
 
   return (
-    <g transform={`translate(${x}, ${y}) scale(${scale})`}>
+    <g transform={`translate(${x}, ${y}) rotate(${bodyRotateDeg.toFixed(2)}) scale(${scale})`}>
       <defs>
         <linearGradient id={armorGradId} x1="0%" y1="0%" x2="100%" y2="0%">
           <stop offset="0%" stopColor="#304885" />
@@ -1649,26 +1674,52 @@ export const ThanosRig: React.FC<{
           <path d="M -78 264 L -18 264 M 18 264 L 78 264" stroke="#854D0E" strokeWidth={4} />
 
           <g transform={`rotate(${acting.torsoLeanDeg.toFixed(2)})`}>
-            {/* Heavy clenched armored gold gauntlet resting low at side/hip (ZERO waving jazz-hands!) */}
-            <PaperCutRestingArm
-              shoulder={{ x: -84, y: -58 + acting.shoulderLift }}
-              handTarget={{ x: -108, y: 60 }}
-              upperLen={84}
-              lowerLen={76}
-              bendDir={1}
-              sleeveColor="#1E305E"
-              sleeveHighlight="#3B569E"
-              cuffColor="#E3A924"
-              handColor="#E3A924"
-              handPose="fist"
-              thickness={34}
-              showSplitPins
-              pinVariant="brass"
-            />
+            {/* Heavy left armored Titan arm (explicit gesture or resting clenched fist) */}
+            {useLeftRest ? (
+              <PaperCutRestingArm
+                shoulder={{ x: -84, y: -58 + acting.shoulderLift }}
+                handTarget={resolvedLT}
+                upperLen={84}
+                lowerLen={76}
+                bendDir={1}
+                sleeveColor="#1E305E"
+                sleeveHighlight="#3B569E"
+                cuffColor="#E3A924"
+                handColor="#E3A924"
+                handPose="fist"
+                thickness={34}
+                showSplitPins
+                pinVariant="brass"
+              />
+            ) : (
+              <ArticulatedGestureArm
+                side="left"
+                shoulder={{ x: -84, y: -58 + acting.shoulderLift }}
+                handTarget={resolvedLT}
+                gesture={leftG}
+                upperLen={84}
+                lowerLen={76}
+                upperRadius={24}
+                elbowRadius={19}
+                wristRadius={17}
+                sleeveColor="#1E305E"
+                sleeveShade="#142042"
+                sleeveHighlight="#3B569E"
+                cuffColor="#E3A924"
+                skinColor="#8D66B8"
+                skinShade="#664390"
+                skinHighlight="#B691E0"
+                frame={frame}
+                triggerFrame={acting.gestureTriggerFrame}
+                handMotionScale={acting.handMotionScale}
+                showSplitPins
+                pinVariant="brass"
+              />
+            )}
             {useRightRest ? (
               <PaperCutRestingArm
                 shoulder={{ x: 84, y: -58 + acting.shoulderLift }}
-                handTarget={{ x: 108, y: 58 }}
+                handTarget={rightTarget ?? { x: 108, y: 58 }}
                 upperLen={84}
                 lowerLen={76}
                 bendDir={-1}
@@ -1685,7 +1736,7 @@ export const ThanosRig: React.FC<{
               <ArticulatedGestureArm
                 side="right"
                 shoulder={{ x: 84, y: -58 + acting.shoulderLift }}
-                handTarget={{ x: rightG === "point" ? 168 : 156, y: rightG === "point" ? -84 : -18 }}
+                handTarget={resolvedRT}
                 gesture={rightG}
                 upperLen={84}
                 lowerLen={76}
@@ -1741,14 +1792,31 @@ export const ThanosRig: React.FC<{
               {/* Fierce furrowed angular brow plates */}
               <path d="M -42 -192 L -6 -180 L -10 -171 L -40 -182 Z" fill="#462866" stroke={WARM_INK} strokeWidth={2.2} strokeLinejoin="round" />
               <path d="M 42 -192 L 6 -180 L 10 -171 L 40 -182 Z" fill="#462866" stroke={WARM_INK} strokeWidth={2.2} strokeLinejoin="round" />
-              {/* Glaring gold-amber Titan eyes */}
-              <ellipse cx={-23} cy={-166} rx={13} ry={8.5} fill="#0F172A" stroke={WARM_INK} strokeWidth={2.4} />
-              <ellipse cx={23} cy={-166} rx={13} ry={8.5} fill="#0F172A" stroke={WARM_INK} strokeWidth={2.4} />
-              <circle cx={-23} cy={-166} r={5.2} fill="#FDE047" />
-              <circle cx={23} cy={-166} r={5.2} fill="#FDE047" />
-              {/* Nose & scowl */}
+              {/* Glaring gold-amber Titan eyes (widened white shock rings when stunned) */}
+              {shockEyes || acting.expression === "shocked" ? (
+                <g>
+                  <ellipse cx={-23} cy={-166} rx={15} ry={13} fill="#FFFDF8" stroke={WARM_INK} strokeWidth={3} />
+                  <ellipse cx={23} cy={-166} rx={15} ry={13} fill="#FFFDF8" stroke={WARM_INK} strokeWidth={3} />
+                  <circle cx={-23} cy={-166} r={5} fill="#0F172A" />
+                  <circle cx={23} cy={-166} r={5} fill="#0F172A" />
+                </g>
+              ) : (
+                <g>
+                  <ellipse cx={-23} cy={-166} rx={13} ry={8.5} fill="#0F172A" stroke={WARM_INK} strokeWidth={2.4} />
+                  <ellipse cx={23} cy={-166} rx={13} ry={8.5} fill="#0F172A" stroke={WARM_INK} strokeWidth={2.4} />
+                  <circle cx={(-23 + acting.gazeX * 0.7).toFixed(1)} cy={(-166 + acting.gazeY * 0.5).toFixed(1)} r={5.2} fill="#FDE047" />
+                  <circle cx={(23 + acting.gazeX * 0.7).toFixed(1)} cy={(-166 + acting.gazeY * 0.5).toFixed(1)} r={5.2} fill="#FDE047" />
+                </g>
+              )}
+              {/* Nose & scowl / shocked open mouth */}
               <path d="M -4 -158 L -8 -140 L 8 -140 L 4 -158" fill="#7752A1" stroke={WARM_INK} strokeWidth={2.2} strokeLinejoin="round" />
-              <path d="M -24 -128 Q 0 -138 24 -126" fill="none" stroke={WARM_INK} strokeWidth={4.2} strokeLinecap="round" />
+              {mouthOpen || acting.expression === "shocked" ? (
+                <ellipse cx={0} cy={-124} rx={20} ry={13} fill="#361428" stroke={WARM_INK} strokeWidth={3.6} />
+              ) : acting.expression === "smug" ? (
+                <path d="M -22 -128 Q 4 -120 26 -136" fill="none" stroke={WARM_INK} strokeWidth={4.4} strokeLinecap="round" />
+              ) : (
+                <path d="M -24 -128 Q 0 -138 24 -126" fill="none" stroke={WARM_INK} strokeWidth={4.2} strokeLinecap="round" />
+              )}
               {/* Heavy ribbed Titan chin (5 deep sculpted vertical lines) */}
               {[-28, -14, 0, 14, 28].map((cx, i) => (
                 <line key={`tc-${i}`} x1={cx} y1={-122} x2={cx * 0.86} y2={-94} stroke={WARM_INK} strokeWidth={3.2} strokeLinecap="round" />

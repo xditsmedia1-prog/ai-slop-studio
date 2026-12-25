@@ -19,7 +19,11 @@ import {
   RedPenCrossoutGag,
   StickyNoteGag,
 } from "../../explainer25d/puppets/RoverGagPrimitives";
-import { type SubBeatSpec } from "../../explainer25d/puppets/SceneTransitionKit";
+import {
+  type ShotFramingPreset,
+  type SubBeatSpec,
+  makeAliveCues,
+} from "../../explainer25d/puppets/SceneTransitionKit";
 import {
   BenWallProp,
   BlackPantherGauntletRig,
@@ -236,40 +240,208 @@ const DeliSliceBadge: React.FC<{ x: number; y: number; rot: number; scale: numbe
   </g>
 );
 
-/** Pure-code SVG horned Galactus on a chain leash beside `"WORLDS"` dog bowl. */
+/** Pure-code SVG sculpted curved-armor Galactus on a chain leash beside `"WORLDS"` steel dog bowl. */
 const GalactusOnLeashProp: React.FC<{ x: number; y: number; scale?: number; frame: number }> = ({
   x,
   y,
   scale = 1,
   frame,
 }) => {
+  const uid = sanitizeId(useId());
+  const armGrad = `gal-ar-${uid}`;
+  const helmetGrad = `gal-hm-${uid}`;
   const bob = Math.sin(frame * 0.06) * 4;
   return (
     <g transform={`translate(${x}, ${(y + bob).toFixed(1)}) scale(${scale})`}>
-      <PaperCutoutGroup enableRim enableShadow rimWidth={2.0} rimColor="#F3EDE0" shadowDx={5} shadowDy={9} shadowBlur={5.5}>
-        <ellipse cx={0} cy={196} rx={170} ry={22} fill="#18121E" opacity={0.34} />
-        <rect x={-236} y={78} width={18} height={122} rx={5} fill="#50585C" stroke={WARM_INK} strokeWidth={3.6} />
-        <path d="M -226 108 Q -156 146 -84 52" fill="none" stroke="#9AA4AB" strokeWidth={8} strokeDasharray="12 8" strokeLinecap="round" />
-        <ShadowEdgePath d="M -78 96 L -18 96 L -24 192 L -84 192 Z" fill="#46326E" baseWidth={4} />
-        <ShadowEdgePath d="M 18 96 L 78 96 L 84 192 L 24 192 Z" fill="#46326E" baseWidth={4} />
-        <ShadowEdgePath d="M -112 -96 L 112 -96 L 86 104 L -86 104 Z" fill="#5A3987" baseWidth={4.6} />
-        <path d="M -76 -84 L -26 24 L 0 88 L 26 24 L 76 -84 Z" fill="#3C5482" stroke={WARM_INK} strokeWidth={3.2} />
-        <ShadowEdgeRect x={-86} y={76} width={172} height={24} rx={6} fill="#344973" baseWidth={3.4} />
-        <ShadowEdgePath d="M -138 -78 L -88 -124 L -70 -54 L -122 -34 Z" fill="#7C56A8" baseWidth={4} />
-        <ShadowEdgePath d="M 138 -78 L 88 -124 L 70 -54 L 122 -34 Z" fill="#7C56A8" baseWidth={4} />
-        <ShadowEdgePath d="M -68 -134 L -138 -254 L -94 -226 L -48 -154 L 48 -154 L 94 -226 L 138 -254 L 68 -134 Z" fill="#7C56A8" baseWidth={4.2} />
-        <ShadowEdgePath d="M -54 -198 L 54 -198 L 48 -108 Q 0 -92 -48 -108 Z" fill="#4E3175" baseWidth={4.2} />
-        <rect x={-12} y={-232} width={24} height={58} rx={4} fill="#7C56A8" stroke={WARM_INK} strokeWidth={3} />
-        <polygon points="-36,-156 -10,-150 -14,-138 -34,-142" fill="#E6EEF5" />
-        <polygon points="36,-156 10,-150 14,-138 34,-142" fill="#E6EEF5" />
-        <ShadowEdgePath d="M -205 198 L -185 138 L -55 138 L -35 198 Z" fill="#B85343" baseWidth={4.2} />
-        <text x={-120} y={170} textAnchor="middle" dominantBaseline="middle" fontFamily="'Archivo Black', sans-serif" fontSize={22} fontWeight={900} fill="#FFFDF8">
+      <defs>
+        <linearGradient id={armGrad} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#7C56A8" />
+          <stop offset="52%" stopColor="#583682" />
+          <stop offset="100%" stopColor="#3B235B" />
+        </linearGradient>
+        <linearGradient id={helmetGrad} x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor="#9A6FC7" />
+          <stop offset="58%" stopColor="#6E449C" />
+          <stop offset="100%" stopColor="#46286B" />
+        </linearGradient>
+      </defs>
+      <PaperCutoutGroup enableRim enableShadow rimWidth={2.2} rimColor="#F3EDE0" shadowDx={5} shadowDy={9} shadowBlur={5.5}>
+        <ellipse cx={10} cy={204} rx={192} ry={24} fill="#18121E" opacity={0.36} />
+        {/* Iron hitch post & heavy linked chain leash */}
+        <ShadowEdgeRect x={-268} y={66} width={24} height={138} rx={6} fill="#4D555B" baseWidth={4} />
+        <circle cx={-256} cy={68} r={14} fill="#7B848C" stroke={WARM_INK} strokeWidth={3.6} />
+        <path d="M -248 84 Q -180 144 -92 48" fill="none" stroke={WARM_INK} strokeWidth={13} strokeLinecap="round" />
+        <path d="M -248 84 Q -180 144 -92 48" fill="none" stroke="#B6BFC6" strokeWidth={7} strokeDasharray="16 9" strokeLinecap="round" />
+        {/* Sculpted armored legs & heavy flared cosmic boots */}
+        <ShadowEdgePath d="M -86 92 Q -96 146 -84 198 L -18 198 Q -14 148 -24 92 Z" fill={`url(#${armGrad})`} baseWidth={4.4} />
+        <ShadowEdgePath d="M 24 92 Q 14 148 18 198 L 84 198 Q 96 146 86 92 Z" fill={`url(#${armGrad})`} baseWidth={4.4} />
+        <ShadowEdgePath d="M -92 146 Q -52 132 -16 148 L -16 202 Q -58 212 -96 200 Z" fill="#324B7D" baseWidth={4.2} />
+        <ShadowEdgePath d="M 16 148 Q 52 132 92 146 L 96 200 Q 58 212 16 202 Z" fill="#324B7D" baseWidth={4.2} />
+        {/* Heavy muscular curved armored arms & gauntlets */}
+        <ShadowEdgePath d="M -112 -82 Q -172 -44 -166 28 Q -156 82 -128 102 L -94 84 Q -114 52 -118 12 Q -118 -24 -88 -48 Z" fill={`url(#${armGrad})`} baseWidth={4.4} />
+        <ShadowEdgePath d="M 112 -82 Q 172 -44 166 28 Q 156 82 128 102 L 94 84 Q 114 52 118 12 Q 118 -24 88 -48 Z" fill={`url(#${armGrad})`} baseWidth={4.4} />
+        <ShadowEdgePath d="M -146 72 L -92 78 L -88 118 Q -118 130 -142 114 Z" fill="#324B7D" baseWidth={4} />
+        <ShadowEdgePath d="M 92 78 L 146 72 L 142 114 Q 118 130 88 118 Z" fill="#324B7D" baseWidth={4} />
+        {/* Sculpted broad tapered chest carapace */}
+        <ShadowEdgePath d="M -126 -86 Q 0 -122 126 -86 Q 114 -12 96 86 Q 0 118 -96 86 Q -114 -12 -126 -86 Z" fill={`url(#${armGrad})`} baseWidth={4.8} />
+        {/* Layered cobalt chest harness & geometric ribs */}
+        <ShadowEdgePath d="M -98 -78 Q 0 -54 98 -78 L 56 36 Q 0 56 -56 36 Z" fill="#2E4C80" baseWidth={3.8} />
+        <path d="M -78 -62 L -28 24 M 78 -62 L 28 24 M 0 -64 L 0 42" stroke="#9A6FC7" strokeWidth={5} strokeLinecap="round" opacity={0.7} />
+        <circle cx={0} cy={-16} r={18} fill="#76E4F7" stroke={WARM_INK} strokeWidth={3.8} />
+        <circle cx={0} cy={-16} r={8} fill="#F2FDFF" />
+        {/* Flared armor belt & collar buckle */}
+        <ShadowEdgePath d="M -100 66 Q 0 92 100 66 L 94 100 Q 0 122 -94 100 Z" fill="#2C4470" baseWidth={4} />
+        <rect x={-26} y={70} width={52} height={30} rx={8} fill="#76E4F7" stroke={WARM_INK} strokeWidth={3.2} />
+        {/* Thick curved shoulder pauldrons */}
+        <ShadowEdgePath d="M -154 -52 Q -146 -126 -72 -112 Q -68 -66 -108 -34 Z" fill={`url(#${helmetGrad})`} baseWidth={4.4} />
+        <ShadowEdgePath d="M 154 -52 Q 146 -126 72 -112 Q 68 -66 108 -34 Z" fill={`url(#${helmetGrad})`} baseWidth={4.4} />
+        {/* Heavy studded dog collar around Galactus's neck */}
+        <path d="M -64 -92 Q 0 -66 64 -92" fill="none" stroke="#B85343" strokeWidth={18} strokeLinecap="round" />
+        <path d="M -64 -92 Q 0 -66 64 -92" fill="none" stroke={WARM_INK} strokeWidth={4} strokeLinecap="round" />
+        <circle cx={-12} cy={-74} r={11} fill="#CFA656" stroke={WARM_INK} strokeWidth={3} />
+        {/* Menacing curved crescent-horned Galactus helmet */}
+        <ShadowEdgePath
+          d="M -62 -128 Q -122 -148 -164 -268 Q -114 -244 -72 -176 Q -56 -222 0 -238 Q 56 -222 72 -176 Q 114 -244 164 -268 Q 122 -148 62 -128 Z"
+          fill={`url(#${helmetGrad})`}
+          baseWidth={4.6}
+        />
+        <path d="M -146 -248 Q -108 -216 -74 -158 M 146 -248 Q 108 -216 74 -158" fill="none" stroke="#C59FF0" strokeWidth={5} strokeLinecap="round" opacity={0.62} />
+        {/* Helmet center crest fin */}
+        <ShadowEdgePath d="M -12 -246 L 12 -246 L 16 -178 L -16 -178 Z" fill="#9A6FC7" baseWidth={3.2} />
+        {/* Armored purple face plate */}
+        <ShadowEdgePath d="M -52 -198 Q 0 -212 52 -198 L 46 -118 Q 0 -92 -46 -118 Z" fill="#46286B" baseWidth={4.2} />
+        {/* Piercing glowing cyan-white visor eyes */}
+        <polygon points="-38,-160 -10,-152 -14,-138 -36,-144" fill="#E6FBFF" stroke={WARM_INK} strokeWidth={2.2} />
+        <polygon points="38,-160 10,-152 14,-138 36,-144" fill="#E6FBFF" stroke={WARM_INK} strokeWidth={2.2} />
+        {/* Stern geometric mouth plate */}
+        <path d="M -22 -122 L 22 -122" stroke="#9A6FC7" strokeWidth={5} strokeLinecap="round" />
+        {/* Oversized bold steel `"WORLDS"` dog bowl */}
+        <ShadowEdgePath d="M -242 208 L -218 134 L -48 134 L -24 208 Z" fill="#B85343" baseWidth={4.6} />
+        <ellipse cx={-133} cy={134} rx={85} ry={16} fill="#6E2E26" stroke={WARM_INK} strokeWidth={3.6} />
+        <text x={-133} y={176} textAnchor="middle" dominantBaseline="middle" fontFamily="'Archivo Black', sans-serif" fontSize={34} fontWeight={900} fill="#FFFDF8" stroke={WARM_INK} strokeWidth={4} paintOrder="stroke fill">
           WORLDS
         </text>
       </PaperCutoutGroup>
     </g>
   );
 };
+
+/** Detailed Gothic paper-cut Castle Doom silhouette on jagged Latverian crags (for `8.1c`). */
+const GothicCastleDoom: React.FC<{ x: number; y: number; scale?: number; frame: number }> = ({
+  x,
+  y,
+  scale = 1,
+  frame,
+}) => {
+  const glowOp = 0.72 + Math.sin(frame * 0.1) * 0.18;
+  return (
+    <g transform={`translate(${x}, ${y}) scale(${scale})`}>
+      <PaperCutoutGroup enableRim enableShadow rimWidth={2.2} rimColor="#F3EDE0" shadowDx={6} shadowDy={10} shadowBlur={6}>
+        {/* Jagged mountain crag base */}
+        <ShadowEdgePath d="M -275 265 L -225 145 L -165 168 L -115 95 L 115 95 L 175 162 L 235 138 L 285 265 Z" fill="#323836" baseWidth={4.6} />
+        <path d="M -200 185 L -145 245 M 165 170 L 210 248" stroke="#505C56" strokeWidth={4} strokeLinecap="round" opacity={0.6} />
+        {/* Outer fortress curtain wall & battlements */}
+        <ShadowEdgePath d="M -185 110 L -185 -35 L -155 -35 L -155 -10 L -120 -10 L -120 -35 L -85 -35 L -85 -10 L 85 -10 L 85 -35 L 120 -35 L 120 -10 L 155 -10 L 155 -35 L 185 -35 L 185 110 Z" fill="#46524C" baseWidth={4.6} />
+        {/* Twin side spiked spires */}
+        <ShadowEdgePath d="M -165 -32 L -165 -168 L -138 -256 L -112 -168 L -112 -32 Z" fill="#38443E" baseWidth={4.2} />
+        <ShadowEdgePath d="M 112 -32 L 112 -168 L 138 -256 L 165 -168 L 165 -32 Z" fill="#38443E" baseWidth={4.2} />
+        {/* Towering central Latverian keep & spire */}
+        <ShadowEdgePath d="M -82 10 L -82 -215 L -48 -240 L -48 -282 L 0 -356 L 48 -282 L 48 -240 L 82 -215 L 82 10 Z" fill="#505E57" baseWidth={4.8} />
+        {/* Glowing emerald Doom castle lancet windows */}
+        <g opacity={glowOp}>
+          <path d="M -14 10 L -14 -72 Q 0 -98 14 -72 L 14 10 Z" fill="#68D391" stroke={WARM_INK} strokeWidth={3} />
+          <rect x={-14} y={-196} width={28} height={62} rx={12} fill="#68D391" stroke={WARM_INK} strokeWidth={3} />
+          <rect x={-146} y={-136} width={16} height={44} rx={6} fill="#68D391" stroke={WARM_INK} strokeWidth={2.5} />
+          <rect x={130} y={-136} width={16} height={44} rx={6} fill="#68D391" stroke={WARM_INK} strokeWidth={2.5} />
+        </g>
+        {/* Heavy iron arched portcullis gate */}
+        <path d="M -48 110 L -48 48 Q 0 12 48 48 L 48 110 Z" fill="#232927" stroke={WARM_INK} strokeWidth={4.2} />
+        {[-24, 0, 24].map((gx, i) => (
+          <line key={`pg-${i}`} x1={gx} y1={28} x2={gx} y2={110} stroke="#5E6A64" strokeWidth={4} />
+        ))}
+        {/* Fluttering Latverian emerald banner */}
+        <path d="M 0 -356 L 0 -392" stroke={WARM_INK} strokeWidth={4} />
+        <polygon points="0,-390 66,-378 52,-364 0,-356" fill="#4E7A5F" stroke={WARM_INK} strokeWidth={3} />
+      </PaperCutoutGroup>
+    </g>
+  );
+};
+
+/** Cardstock ground-stomp dust puff trail under Ben Grimm marching. */
+const GroundDustPuffs: React.FC<{ x: number; y: number; frame: number }> = ({ x, y, frame }) => (
+  <g>
+    {[0, 1, 2, 3].map((i) => {
+      const cyc = ((frame * 0.08 + i * 0.25) % 1);
+      const px = x - 90 - cyc * 190;
+      const py = y - Math.sin(cyc * Math.PI) * 58;
+      const r = 22 + cyc * 32;
+      return (
+        <circle
+          key={`dp-${i}`}
+          cx={px.toFixed(1)}
+          cy={py.toFixed(1)}
+          r={r.toFixed(1)}
+          fill="#CBB99B"
+          stroke={WARM_INK}
+          strokeWidth={3}
+          opacity={Math.max(0, (1 - cyc) * 0.72).toFixed(2)}
+        />
+      );
+    })}
+  </g>
+);
+
+/**
+ * Guaranteed non-repeating shot-framing alternation across all 99 sub-beats of Acts 5–9.
+ */
+export function getShotFraming5To9(subBeatId: string, beatIndex: number): {
+  preset: ShotFramingPreset;
+  focusX?: number;
+  focusY?: number;
+  truckDir?: 1 | -1;
+  tiltSign?: 1 | -1;
+} {
+  switch (subBeatId) {
+    case "5.4c": return { preset: "macroPropSwoop", focusX: 20, focusY: -16, truckDir: 1 };
+    case "5.4d": return { preset: "tightCloseUp", focusX: 0, focusY: -50 };
+    case "6.2e": return { preset: "dreadDutchCreep", focusX: 0, focusY: -40, tiltSign: -1 };
+    case "6.3a": return { preset: "epicPullbackReveal", focusX: 0, focusY: -4 };
+    case "6.3c": return { preset: "tightCloseUp", focusX: -12, focusY: -22 };
+    case "6.3e": return { preset: "dreadDutchCreep", focusX: 0, focusY: -22, tiltSign: 1 };
+    case "7.2c": return { preset: "tightCloseUp", focusX: 0, focusY: -36 };
+    case "7.3b": return { preset: "macroPropSwoop", focusX: 48, focusY: -12, truckDir: 1 };
+    case "7.3d": return { preset: "tightCloseUp", focusX: 0, focusY: -48 };
+    case "8.1b": return { preset: "establishingWide", truckDir: 1 };
+    case "8.1c": return { preset: "establishingWide", truckDir: -1 };
+    case "8.1d": return { preset: "dreadDutchCreep", focusX: 24, focusY: -24, tiltSign: 1 }; // keeps full wide bubble & arms inside frame!
+    case "8.2a": return { preset: "dreadDutchCreep", focusX: -60, focusY: -34, tiltSign: -1 }; // Doom no monologue close-up
+    case "8.2b": return { preset: "dreadDutchCreep", focusX: 16, focusY: -18, tiltSign: -1 }; // keeps full lunge, recoil, spine & PG-13 note framed!
+    case "8.2d": return { preset: "macroPropSwoop", focusX: -48, focusY: -14, truckDir: -1 };
+    case "8.4a": return { preset: "establishingWide", truckDir: 1 };
+    case "8.4d": return { preset: "dreadDutchCreep", focusX: 0, focusY: -28, tiltSign: -1 };
+    case "9.1d": return { preset: "epicPullbackReveal", focusX: 0, focusY: -14 };
+    case "9.3a": return { preset: "establishingWide", truckDir: -1 };
+    case "9.3b": return { preset: "tightCloseUp", focusX: -72, focusY: -44 };
+    case "9.3c": return { preset: "macroPropSwoop", focusX: 0, focusY: 16, truckDir: 1 };
+    case "9.4f": return { preset: "establishingWide", truckDir: 1 };
+    default: {
+      const cycle: readonly ShotFramingPreset[] = [
+        "establishingWide",
+        "tightCloseUp",
+        "macroPropSwoop",
+        "dreadDutchCreep",
+        "epicPullbackReveal",
+      ];
+      return {
+        preset: cycle[beatIndex % cycle.length],
+        focusX: (beatIndex % 2 === 0 ? -1 : 1) * 32,
+        focusY: -18,
+        truckDir: beatIndex % 2 === 0 ? 1 : -1,
+        tiltSign: beatIndex % 2 === 0 ? -1 : 1,
+      };
+    }
+  }
+}
 
 /** Grounded 4-leg Latverian wooden table with burgundy runner & Doom iron faceplate. */
 const LatverianTableWithMask: React.FC<{ x: number; y: number; scale?: number }> = ({
@@ -359,58 +531,142 @@ export const SubBeatHero5To9: React.FC<RenderSubBeat5To9Args & { uidSeed?: strin
   const t = clamp(beatFrame / Math.max(1, beatDuration), 0, 1);
   const pop = popOvershoot(beatFrame, 0, 14);
 
-  // Expressive micro-acting presets (ZERO jazz-hands: varied natural resting/accent poses!)
-  const doomSmug = resolveActingState(beatFrame, [
-    { atFrame: 0, expression: "smug", torsoLeanDeg: 2, gesture: "chinRub", transitionFrames: 6 },
-    { atFrame: 62, expression: "confident", torsoLeanDeg: -1.5, gesture: "point", transitionFrames: 7 },
-  ], 501);
-  const doomCold = resolveActingState(beatFrame, [
-    { atFrame: 0, expression: "stern", torsoLeanDeg: 0, gesture: "point", transitionFrames: 6 },
-    { atFrame: 58, expression: "deadpan", torsoLeanDeg: -1, gesture: "chinRub", transitionFrames: 7 },
-  ], 503);
-  const doomCracked = resolveActingState(beatFrame, [
-    { atFrame: 0, expression: "worried", torsoLeanDeg: -3, gesture: "openExplain", transitionFrames: 6 },
-    { atFrame: 55, expression: "shocked", torsoLeanDeg: -4.5, gesture: "chinRub", transitionFrames: 7 },
-  ], 507);
-  const hostDeadpan = resolveActingState(beatFrame, [
-    { atFrame: 0, expression: "deadpan", deadpanFreeze: true, torsoLeanDeg: 0, gesture: "chinRub", transitionFrames: 4 },
-  ], 511);
-  const hostWarm = resolveActingState(beatFrame, [
-    { atFrame: 0, expression: "confident", torsoLeanDeg: 1.5, gesture: "thumbsUpClear", transitionFrames: 6 },
-    { atFrame: 56, expression: "smug", torsoLeanDeg: -1, gesture: "point", transitionFrames: 7 },
-  ], 513);
-  const strangeActing = resolveActingState(beatFrame, [
-    { atFrame: 0, expression: "stern", torsoLeanDeg: -1.5, gesture: "chinRub", transitionFrames: 6 },
-    { atFrame: 58, expression: "worried", torsoLeanDeg: 2, gesture: "point", transitionFrames: 7 },
-  ], 521);
-  const owenStarving = resolveActingState(beatFrame, [
-    { atFrame: 0, expression: "worried", torsoLeanDeg: -3, gesture: "chinRub", transitionFrames: 6 },
-    { atFrame: 54, expression: "deadpan", torsoLeanDeg: -2, gesture: "openExplain", transitionFrames: 6 },
-  ], 523);
-  const owenHappy = resolveActingState(beatFrame, [
-    { atFrame: 0, expression: "confident", torsoLeanDeg: 2.5, gesture: "propGrip", transitionFrames: 6 },
-    { atFrame: 48, expression: "smug", torsoLeanDeg: 0, gesture: "thumbsUpClear", transitionFrames: 7 },
-  ], 529);
-  const milesActing = resolveActingState(beatFrame, [
-    { atFrame: 0, expression: "smug", torsoLeanDeg: 2, gesture: "propGrip", transitionFrames: 6 },
-  ], 533);
-  const peterActing = resolveActingState(beatFrame, [
-    { atFrame: 0, expression: "shocked", torsoLeanDeg: -3.5, sweatDrop: true, gesture: "facepalm", transitionFrames: 5 },
-  ], 537);
-  const thanosActing = resolveActingState(beatFrame, [
-    { atFrame: 0, expression: "stern", torsoLeanDeg: 2.5, gesture: "point", transitionFrames: 6 },
-    { atFrame: 56, expression: "smug", torsoLeanDeg: -1.5, gesture: "point", transitionFrames: 7 },
-  ], 541);
-  const pantherActing = resolveActingState(beatFrame, [
-    { atFrame: 0, expression: "confident", torsoLeanDeg: 3.5, gesture: "propGrip", transitionFrames: 6 },
-  ], 547);
-  const reedActing = resolveActingState(beatFrame, [
-    { atFrame: 0, expression: "confident", torsoLeanDeg: -2, gesture: "point", transitionFrames: 6 },
-    { atFrame: 58, expression: "stern", torsoLeanDeg: 1.5, gesture: "chinRub", transitionFrames: 7 },
-  ], 551);
-  const makerActing = resolveActingState(beatFrame, [
-    { atFrame: 0, expression: "smug", torsoLeanDeg: 2, gesture: "point", transitionFrames: 6 },
-  ], 557);
+  // Expressive 3-cue micro-acting inside EVERY sub-beat (ZERO frozen mannequins!)
+  const doomSmug = resolveActingState(
+    beatFrame,
+    makeAliveCues(
+      ["smug", "confident", "suspicious"],
+      ["chinRub", "airQuotes", "dramaticStop"],
+      beatDuration,
+      { leans: [2.4, -2.6, 3.2], gazeXs: [2.6, -2.0, 2.8] }
+    ),
+    501
+  );
+  const doomCold = resolveActingState(
+    beatFrame,
+    makeAliveCues(
+      ["stern", "suspicious", "stern"],
+      ["dramaticStop", "chinRub", "point"],
+      beatDuration,
+      { leans: [3.2, -1.6, 4.4], gazeXs: [2.2, 3.4, 2.8] }
+    ),
+    503
+  );
+  const doomCracked = resolveActingState(
+    beatFrame,
+    makeAliveCues(
+      ["worried", "shocked", "worried"],
+      ["dramaticStop", "openExplain", "chinRub"],
+      beatDuration,
+      { leans: [-3.5, -5.8, -3.2], gazeXs: [-2.6, 0, -2.4], sweatAt: 1 }
+    ),
+    507
+  );
+  const hostDeadpan = resolveActingState(
+    beatFrame,
+    makeAliveCues(["deadpan", "deadpan", "deadpan"], ["chinRub", "chinRub", "chinRub"], beatDuration, { deadpanFreeze: true }),
+    511
+  );
+  const hostWarm = resolveActingState(
+    beatFrame,
+    makeAliveCues(
+      ["confident", "smug", "confident"],
+      ["airQuotes", "chinRub", "thumbsUpClear"],
+      beatDuration,
+      { leans: [-2.2, 2.8, -1.8], gazeXs: [2.4, -2.2, 1.8] }
+    ),
+    513
+  );
+  const strangeActing = resolveActingState(
+    beatFrame,
+    makeAliveCues(
+      ["stern", "worried", "stern"],
+      ["chinRub", "dramaticStop", "fingerWag"],
+      beatDuration,
+      { leans: [-2.4, 3.2, -2.0], gazeXs: [2.6, -2.8, 2.2], sweatAt: 1 }
+    ),
+    521
+  );
+  const owenStarving = resolveActingState(
+    beatFrame,
+    makeAliveCues(
+      ["worried", "deadpan", "worried"],
+      ["chinRub", "facepalm", "openExplain"],
+      beatDuration,
+      { leans: [-3.8, -1.8, -4.4], gazeXs: [-2.2, 2.6, -1.8], sweatAt: 0 }
+    ),
+    523
+  );
+  const owenHappy = resolveActingState(
+    beatFrame,
+    makeAliveCues(
+      ["confident", "smug", "confident"],
+      ["propGrip", "thumbsUpClear", "airQuotes"],
+      beatDuration,
+      { leans: [2.8, -2.2, 2.4], gazeXs: [2.0, -1.8, 2.4] }
+    ),
+    529
+  );
+  const milesActing = resolveActingState(
+    beatFrame,
+    makeAliveCues(
+      ["smug", "confident", "smug"],
+      ["propGrip", "chinRub", "thumbsUpClear"],
+      beatDuration,
+      { leans: [2.8, -2.4, 3.0], gazeXs: [2.6, -2.0, 1.8] }
+    ),
+    533
+  );
+  const peterActing = resolveActingState(
+    beatFrame,
+    makeAliveCues(
+      ["shocked", "worried", "shocked"],
+      ["facepalm", "facepalm", "dramaticStop"],
+      beatDuration,
+      { leans: [-4.8, -3.2, -5.2], gazeXs: [-3.0, 2.4, -2.6], sweatAt: 0 }
+    ),
+    537
+  );
+  const thanosActing = resolveActingState(
+    beatFrame,
+    makeAliveCues(
+      ["smug", "stern", "smug"],
+      ["fingerWag", "dramaticStop", "airQuotes"],
+      beatDuration,
+      { leans: [-2.4, 3.4, -2.8], gazeXs: [-2.6, 2.2, -3.0] }
+    ),
+    541
+  );
+  const pantherActing = resolveActingState(
+    beatFrame,
+    makeAliveCues(
+      ["confident", "stern", "confident"],
+      ["propGrip", "dramaticStop", "propGrip"],
+      beatDuration,
+      { leans: [3.8, -1.6, 4.2], gazeXs: [2.8, 0.8, 3.0] }
+    ),
+    547
+  );
+  const reedActing = resolveActingState(
+    beatFrame,
+    makeAliveCues(
+      ["confident", "stern", "worried"],
+      ["chinRub", "dramaticStop", "airQuotes"],
+      beatDuration,
+      { leans: [-2.6, 2.8, -2.0], gazeXs: [2.4, -2.6, 2.8] }
+    ),
+    551
+  );
+  const makerActing = resolveActingState(
+    beatFrame,
+    makeAliveCues(
+      ["smug", "suspicious", "smug"],
+      ["fingerWag", "chinRub", "point"],
+      beatDuration,
+      { leans: [2.8, -2.6, 3.4], gazeXs: [-2.4, 3.2, -2.0] }
+    ),
+    557
+  );
 
   switch (subBeatId) {
     /* ========================== ACT 5 (5.1..5.4) ========================== */
@@ -834,14 +1090,14 @@ export const SubBeatHero5To9: React.FC<RenderSubBeat5To9Args & { uidSeed?: strin
         <g>
           <PhoenixCyclopsRig
             x={960}
-            y={670}
-            scale={1.34}
+            y={695}
+            scale={1.24}
             frame={globalFrame}
             flare
             acting={resolveActingState(beatFrame, [{ atFrame: 0, expression: "confident", torsoLeanDeg: -3, headTiltDeg: -2, gesture: "point", transitionFrames: 5 }], 631)}
             ashProgress={0}
           />
-          <text x={960} y={168} textAnchor="middle" fontFamily="'Archivo Black', sans-serif" fontSize={44} fontWeight={900} fill="#F2994A" stroke={WARM_INK} strokeWidth={8} paintOrder="stroke fill">
+          <text x={960} y={240} textAnchor="middle" fontFamily="'Archivo Black', sans-serif" fontSize={48} fontWeight={900} fill="#F2994A" stroke={WARM_INK} strokeWidth={9} paintOrder="stroke fill">
             PHOENIX FORCE
           </text>
         </g>
@@ -1194,63 +1450,157 @@ export const SubBeatHero5To9: React.FC<RenderSubBeat5To9Args & { uidSeed?: strin
         </g>
       );
 
-    case "8.1b":
+    case "8.1b": {
+      const stompBounce = Math.abs(Math.sin(beatFrame * 0.24)) * 26;
+      const walkX = 640 + t * 180;
       return (
         <g>
-          <ellipse cx={960} cy={835} rx={300} ry={28} fill="#1C1612" opacity={0.36} />
-          <BenWallProp x={960} y={Math.max(465, 650 - beatFrame * 1.45)} scale={1.36} />
-          <BenWallBoulders x={960} y={825} />
-          <text x={960} y={205} textAnchor="middle" fontFamily="'Archivo Black', sans-serif" fontSize={44} fontWeight={900} fill="#FAF4E6" stroke={WARM_INK} strokeWidth={8} paintOrder="stroke fill">
+          <ellipse cx={walkX} cy={835} rx={260} ry={26} fill="#1C1612" opacity={0.38} />
+          <GroundDustPuffs x={walkX} y={822} frame={globalFrame} />
+          <BenWallProp x={walkX} y={Math.max(465, 625 - stompBounce)} scale={1.34} />
+          <BenWallBoulders x={walkX} y={825} />
+          <text x={960} y={195} textAnchor="middle" fontFamily="'Archivo Black', sans-serif" fontSize={54} fontWeight={900} fill="#FAF4E6" stroke={WARM_INK} strokeWidth={10} paintOrder="stroke fill">
             BEN GRIMM RISES
           </text>
         </g>
       );
+    }
 
-    case "8.1c":
+    case "8.1c": {
+      const stompBounce = Math.abs(Math.sin(beatFrame * 0.26)) * 28;
+      const benX = 430 + t * 240;
       return (
         <g>
-          <BenWallProp x={520} y={625} scale={1.18} />
-          <SelfDrawingAnnotation kind="arrow" frame={beatFrame} startFrame={6} drawFrames={20} x1={760} y1={520} x2={1220} y2={520} color="#E5C675" strokeWidth={11} />
-          <ShadowEdgeRect x={1280} y={280} width={340} height={470} rx={16} fill="#3B4942" baseWidth={5} />
-          <text x={1450} y={515} textAnchor="middle" fontFamily="'Archivo Black', sans-serif" fontSize={30} fontWeight={900} fill="#F5EFE0">
-            CASTLE DOOM
-          </text>
+          <GroundDustPuffs x={benX} y={820} frame={globalFrame} />
+          <BenWallProp x={benX} y={625 - stompBounce} scale={1.16} />
+          <SelfDrawingAnnotation kind="arrow" frame={beatFrame} startFrame={4} drawFrames={16} x1={740} y1={525} x2={1125} y2={525} color="#E5C675" strokeWidth={12} />
+          <GothicCastleDoom x={1445} y={555} scale={1.08} frame={globalFrame} />
         </g>
       );
+    }
 
     case "8.1d":
       return (
         <g>
-          <ThanosRig x={960} y={705} scale={1.34} frame={globalFrame} acting={thanosActing} />
-          <DeadpanReactionCallout x={1355} y={295} text="NICE TRICKS, DOOM" stageMode="16x9" frame={beatFrame} enterFrame={10} />
+          <ThanosRig
+            x={960}
+            y={715}
+            scale={1.36}
+            frame={globalFrame}
+            acting={thanosActing}
+            leftGesture="dramaticStop"
+            leftTarget={{ x: -178, y: -26 }}
+            rightGesture="fingerWag"
+            rightTarget={{ x: 176, y: -38 }}
+          />
+          <DeadpanReactionCallout x={1355} y={280} text="NICE TRICKS, DOOM" stageMode="16x9" width={410} height={148} frame={beatFrame} enterFrame={6} />
         </g>
       );
 
     case "8.1e":
       return (
         <g>
-          <BurgerGodDoomRig x={560} y={710} scale={1.2} frame={globalFrame} acting={doomCold} rightGesture="point" />
-          <ThanosRig x={1360} y={705} scale={1.2} frame={globalFrame} acting={thanosActing} />
+          <BurgerGodDoomRig
+            x={550}
+            y={710}
+            scale={1.22}
+            frame={globalFrame}
+            acting={doomCold}
+            leftGesture="chinRub"
+            leftTarget={{ x: -62, y: -112 }}
+            rightGesture="dramaticStop"
+            rightTarget={{ x: 118, y: 12 }}
+            visorGlow
+          />
+          <ThanosRig
+            x={1365}
+            y={705}
+            scale={1.22}
+            frame={globalFrame}
+            acting={thanosActing}
+            leftGesture="airQuotes"
+            leftTarget={{ x: -146, y: -42 }}
+            rightGesture="fingerWag"
+            rightTarget={{ x: 158, y: -36 }}
+          />
         </g>
       );
 
     case "8.2a":
       return (
         <g>
-          <ExplainerSpotlightDimmer frame={beatFrame} enterFrame={0} maxOpacity={0.38} focusX={960} focusY={520} stageWidth={1920} stageHeight={1080} />
-          <BurgerGodDoomRig x={720} y={710} scale={1.28} frame={globalFrame} acting={doomCold} rightGesture="point" />
-          <StickyNoteGag x={1280} y={325} text="NO MONOLOGUE" tone="butter" rotationDeg={4} frame={beatFrame} enterFrame={4} width={305} height={152} />
+          <ExplainerSpotlightDimmer frame={beatFrame} enterFrame={0} maxOpacity={0.42} focusX={740} focusY={480} stageWidth={1920} stageHeight={1080} />
+          {/* Dimmed Thanos standing edge-right for shot/reverse-shot tension */}
+          <g opacity={0.48}>
+            <ThanosRig x={1560} y={715} scale={1.16} frame={globalFrame} acting={thanosActing} />
+          </g>
+          <BurgerGodDoomRig
+            x={720 + t * 110}
+            y={715}
+            scale={1.34}
+            frame={globalFrame}
+            acting={doomCold}
+            leftGesture="chinRub"
+            leftTarget={{ x: -66, y: -112 }}
+            rightGesture="dramaticStop"
+            rightTarget={{ x: 142, y: -18 }}
+            bodyRotateDeg={5}
+            visorGlow
+          />
+          <StickyNoteGag x={1275} y={280} text="NO MONOLOGUE" tone="butter" rotationDeg={4} frame={beatFrame} enterFrame={4} width={385} height={224} />
         </g>
       );
 
-    case "8.2b":
+    case "8.2b": {
+      const strikePop = Math.min(1, 0.25 + t * 0.95);
       return (
         <g>
-          <BurgerGodDoomRig x={535} y={710} scale={1.2} frame={globalFrame} acting={doomCold} rightGesture="point" />
-          <ThanosRig x={1155} y={710} scale={1.18} frame={globalFrame} acting={thanosActing} spineCutoutPop={Math.min(1, 0.25 + t * 0.95)} />
-          <StickyNoteGag x={1635} y={248} text="PG-13 CUTOUT" tone="butter" rotationDeg={5} frame={beatFrame} enterFrame={6} width={285} height={158} />
+          {/* Brief crimson shock impact glow behind the punch */}
+          {beatFrame < 14 ? (
+            <rect x={-360} y={-240} width={2640} height={1560} fill="#B85343" opacity={Number(((1 - beatFrame / 14) * 0.42).toFixed(3))} />
+          ) : null}
+          {/* Comic kinetic starburst impact rays directly between Doom's gauntlet and Thanos's chest */}
+          <polygon
+            points="0,-138 28,-54 118,-96 58,-22 146,16 58,42 96,126 16,66 -26,142 -42,56 -132,74 -64,8 -124,-66 -38,-40"
+            fill="#F2D06B"
+            stroke={WARM_INK}
+            strokeWidth={5.5}
+            transform={`translate(935, 555) scale(${(0.75 + Math.sin(t * Math.PI) * 0.42).toFixed(2)})`}
+          />
+          {/* Doom LUNGING forward thrusting iron gauntlet right at Thanos! */}
+          <BurgerGodDoomRig
+            x={645 + t * 48}
+            y={710}
+            scale={1.24}
+            frame={globalFrame}
+            acting={doomCold}
+            leftGesture="dramaticStop"
+            leftTarget={{ x: -120, y: 12 }}
+            rightGesture="point"
+            rightTarget={{ x: 215, y: -38 }}
+            bodyRotateDeg={11}
+            visorGlow
+          />
+          {/* Thanos RECOILING backward with shocked wide eyes, open mouth & thrown-up fists! */}
+          <ThanosRig
+            x={1210 + t * 42}
+            y={718}
+            scale={1.2}
+            frame={globalFrame}
+            acting={thanosActing}
+            spineCutoutPop={strikePop}
+            leftGesture="dramaticStop"
+            leftTarget={{ x: -168, y: -88 }}
+            rightGesture="dramaticStop"
+            rightTarget={{ x: 174, y: -96 }}
+            bodyRotateDeg={14}
+            shockEyes
+            mouthOpen
+          />
+          <StickyNoteGag x={1565} y={258} text="PG-13 CUTOUT" tone="butter" rotationDeg={5} frame={beatFrame} enterFrame={4} width={335} height={198} />
         </g>
       );
+    }
 
     case "8.2c":
       return (

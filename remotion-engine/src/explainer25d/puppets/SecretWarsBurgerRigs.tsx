@@ -673,6 +673,8 @@ export interface BurgerRigCommonProps {
   crownCracked?: boolean;
   crownDropped?: boolean;
   showShadow?: boolean;
+  visorGlow?: boolean;
+  bodyRotateDeg?: number;
 }
 
 export const BurgerGodDoomRig: React.FC<BurgerRigCommonProps> = ({
@@ -688,6 +690,8 @@ export const BurgerGodDoomRig: React.FC<BurgerRigCommonProps> = ({
   crownCracked = false,
   crownDropped = false,
   showShadow = true,
+  visorGlow = false,
+  bodyRotateDeg = 0,
 }) => {
   const uid = sanitizeSvgId(useId());
   const hoodGradId = `gd-hd-${uid}`;
@@ -725,7 +729,7 @@ export const BurgerGodDoomRig: React.FC<BurgerRigCommonProps> = ({
         : rightTarget;
 
   return (
-    <g transform={`translate(${x.toFixed(1)}, ${y.toFixed(1)}) scale(${scale.toFixed(4)})`}>
+    <g transform={`translate(${x.toFixed(1)}, ${y.toFixed(1)}) rotate(${bodyRotateDeg.toFixed(2)}) scale(${scale.toFixed(4)})`}>
       {showShadow ? <ellipse cx={0} cy={312} rx={124} ry={22} fill="#18121E" opacity={0.34} /> : null}
       <g transform={fullBodyTransform(acting, 308)}>
         <defs>
@@ -915,6 +919,12 @@ export const BurgerGodDoomRig: React.FC<BurgerRigCommonProps> = ({
               {/* Deep dark visor eye slit recess */}
               <rect x={-38} y={-186} width={76} height={isShocked ? 26 : 22} rx={6} fill="#1A1C1F" stroke={WARM_INK} strokeWidth={3.0} />
               {/* Sharp fierce glowing GOLDEN-AMBER visor slits */}
+              {visorGlow ? (
+                <g opacity={0.62 + Math.sin(frame * 0.2) * 0.14}>
+                  <ellipse cx={-19} cy={-174} rx={24} ry={14} fill="#FDE047" opacity={0.34} />
+                  <ellipse cx={19} cy={-174} rx={24} ry={14} fill="#FDE047" opacity={0.34} />
+                </g>
+              ) : null}
               {acting.blink ? (
                 <g>
                   <line x1={-30} y1={-175} x2={-8} y2={-175} stroke="#E5C675" strokeWidth={3.5} strokeLinecap="round" />
@@ -1006,6 +1016,7 @@ export const BurgerMilesRig: React.FC<
   rightTarget = { x: 108, y: -28 },
   holdingBurger = true,
   showShadow = true,
+  bodyRotateDeg = 0,
 }) => {
   const uid = sanitizeSvgId(useId());
   const headClip = `ml-hc-${uid}`;
@@ -1016,7 +1027,7 @@ export const BurgerMilesRig: React.FC<
   const useRightRest = !holdingBurger && (rightGesture === "openExplain" || rightGesture === "palmUpShrug");
 
   return (
-    <g transform={`translate(${x.toFixed(1)}, ${y.toFixed(1)}) scale(${scale.toFixed(4)})`}>
+    <g transform={`translate(${x.toFixed(1)}, ${y.toFixed(1)}) rotate(${bodyRotateDeg.toFixed(2)}) scale(${scale.toFixed(4)})`}>
       {showShadow ? <ellipse cx={0} cy={288} rx={92} ry={18} fill="#18121E" opacity={0.32} /> : null}
       <g transform={fullBodyTransform(acting, 286)}>
         <defs>
@@ -1174,6 +1185,7 @@ export const BurgerPeterRig: React.FC<BurgerRigCommonProps> = ({
   leftTarget = { x: -64, y: 78 },
   rightTarget = { x: 24, y: -158 },
   showShadow = true,
+  bodyRotateDeg = 0,
 }) => {
   const uid = sanitizeSvgId(useId());
   const headClip = `pt-hc-${uid}`;
@@ -1184,7 +1196,7 @@ export const BurgerPeterRig: React.FC<BurgerRigCommonProps> = ({
   const useRightRest = rightGesture === "openExplain" || rightGesture === "palmUpShrug";
 
   return (
-    <g transform={`translate(${x.toFixed(1)}, ${y.toFixed(1)}) scale(${scale.toFixed(4)})`}>
+    <g transform={`translate(${x.toFixed(1)}, ${y.toFixed(1)}) rotate(${bodyRotateDeg.toFixed(2)}) scale(${scale.toFixed(4)})`}>
       {showShadow ? <ellipse cx={0} cy={296} rx={94} ry={18} fill="#18121E" opacity={0.32} /> : null}
       <g transform={fullBodyTransform(acting, 294)}>
         <defs>
@@ -1344,6 +1356,7 @@ export const BurgerOwenRig: React.FC<
   chewing = false,
   starving = false,
   showShadow = true,
+  bodyRotateDeg = 0,
 }) => {
   const uid = sanitizeSvgId(useId());
   const auraId = `ow-au-${uid}`;
@@ -1371,7 +1384,7 @@ export const BurgerOwenRig: React.FC<
             : "neutral";
 
   return (
-    <g transform={`translate(${x.toFixed(1)}, ${y.toFixed(1)}) scale(${scale.toFixed(4)})`}>
+    <g transform={`translate(${x.toFixed(1)}, ${y.toFixed(1)}) rotate(${bodyRotateDeg.toFixed(2)}) scale(${scale.toFixed(4)})`}>
       {powerGlow ? (
         <>
           <defs>
@@ -1548,6 +1561,7 @@ export const BurgerHostRig: React.FC<BurgerRigCommonProps> = ({
   leftTarget = { x: -68, y: 76 },
   rightTarget = { x: 74, y: 74 },
   showShadow = true,
+  bodyRotateDeg = 0,
 }) => {
   const skin = "#E6B490";
   const blazer = "#2E607A";
@@ -1571,7 +1585,7 @@ export const BurgerHostRig: React.FC<BurgerRigCommonProps> = ({
               : "neutral";
 
   return (
-    <g transform={`translate(${x.toFixed(1)}, ${y.toFixed(1)}) scale(${scale.toFixed(4)})`}>
+    <g transform={`translate(${x.toFixed(1)}, ${y.toFixed(1)}) rotate(${bodyRotateDeg.toFixed(2)}) scale(${scale.toFixed(4)})`}>
       {showShadow ? <ellipse cx={0} cy={312} rx={104} ry={20} fill="#18121E" opacity={0.32} /> : null}
       <g transform={fullBodyTransform(acting, 308)}>
         <PaperCutoutGroup enableRim enableShadow rimWidth={2.0} rimColor="#F4EEE1" shadowDx={5} shadowDy={9} shadowBlur={5.5}>
@@ -1687,10 +1701,24 @@ export const BurgerHostRig: React.FC<BurgerRigCommonProps> = ({
                 browTiltLeft={acting.browTiltLeftDeg * 0.55}
                 browTiltRight={acting.browTiltRightDeg * 0.55}
               />
-              {acting.expression === "confident" ? (
-                <path d="M -20 -122 Q 2 -108 22 -126" fill="none" stroke={WARM_INK} strokeWidth={4.0} strokeLinecap="round" />
+              {acting.expression === "shocked" ? (
+                <ellipse cx={0} cy={-120} rx={12} ry={14} fill="#5C2029" stroke={WARM_INK} strokeWidth={3.8} />
+              ) : acting.expression === "smug" ? (
+                <path d="M -16 -119 Q 4 -116 20 -128" fill="none" stroke={WARM_INK} strokeWidth={4.2} strokeLinecap="round" />
+              ) : acting.expression === "worried" ? (
+                <path d="M -18 -116 Q -4 -128 8 -118 Q 16 -114 22 -121" fill="none" stroke={WARM_INK} strokeWidth={4.0} strokeLinecap="round" />
+              ) : acting.expression === "confident" ? (
+                <path
+                  d={`M -20 -122 Q 2 ${(-108 - (acting.mouthOpen > 0.08 ? Math.abs(Math.sin(frame * 0.35)) * 7 : 0)).toFixed(1)} 22 -126`}
+                  fill={acting.mouthOpen > 0.12 ? "#5C2029" : "none"}
+                  stroke={WARM_INK}
+                  strokeWidth={4.2}
+                  strokeLinecap="round"
+                />
+              ) : !acting.deadpanFreeze && acting.mouthOpen > 0.08 ? (
+                <ellipse cx={0} cy={-120} rx={13} ry={(5 + Math.abs(Math.sin(frame * 0.38)) * 6).toFixed(1)} fill="#5C2029" stroke={WARM_INK} strokeWidth={3.6} />
               ) : (
-                <line x1={-16} y1={-122} x2={16} y2={-122} stroke={WARM_INK} strokeWidth={4.0} strokeLinecap="round" />
+                <line x1={-16} y1={-122} x2={16} y2={-122} stroke={WARM_INK} strokeWidth={4.2} strokeLinecap="round" />
               )}
             </g>
           </g>
