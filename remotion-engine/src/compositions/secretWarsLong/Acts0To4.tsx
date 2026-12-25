@@ -475,7 +475,7 @@ export const Acts0To4Renderer: React.FC<{
             <g opacity={0.45}>
               <ShadowEdgeRect x={-190} y={-205} width={380} height={410} rx={36} fill="#E0F2FE" baseWidth={5} />
             </g>
-            <FamilySilhouetteCluster x={0} y={40} scale={0.95} warm={false} />
+            <FamilySilhouetteCluster x={0} y={40} scale={0.95} warm={false} frame={globalFrame} acting={reedActing} reaching />
           </g>
         </g>
       );

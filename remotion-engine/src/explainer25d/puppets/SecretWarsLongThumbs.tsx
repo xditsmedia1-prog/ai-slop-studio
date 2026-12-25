@@ -37,7 +37,7 @@ const DOOM_GLARE_ACTING = resolveActingState(
 );
 const REED_FIERCE_ACTING = resolveActingState(
   12,
-  [{ atFrame: 0, expression: "worried", torsoLeanDeg: -3, gesture: "dramaticStop", transitionFrames: 4 }],
+  [{ atFrame: 0, expression: "stern", torsoLeanDeg: -4, gesture: "dramaticStop", transitionFrames: 4 }],
   35
 );
 
@@ -113,7 +113,7 @@ export const SecretWarsLongThumbA: React.FC = () => {
         <path d="M 760 390 Q 950 175 1170 222" fill="none" stroke="#EF4444" strokeWidth={18} strokeLinecap="round" />
         <polygon points="1152,182 1208,224 1144,262" fill="#EF4444" stroke="#18121E" strokeWidth={6} />
       </svg>
-      <PaperGrainOverlay width={1920} height={1080} grainOpacity={0.14} fiberOpacity={0.09} vignetteOpacity={0.2} mode="html" zIndex={20} />
+      <PaperGrainOverlay width={1920} height={1080} grainOpacity={0.14} fiberOpacity={0.09} frame={12} vignetteOpacity={0.2} mode="html" zIndex={20} />
     </AbsoluteFill>
   );
 };
@@ -142,7 +142,7 @@ export const SecretWarsLongThumbB: React.FC = () => {
           </text>
         </g>
       </svg>
-      <PaperGrainOverlay width={1920} height={1080} grainOpacity={0.14} fiberOpacity={0.09} vignetteOpacity={0.2} mode="html" zIndex={20} />
+      <PaperGrainOverlay width={1920} height={1080} grainOpacity={0.14} fiberOpacity={0.09} frame={12} vignetteOpacity={0.2} mode="html" zIndex={20} />
     </AbsoluteFill>
   );
 };
@@ -173,7 +173,7 @@ export const SecretWarsLongThumbC: React.FC = () => {
         <rect x={960} y={0} width={960} height={1080} fill={`url(#${bgR})`} />
         {/* Doom left vs Reed right */}
         <BurgerGodDoomRig x={480} y={840} scale={2.05} frame={12} acting={DOOM_GLARE_ACTING} showShadow={false} />
-        <ReedRichardsRig x={1440} y={840} scale={2.08} frame={12} acting={REED_FIERCE_ACTING} sad={false} />
+        <ReedRichardsRig x={1440} y={840} scale={2.08} frame={12} acting={REED_FIERCE_ACTING} sad={false} determined leftGesture="dramaticStop" rightGesture="dramaticStop" />
         {/* Jagged emerald center fracture tear */}
         <path d="M 960 0 L 920 210 L 1005 420 L 925 650 L 995 860 L 960 1080" fill="none" stroke="#10B981" strokeWidth={22} strokeLinejoin="round" />
         <path d="M 960 0 L 920 210 L 1005 420 L 925 650 L 995 860 L 960 1080" fill="none" stroke="#A7F3D0" strokeWidth={8} strokeLinejoin="round" />
@@ -185,7 +185,7 @@ export const SecretWarsLongThumbC: React.FC = () => {
           </text>
         </g>
       </svg>
-      <PaperGrainOverlay width={1920} height={1080} grainOpacity={0.14} fiberOpacity={0.09} vignetteOpacity={0.2} mode="html" zIndex={20} />
+      <PaperGrainOverlay width={1920} height={1080} grainOpacity={0.14} fiberOpacity={0.09} frame={12} vignetteOpacity={0.2} mode="html" zIndex={20} />
     </AbsoluteFill>
   );
 };

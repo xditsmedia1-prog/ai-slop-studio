@@ -121,7 +121,7 @@ export const Acts5To9Renderer: React.FC<{
     { atFrame: 0, expression: "shocked", torsoLeanDeg: -4, sweatDrop: true, gesture: "facepalm", transitionFrames: 6 },
   ], 227);
   const thanosActing = resolveActingState(localFrame, [
-    { atFrame: 0, expression: "smug", torsoLeanDeg: 3, gesture: "dramaticStop", transitionFrames: 6 },
+    { atFrame: 0, expression: "stern", torsoLeanDeg: 3, gesture: "point", transitionFrames: 6 },
   ], 229);
   const pantherActing = resolveActingState(localFrame, [
     { atFrame: 0, expression: "confident", torsoLeanDeg: 4, gesture: "dramaticStop", transitionFrames: 6 },
@@ -166,7 +166,7 @@ export const Acts5To9Renderer: React.FC<{
       content = (
         <g>
           <BurgerGodDoomRig x={560} y={710} scale={1.12} frame={globalFrame} acting={doomActing} rightGesture="thumbsUpClear" />
-          <FamilySilhouetteCluster x={855} y={665} scale={0.92} warm />
+          <FamilySilhouetteCluster x={855} y={665} scale={0.92} warm frame={globalFrame} />
           <AnimatedStepListCard
             x={1360}
             y={465}
@@ -253,7 +253,15 @@ export const Acts5To9Renderer: React.FC<{
     case "6.3":
       content = (
         <g>
-          <PhoenixCyclopsRig x={580} y={660} scale={1.12} frame={globalFrame} flare={localFrame < dur * 0.45} />
+          <PhoenixCyclopsRig
+            x={580}
+            y={660}
+            scale={1.12}
+            frame={globalFrame}
+            flare={localFrame < dur * 0.56}
+            acting={resolveActingState(localFrame, [{ atFrame: 0, expression: "confident", torsoLeanDeg: -3, headTiltDeg: -2, gesture: "point", transitionFrames: 6 }], 263)}
+            ashProgress={localFrame > dur * 0.62 ? Math.min(1, (localFrame - dur * 0.62) / Math.max(40, dur * 0.34)) : 0}
+          />
           <BurgerGodDoomRig x={1280} y={710} scale={1.18} frame={globalFrame} acting={doomActing} rightGesture="palmUpShrug" />
           <DeadpanReactionCallout x={1020} y={320} text="OOPS" stageMode="16x9" frame={localFrame} enterFrame={Math.round(dur * 0.45)} />
         </g>
@@ -379,7 +387,7 @@ export const Acts5To9Renderer: React.FC<{
             <circle key={`ne-${i}`} cx={pl.cx} cy={pl.cy + Math.sin(globalFrame * 0.05 + i) * 10} r={pl.r} fill={pl.col} stroke={WARM_INK} strokeWidth={5} />
           ))}
           <ReedRichardsRig x={680} y={715} scale={1.14} frame={globalFrame} acting={reedActing} />
-          <FamilySilhouetteCluster x={1080} y={665} scale={1.02} warm />
+          <FamilySilhouetteCluster x={1080} y={665} scale={1.02} warm frame={globalFrame} />
           <BurgerOwenRig x={1440} y={725} scale={1.06} frame={globalFrame} acting={owenActing} powerGlow />
         </g>
       );
