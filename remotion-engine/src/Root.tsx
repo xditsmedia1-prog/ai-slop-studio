@@ -167,6 +167,12 @@ import {
   ROVER_V22_SHOWCASE_HEIGHT,
   ROVER_V22_SHOWCASE_WIDTH,
 } from "./explainer25d/puppets/RoverV22Showcase";
+import {
+  RoverV23MotionTest,
+  ROVER_V23_MOTION_FRAMES,
+  ROVER_V23_MOTION_HEIGHT,
+  ROVER_V23_MOTION_WIDTH,
+} from "./explainer25d/puppets/RoverV23MotionTest";
 import React from "react";
 import { Composition } from "remotion";
 import { MasterTalkingHead } from "./compositions/MasterTalkingHead";
@@ -768,6 +774,14 @@ export const Root: React.FC = () => (
         height={ROVER_V22_SHOWCASE_HEIGHT}
         fps={30}
         durationInFrames={ROVER_V22_SHOWCASE_FRAMES}
+      />
+      <Composition
+        id="RoverV23MotionTest"
+        component={RoverV23MotionTest}
+        width={ROVER_V23_MOTION_WIDTH}
+        height={ROVER_V23_MOTION_HEIGHT}
+        fps={30}
+        durationInFrames={ROVER_V23_MOTION_FRAMES}
       />
   </>
 );
