@@ -185,6 +185,17 @@ import {
   SecretWarsBurgerCoverVertical,
   SecretWarsBurgerThumb,
 } from "./explainer25d/puppets/SecretWarsBurgerThumb";
+import {
+  SecretWarsRoverLong2026,
+  SECRET_WARS_LONG_DEFAULT_PROPS,
+  calculateSecretWarsLongMetadata,
+} from "./compositions/secretWarsLong/SecretWarsRoverLong2026";
+import { secretWarsLongPropsSchema } from "./compositions/secretWarsLong/types";
+import {
+  SecretWarsLongThumbA,
+  SecretWarsLongThumbB,
+  SecretWarsLongThumbC,
+} from "./explainer25d/puppets/SecretWarsLongThumbs";
 import React from "react";
 import { Composition } from "remotion";
 import { MasterTalkingHead } from "./compositions/MasterTalkingHead";
@@ -817,6 +828,41 @@ export const Root: React.FC = () => (
       <Composition
         id="SecretWarsBurgerThumb"
         component={SecretWarsBurgerThumb}
+        width={1920}
+        height={1080}
+        fps={30}
+        durationInFrames={1}
+      />
+      <Composition
+        id="SecretWarsRoverLong2026"
+        component={SecretWarsRoverLong2026}
+        schema={secretWarsLongPropsSchema}
+        width={1920}
+        height={1080}
+        fps={30}
+        durationInFrames={SECRET_WARS_LONG_DEFAULT_PROPS.totalFrames}
+        defaultProps={SECRET_WARS_LONG_DEFAULT_PROPS}
+        calculateMetadata={calculateSecretWarsLongMetadata}
+      />
+      <Composition
+        id="SecretWarsLongThumbA"
+        component={SecretWarsLongThumbA}
+        width={1920}
+        height={1080}
+        fps={30}
+        durationInFrames={1}
+      />
+      <Composition
+        id="SecretWarsLongThumbB"
+        component={SecretWarsLongThumbB}
+        width={1920}
+        height={1080}
+        fps={30}
+        durationInFrames={1}
+      />
+      <Composition
+        id="SecretWarsLongThumbC"
+        component={SecretWarsLongThumbC}
         width={1920}
         height={1080}
         fps={30}
