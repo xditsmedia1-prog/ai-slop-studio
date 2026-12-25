@@ -3,6 +3,11 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { computeBgmVolumeAtFrame } from "../compositions/secretWarsLong/BgmController";
+import { ACTS_5_TO_9_SUB_BEATS } from "../compositions/secretWarsLong/ActSubBeats5To9";
+import {
+  buildTornWipePath,
+  resolveActiveSubBeat,
+} from "../explainer25d/puppets/SceneTransitionKit";
 import {
   LONG_FPS,
   LONG_HEIGHT,
@@ -132,7 +137,9 @@ test("Pure-code SVG isolation, zero burned-in captions & Root.tsx preservation f
     "remotion-engine/src/explainer25d/puppets/SecretWarsLongThumbs.tsx",
     "remotion-engine/src/compositions/secretWarsLong/types.ts",
     "remotion-engine/src/compositions/secretWarsLong/BgmController.tsx",
+    "remotion-engine/src/explainer25d/puppets/SceneTransitionKit.tsx",
     "remotion-engine/src/compositions/secretWarsLong/Acts0To4.tsx",
+    "remotion-engine/src/compositions/secretWarsLong/ActSubBeats5To9.tsx",
     "remotion-engine/src/compositions/secretWarsLong/Acts5To9.tsx",
     "remotion-engine/src/compositions/secretWarsLong/SecretWarsRoverLong2026.tsx",
   ];
@@ -188,5 +195,75 @@ test("Synced secret_wars_long_props.json, SRT & chapters (when present) are vali
     const srtRaw = fs.readFileSync(srtPath);
     assert.equal(srtRaw.subarray(0, 3).equals(Buffer.from([0xef, 0xbb, 0xbf])), false, "SRT must be UTF-8 without BOM");
     assert.ok(srtRaw.toString("utf8").includes("-->"));
+  }
+});
+
+test("Acts 5-9 sub-beat density (>= 4 per block), contiguous [0,1] coverage, transition contract & 5.4d <= 3.5s cap", () => {
+  const expectedBlocks = [
+    "5.1", "5.2", "5.3", "5.4",
+    "6.1", "6.2", "6.3", "6.4",
+    "7.1", "7.2", "7.3", "7.4",
+    "8.1", "8.2", "8.3", "8.4",
+    "9.1", "9.2", "9.3", "9.4",
+  ];
+  const validTransitions = new Set([
+    "hard_cut",
+    "paper_wipe_left",
+    "paper_wipe_right",
+    "whip_left",
+    "whip_right",
+    "whip_up",
+    "zoom_dive",
+  ]);
+  const usedTransitions = new Set<string>();
+
+  for (const id of expectedBlocks) {
+    const beats = ACTS_5_TO_9_SUB_BEATS[id];
+    assert.ok(beats, `Missing sub-beat definition for block ${id}`);
+    assert.ok(beats.length >= 4, `Block ${id} must have >= 4 sub-beats, got ${beats.length}`);
+    assert.equal(beats[0].startFrac, 0, `Block ${id} first sub-beat must start at 0`);
+    assert.equal(beats[beats.length - 1].endFrac, 1, `Block ${id} last sub-beat must end at 1`);
+
+    let cursor = 0;
+    for (const b of beats) {
+      assert.ok(Math.abs(b.startFrac - cursor) < 1e-6, `Gap/overlap before ${b.id} (${b.startFrac} vs ${cursor})`);
+      assert.ok(b.endFrac > b.startFrac, `Sub-beat ${b.id} must have positive duration`);
+      const tr = b.transition ?? "hard_cut";
+      assert.ok(validTransitions.has(tr), `Invalid transition ${tr} on ${b.id}`);
+      usedTransitions.add(tr);
+      cursor = b.endFrac;
+    }
+  }
+
+  for (const req of ["paper_wipe_left", "whip_right", "zoom_dive", "hard_cut"]) {
+    assert.ok(usedTransitions.has(req), `Expected transition kind ${req} to be used in Acts 5-9`);
+  }
+
+  // Deterministic resolver checks
+  const b81 = ACTS_5_TO_9_SUB_BEATS["8.1"];
+  const s0 = resolveActiveSubBeat(0, 762, b81);
+  assert.equal(s0.currentIndex, 0);
+  assert.equal(s0.inTransition, false);
+  const sEnd = resolveActiveSubBeat(761, 762, b81);
+  assert.equal(sEnd.currentIndex, b81.length - 1);
+  const sMidTrans = resolveActiveSubBeat(Math.round(0.22 * 762) + 2, 762, b81);
+  assert.equal(sMidTrans.inTransition, true);
+  assert.ok(sMidTrans.transitionProgress > 0 && sMidTrans.transitionProgress < 1);
+
+  // Torn wipe path handles bounds cleanly
+  assert.ok(buildTornWipePath(0.5, 1920, 1080, "left", 7).startsWith("M "));
+  assert.ok(buildTornWipePath(1, 1920, 1080, "right", 7).includes("1928"));
+
+  // Check deadpan Host reaction 5.4d <= 3.5s on live synced timeline (when present)
+  const repoRoot = resolveRepoRoot();
+  const propsPath = path.join(repoRoot, "output/secret_wars_long_2026/secret_wars_long_props.json");
+  if (fs.existsSync(propsPath)) {
+    const parsed = secretWarsLongPropsSchema.parse(JSON.parse(fs.readFileSync(propsPath, "utf8")));
+    const blk54 = parsed.blocks.find((b) => b.id === "5.4");
+    assert.ok(blk54);
+    const dur54 = blk54.endFrame - blk54.startFrame;
+    const b54d = ACTS_5_TO_9_SUB_BEATS["5.4"].find((b) => b.id === "5.4d")!;
+    const hostSec = ((b54d.endFrac - b54d.startFrac) * dur54) / LONG_FPS;
+    assert.ok(hostSec <= 3.5, `5.4d deadpan Host reaction must be <= 3.5s, got ${hostSec.toFixed(2)}s`);
   }
 });
