@@ -5,6 +5,10 @@ import {
 } from "./PaperCraftPrimitives";
 import { ArticulatedGestureArm, type GestureType } from "./PuppetGestures";
 import {
+  PaperCutRestingArm,
+  StorybookEyesPair,
+} from "./SecretWarsBurgerRigs";
+import {
   mapActingToFaceExpression,
   resolveActingState,
   type ResolvedActingState,
@@ -13,9 +17,7 @@ import {
   ShadowEdgePath,
   ShadowEdgeRect,
   WARM_INK,
-  buildExpressiveBrowPath,
   clamp,
-  variableInkStyle,
 } from "./puppetCraft";
 
 // Re-export shared Rover v2.3.0 cast & props from SecretWarsBurgerRigs so all 10 acts share one rig family.
@@ -136,28 +138,21 @@ export const BeyonderStandeeRig: React.FC<{
           <ShadowEdgePath d="M -66 -152 L -84 -216 L -38 -182 L 0 -164 L 38 -182 L 84 -216 L 66 -152 Z" fill="#FFFFFF" baseWidth={3.8} />
           <path d="M -72 -200 L -38 -176 L 0 -158 L 38 -176 L 72 -200" fill="none" stroke="#F2BA42" strokeWidth={3.6} strokeLinejoin="round" />
 
-          {/* Articulated sleek white-gold arms holding clipboard */}
-          <ArticulatedGestureArm
-            side="left"
+          {/* Articulated sleek white-gold arms: relaxed off-arm + clipboard grip (zero jazz-hands!) */}
+          <PaperCutRestingArm
             shoulder={{ x: -56, y: -124 }}
-            handTarget={{ x: -116, y: -56 }}
-            gesture="openExplain"
-            upperLen={68}
-            lowerLen={64}
-            upperRadius={15}
-            elbowRadius={12}
-            wristRadius={10}
-            sleeveColor="#F4F6FA"
-            sleeveShade="#D4DCEB"
+            handTarget={{ x: -86, y: 12 }}
+            upperLen={72}
+            lowerLen={68}
+            bendDir={1}
+            sleeveColor="#EAEFF7"
             sleeveHighlight="#FFFFFF"
-            cuffColor="#F2BA42"
-            skinColor="#FFFFFF"
-            skinShade="#DCE3F0"
-            skinHighlight="#FFFFFF"
-            frame={frame}
+            cuffColor="#CFA656"
+            handColor="#F4F6FA"
+            handPose="fist"
+            thickness={24}
             showSplitPins
             pinVariant="brass"
-            handMotionScale={a.handMotionScale}
           />
           <ArticulatedGestureArm
             side="right"
@@ -243,8 +238,8 @@ export const ReedRichardsRig: React.FC<{
 }) => {
   const uid = sanitizeSvgId(useId());
   const suitGradId = `rd-st-${uid}`;
-  const skin = "#EFC2A0";
-  const skinShade = "#C9926E";
+  const skin = "#E6B692";
+  const skinShade = "#C28B67";
   const eyeY = -168;
   const stretching = Math.abs(stretchReachX) > 20 || Math.abs(stretchReachY) > 20;
   const faceExpr = determined
@@ -252,13 +247,19 @@ export const ReedRichardsRig: React.FC<{
     : sad
       ? "worried"
       : mapActingToFaceExpression(acting.expression);
-  const browExpr = determined
-    ? "scheming"
+  const eyeMood = determined
+    ? "stern"
     : sad
       ? "worried"
-      : mapActingToFaceExpression(acting.expression);
-  const resolvedLeftG = acting.gesture && leftGesture === "openExplain" ? leftGesture : leftGesture;
-  const resolvedRightG = rightGesture;
+      : acting.expression === "shocked"
+        ? "shocked"
+        : acting.expression === "smug"
+          ? "smug"
+          : acting.expression === "deadpan"
+            ? "deadpan"
+            : "confident";
+  const useLeftRest = leftGesture === "openExplain" || leftGesture === "palmUpShrug";
+  const useRightRest = rightGesture === "openExplain" || rightGesture === "palmUpShrug";
 
   // Tapered curved elastic stretch path coordinates
   const sx = 50;
@@ -295,39 +296,56 @@ export const ReedRichardsRig: React.FC<{
           <path d="M 10 294 L 68 292" stroke="#475569" strokeWidth={4} strokeLinecap="round" />
 
           <g transform={`rotate(${acting.torsoLeanDeg.toFixed(2)}) scale(1, ${(1 + acting.breathing).toFixed(4)})`}>
-            <ArticulatedGestureArm
-              side="left"
-              shoulder={{ x: -52, y: -48 + acting.shoulderLift }}
-              handTarget={{ x: -126, y: -12 }}
-              gesture={resolvedLeftG}
-              upperLen={76}
-              lowerLen={72}
-              sleeveColor="#2563A8"
-              sleeveShade="#1A4578"
-              sleeveHighlight="#5B95D6"
-              cuffColor="#1E293B"
-              skinColor={skin}
-              skinShade={skinShade}
-              skinHighlight="#FDE3CC"
-              frame={frame}
-              triggerFrame={acting.gestureTriggerFrame}
-              handMotionScale={acting.handMotionScale}
-              showSplitPins
-              pinVariant="brass"
-            />
+            {/* Left arm braces back / grips parapet when stretching OR rests clenched at hip (ZERO waving jazz-hands!) */}
+            {useLeftRest || stretching ? (
+              <PaperCutRestingArm
+                shoulder={{ x: -52, y: -48 + acting.shoulderLift }}
+                handTarget={stretching ? { x: -86, y: 66 } : { x: -76, y: 64 }}
+                upperLen={72}
+                lowerLen={68}
+                bendDir={1}
+                sleeveColor="#2563A8"
+                sleeveHighlight="#5B95D6"
+                cuffColor="#1E293B"
+                handColor={skin}
+                handPose={stretching ? "grip" : "fist"}
+                thickness={24}
+                showSplitPins
+                pinVariant="brass"
+              />
+            ) : (
+              <ArticulatedGestureArm
+                side="left"
+                shoulder={{ x: -52, y: -48 + acting.shoulderLift }}
+                handTarget={{ x: -116, y: -4 }}
+                gesture={leftGesture}
+                upperLen={76}
+                lowerLen={72}
+                sleeveColor="#2563A8"
+                sleeveShade="#1A4578"
+                sleeveHighlight="#5B95D6"
+                cuffColor="#1E293B"
+                skinColor={skin}
+                skinShade={skinShade}
+                skinHighlight="#FDE3CC"
+                frame={frame}
+                triggerFrame={acting.gestureTriggerFrame}
+                handMotionScale={acting.handMotionScale}
+                showSplitPins
+                pinVariant="brass"
+              />
+            )}
 
             {stretching ? (
               <g>
-                {/* Subtle curved elastic speed-streak */}
                 <path
                   d={`M ${(sx + 56).toFixed(1)} ${(sy - 18).toFixed(1)} Q ${cx1.toFixed(1)} ${(cy1 - 18).toFixed(1)} ${(ex - 52).toFixed(1)} ${(ey - 17).toFixed(1)}`}
                   fill="none"
                   stroke="#93C5FD"
                   strokeWidth={2.8}
                   strokeLinecap="round"
-                  opacity={0.45}
+                  opacity={0.4}
                 />
-                {/* Outer warm ink border */}
                 <path
                   d={`M ${sx} ${sy} Q ${cx1.toFixed(1)} ${cy1.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`}
                   fill="none"
@@ -335,7 +353,6 @@ export const ReedRichardsRig: React.FC<{
                   strokeWidth={30}
                   strokeLinecap="round"
                 />
-                {/* Shadow underside blue tone */}
                 <path
                   d={`M ${sx} ${(sy + 3).toFixed(1)} Q ${cx1.toFixed(1)} ${(cy1 + 3).toFixed(1)} ${ex.toFixed(1)} ${(ey + 2).toFixed(1)}`}
                   fill="none"
@@ -343,7 +360,6 @@ export const ReedRichardsRig: React.FC<{
                   strokeWidth={22}
                   strokeLinecap="round"
                 />
-                {/* Primary FF4 blue */}
                 <path
                   d={`M ${sx} ${(sy - 1).toFixed(1)} Q ${cx1.toFixed(1)} ${(cy1 - 1).toFixed(1)} ${ex.toFixed(1)} ${(ey - 1).toFixed(1)}`}
                   fill="none"
@@ -351,28 +367,43 @@ export const ReedRichardsRig: React.FC<{
                   strokeWidth={18}
                   strokeLinecap="round"
                 />
-                {/* Upper specular cel ribbon */}
                 <path
                   d={`M ${sx + 8} ${(sy - 7).toFixed(1)} Q ${cx1.toFixed(1)} ${(cy1 - 7).toFixed(1)} ${(ex - 10).toFixed(1)} ${(ey - 6).toFixed(1)}`}
                   fill="none"
                   stroke="#6DA8E6"
                   strokeWidth={6}
                   strokeLinecap="round"
-                  opacity={0.85}
+                  opacity={0.82}
                 />
-                {/* Reaching gloved cuff + expressive fingers */}
+                {/* Desperate grasping hand reaching across breach */}
                 <g transform={`translate(${ex.toFixed(1)}, ${ey.toFixed(1)})`}>
                   <rect x={-10} y={-12} width={16} height={24} rx={5} fill="#1E293B" stroke={WARM_INK} strokeWidth={3} />
-                  <path d="M 4 -12 Q 20 -20 34 -14 Q 44 -10 38 -2 L 42 0 Q 44 6 35 10 L 22 14 Q 8 14 4 8 Z" fill={skin} stroke={WARM_INK} strokeWidth={3.6} strokeLinejoin="round" />
-                  <path d="M 18 -8 L 36 -11 M 20 0 L 40 0 M 18 7 L 34 9" stroke={WARM_INK} strokeWidth={2.5} strokeLinecap="round" />
+                  <path d="M 4 -12 Q 20 -20 34 -12 Q 44 -6 36 1 L 40 4 Q 40 10 31 12 L 20 14 Q 8 14 4 8 Z" fill={skin} stroke={WARM_INK} strokeWidth={3.6} strokeLinejoin="round" />
+                  <path d="M 18 -8 L 34 -9 M 19 0 L 36 2 M 17 7 L 31 9" stroke={WARM_INK} strokeWidth={2.5} strokeLinecap="round" />
                 </g>
               </g>
+            ) : useRightRest ? (
+              <PaperCutRestingArm
+                shoulder={{ x: 52, y: -48 + acting.shoulderLift }}
+                handTarget={{ x: 78, y: 58 }}
+                upperLen={72}
+                lowerLen={68}
+                bendDir={-1}
+                sleeveColor="#2563A8"
+                sleeveHighlight="#5B95D6"
+                cuffColor="#1E293B"
+                handColor={skin}
+                handPose="fist"
+                thickness={24}
+                showSplitPins
+                pinVariant="brass"
+              />
             ) : (
               <ArticulatedGestureArm
                 side="right"
                 shoulder={{ x: 52, y: -48 + acting.shoulderLift }}
-                handTarget={{ x: 126, y: -18 }}
-                gesture={resolvedRightG}
+                handTarget={{ x: 118, y: -22 }}
+                gesture={rightGesture}
                 upperLen={76}
                 lowerLen={72}
                 sleeveColor="#2563A8"
@@ -429,34 +460,26 @@ export const ReedRichardsRig: React.FC<{
               <path d="M 66 -188 L 58 -138 L 46 -176 L 50 -196 Z" fill="#E2E8F0" stroke={WARM_INK} strokeWidth={2.4} strokeLinejoin="round" />
               <path d="M 61 -180 L 57 -148" stroke="#94A3B8" strokeWidth={2.4} strokeLinecap="round" />
 
-              {/* Expressive tapered wedge eyebrows */}
-              <path
-                d={buildExpressiveBrowPath("left", browExpr, { cx: -22, cy: eyeY - 24, width: 28, thickness: determined ? 7.5 : 6.2 })}
-                fill="#3A281E"
-                stroke={WARM_INK}
-                strokeWidth={2}
-                strokeLinejoin="round"
+              {/* Clean Chessboard-benchmark storybook eyes with upper/lower lids & tapered brows */}
+              <StorybookEyesPair
+                leftX={-22}
+                rightX={22}
+                y={eyeY}
+                rx={11.5}
+                ry={11}
+                skinColor={skin}
+                irisColor="#2D5F91"
+                gazeX={stretching ? 3 : acting.gazeX}
+                gazeY={acting.gazeY}
+                blink={acting.blink}
+                mood={eyeMood}
+                browColor="#3A281E"
+                browYOffset={-21}
+                browWidth={28}
+                browThickness={determined ? 7.2 : 6.2}
+                browTiltLeft={sad ? -15 : determined ? 14 : acting.browTiltLeftDeg * 0.5}
+                browTiltRight={sad ? 15 : determined ? -14 : acting.browTiltRightDeg * 0.5}
               />
-              <path
-                d={buildExpressiveBrowPath("right", browExpr, { cx: 22, cy: eyeY - 24, width: 28, thickness: determined ? 7.5 : 6.2 })}
-                fill="#3A281E"
-                stroke={WARM_INK}
-                strokeWidth={2}
-                strokeLinejoin="round"
-              />
-
-              {/* Eyes */}
-              {[-22, 22].map((exx, idx) => (
-                <g key={`rd-e-${idx}`}>
-                  <ellipse cx={exx} cy={eyeY} rx={16} ry={determined ? 14 : acting.expression === "shocked" ? 21 : 17} fill="#FFFDF8" {...variableInkStyle(3)} />
-                  <circle cx={exx + clamp(acting.gazeX, -5, 5)} cy={eyeY + clamp(acting.gazeY, -4, 4)} r={determined ? 7.4 : 8.2} fill="#2563A8" />
-                  <circle cx={exx + clamp(acting.gazeX, -5, 5)} cy={eyeY + clamp(acting.gazeY, -4, 4)} r={4.0} fill={WARM_INK} />
-                  <circle cx={exx - 3} cy={eyeY - 4} r={2.8} fill="#FFFFFF" />
-                  {determined ? (
-                    <path d={`M ${exx - 16} ${eyeY - 8} L ${exx + 16} ${eyeY - 8} L ${exx + 15} ${eyeY - 16} L ${exx - 15} ${eyeY - 16} Z`} fill={skin} stroke={WARM_INK} strokeWidth={2.2} />
-                  ) : null}
-                </g>
-              ))}
 
               {/* Subtle nose bridge */}
               <path d="M 0 -158 L -4 -142 L 4 -140" fill="none" stroke={skinShade} strokeWidth={2.6} strokeLinecap="round" />
@@ -566,42 +589,57 @@ export const MakerRig: React.FC<{
           <SplitPinJoint cx={26} cy={176} radius={3.8} variant="pewter" />
 
           <g transform={`rotate(${acting.torsoLeanDeg.toFixed(2)})`}>
-            <ArticulatedGestureArm
-              side="left"
+            <PaperCutRestingArm
               shoulder={{ x: -48, y: -48 }}
-              handTarget={{ x: -120, y: -12 }}
-              gesture={(acting.gesture ?? "openExplain") === "point" ? "openExplain" : (acting.gesture ?? "openExplain")}
-              upperLen={74}
-              lowerLen={70}
+              handTarget={{ x: -74, y: 64 }}
+              upperLen={70}
+              lowerLen={66}
+              bendDir={1}
               sleeveColor="#1E293B"
-              sleeveShade="#0F172A"
               sleeveHighlight="#475569"
               cuffColor="#38BDF8"
-              skinColor="#1E293B"
-              skinShade="#0F172A"
-              skinHighlight="#475569"
-              frame={frame}
+              handColor="#1E293B"
+              handPose="fist"
+              thickness={23}
               showSplitPins
               pinVariant="pewter"
             />
-            <ArticulatedGestureArm
-              side="right"
-              shoulder={{ x: 48, y: -48 }}
-              handTarget={{ x: 122, y: -64 }}
-              gesture={acting.gesture ?? "point"}
-              upperLen={74}
-              lowerLen={70}
-              sleeveColor="#1E293B"
-              sleeveShade="#0F172A"
-              sleeveHighlight="#475569"
-              cuffColor="#38BDF8"
-              skinColor="#1E293B"
-              skinShade="#0F172A"
-              skinHighlight="#475569"
-              frame={frame}
-              showSplitPins
-              pinVariant="pewter"
-            />
+            {(acting.gesture ?? "point") === "openExplain" || (acting.gesture ?? "point") === "palmUpShrug" ? (
+              <PaperCutRestingArm
+                shoulder={{ x: 48, y: -48 }}
+                handTarget={{ x: 74, y: 62 }}
+                upperLen={70}
+                lowerLen={66}
+                bendDir={-1}
+                sleeveColor="#1E293B"
+                sleeveHighlight="#475569"
+                cuffColor="#38BDF8"
+                handColor="#1E293B"
+                handPose="fist"
+                thickness={23}
+                showSplitPins
+                pinVariant="pewter"
+              />
+            ) : (
+              <ArticulatedGestureArm
+                side="right"
+                shoulder={{ x: 48, y: -48 }}
+                handTarget={{ x: 118, y: -56 }}
+                gesture={acting.gesture ?? "point"}
+                upperLen={74}
+                lowerLen={70}
+                sleeveColor="#1E293B"
+                sleeveShade="#0F172A"
+                sleeveHighlight="#475569"
+                cuffColor="#38BDF8"
+                skinColor="#1E293B"
+                skinShade="#0F172A"
+                skinHighlight="#475569"
+                frame={frame}
+                showSplitPins
+                pinVariant="pewter"
+              />
+            )}
             <ShadowEdgePath d="M -58 -64 Q 0 -78 58 -64 L 46 98 Q 0 110 -46 98 Z" fill="#1E293B" baseWidth={4.2} />
             {/* Glowing cyan Ultimate suit seams */}
             <path d="M -38 -56 L 0 92 L 38 -56" fill="none" stroke="#38BDF8" strokeWidth={6} strokeLinejoin="round" />
@@ -689,11 +727,20 @@ export const SheriffStrangeRig: React.FC<{
     );
   }
 
-  const skin = "#EFC2A0";
-  const skinShade = "#C9926E";
+  const skin = "#E6B692";
+  const skinShade = "#C28B67";
   const rightGesture: GestureType = acting.gesture ?? "chinRub";
-  const leftGesture: GestureType = acting.gesture === "dramaticStop" ? "dramaticStop" : "openExplain";
-  const strangeFaceExpr = mapActingToFaceExpression(acting.expression);
+  const useRightRest = rightGesture === "openExplain" || rightGesture === "palmUpShrug" || rightGesture === "dramaticStop";
+  const strangeEyeMood =
+    acting.expression === "shocked"
+      ? "shocked"
+      : acting.expression === "worried"
+        ? "worried"
+        : acting.expression === "smug"
+          ? "smug"
+          : acting.expression === "deadpan"
+            ? "deadpan"
+            : "stern";
   const pulse = 0.85 + Math.sin(frame * 0.16) * 0.15;
 
   return (
@@ -723,46 +770,60 @@ export const SheriffStrangeRig: React.FC<{
           <ShadowEdgeRect x={12} y={248} width={40} height={36} rx={8} fill="#0F172A" baseWidth={3.6} />
 
           <g transform={`rotate(${acting.torsoLeanDeg.toFixed(2)})`}>
-            <ArticulatedGestureArm
-              side="left"
+            {/* Left arm grips cloak edge cleanly low at side (ZERO waving jazz-hands!) */}
+            <PaperCutRestingArm
               shoulder={{ x: -50, y: -48 + acting.shoulderLift }}
-              handTarget={{ x: -124, y: -18 }}
-              gesture={leftGesture}
-              upperLen={74}
-              lowerLen={70}
+              handTarget={{ x: -74, y: 60 }}
+              upperLen={72}
+              lowerLen={68}
+              bendDir={1}
               sleeveColor="#294787"
-              sleeveShade="#1C3161"
               sleeveHighlight="#4A72C4"
-              cuffColor="#F2BA42"
-              skinColor={skin}
-              skinShade={skinShade}
-              skinHighlight="#FDE3CC"
-              frame={frame}
-              triggerFrame={acting.gestureTriggerFrame}
-              handMotionScale={acting.handMotionScale}
+              cuffColor="#CFA656"
+              handColor={skin}
+              handPose="grip"
+              thickness={24}
               showSplitPins
               pinVariant="brass"
             />
-            <ArticulatedGestureArm
-              side="right"
-              shoulder={{ x: 50, y: -48 + acting.shoulderLift }}
-              handTarget={{ x: rightGesture === "chinRub" ? 96 : 122, y: rightGesture === "chinRub" ? -84 : -42 }}
-              gesture={rightGesture}
-              upperLen={74}
-              lowerLen={70}
-              sleeveColor="#294787"
-              sleeveShade="#1C3161"
-              sleeveHighlight="#4A72C4"
-              cuffColor="#F2BA42"
-              skinColor={skin}
-              skinShade={skinShade}
-              skinHighlight="#FDE3CC"
-              frame={frame}
-              triggerFrame={acting.gestureTriggerFrame}
-              handMotionScale={acting.handMotionScale}
-              showSplitPins
-              pinVariant="brass"
-            />
+            {useRightRest ? (
+              <PaperCutRestingArm
+                shoulder={{ x: 50, y: -48 + acting.shoulderLift }}
+                handTarget={{ x: 76, y: 58 }}
+                upperLen={72}
+                lowerLen={68}
+                bendDir={-1}
+                sleeveColor="#294787"
+                sleeveHighlight="#4A72C4"
+                cuffColor="#CFA656"
+                handColor={skin}
+                handPose="fist"
+                thickness={24}
+                showSplitPins
+                pinVariant="brass"
+              />
+            ) : (
+              <ArticulatedGestureArm
+                side="right"
+                shoulder={{ x: 50, y: -48 + acting.shoulderLift }}
+                handTarget={{ x: rightGesture === "chinRub" ? 96 : 114, y: rightGesture === "chinRub" ? -84 : -26 }}
+                gesture={rightGesture}
+                upperLen={74}
+                lowerLen={70}
+                sleeveColor="#294787"
+                sleeveShade="#1C3161"
+                sleeveHighlight="#4A72C4"
+                cuffColor="#CFA656"
+                skinColor={skin}
+                skinShade={skinShade}
+                skinHighlight="#FDE3CC"
+                frame={frame}
+                triggerFrame={acting.gestureTriggerFrame}
+                handMotionScale={acting.handMotionScale}
+                showSplitPins
+                pinVariant="brass"
+              />
+            )}
 
             {/* Tunic + sash + brass fasteners */}
             <ShadowEdgePath d="M -62 -64 Q 0 -78 62 -64 L 50 100 Q 0 112 -50 100 Z" fill="#294787" baseWidth={4.2} />
@@ -792,29 +853,26 @@ export const SheriffStrangeRig: React.FC<{
               {/* Distinct silver-white temple sweeps */}
               <path d="M -64 -186 L -56 -140 L -45 -180 Z M 64 -186 L 56 -140 L 45 -180 Z" fill="#E2E8F0" stroke={WARM_INK} strokeWidth={2.2} strokeLinejoin="round" />
 
-              {/* Solemn / furrowed tapered brows */}
-              <path
-                d={buildExpressiveBrowPath("left", strangeFaceExpr === "neutral" ? "worried" : strangeFaceExpr, { cx: -22, cy: -188, width: 28, thickness: 6.4 })}
-                fill="#2D232E"
-                stroke={WARM_INK}
-                strokeWidth={2}
+              {/* Warm Chessboard-benchmark lidded eyes & solemn tapered brows */}
+              <StorybookEyesPair
+                leftX={-22}
+                rightX={22}
+                y={-166}
+                rx={11.5}
+                ry={11}
+                skinColor={skin}
+                irisColor="#3F67A6"
+                gazeX={acting.gazeX}
+                gazeY={acting.gazeY}
+                blink={acting.blink}
+                mood={strangeEyeMood}
+                browColor="#2D232E"
+                browYOffset={-21}
+                browWidth={28}
+                browThickness={6.4}
+                browTiltLeft={strangeEyeMood === "worried" ? -14 : 6}
+                browTiltRight={strangeEyeMood === "worried" ? 14 : -6}
               />
-              <path
-                d={buildExpressiveBrowPath("right", strangeFaceExpr === "neutral" ? "worried" : strangeFaceExpr, { cx: 22, cy: -188, width: 28, thickness: 6.4 })}
-                fill="#2D232E"
-                stroke={WARM_INK}
-                strokeWidth={2}
-              />
-
-              {/* Eyes */}
-              {[-22, 22].map((exx, i) => (
-                <g key={`st-e-${i}`}>
-                  <ellipse cx={exx} cy={-166} rx={15} ry={16} fill="#FFFDF8" stroke={WARM_INK} strokeWidth={3} />
-                  <circle cx={exx + clamp(acting.gazeX, -4, 4)} cy={-166 + clamp(acting.gazeY, -3, 3)} r={7.5} fill="#4A72C4" />
-                  <circle cx={exx + clamp(acting.gazeX, -4, 4)} cy={-166 + clamp(acting.gazeY, -3, 3)} r={3.8} fill={WARM_INK} />
-                  <circle cx={exx - 3} cy={-170} r={2.6} fill="#FFFFFF" />
-                </g>
-              ))}
 
               {/* Subtle nose + mustache + goatee */}
               <path d="M 0 -156 L -3 -140 L 3 -138" fill="none" stroke={skinShade} strokeWidth={2.4} strokeLinecap="round" />
@@ -844,182 +902,201 @@ export const FamilySilhouetteCluster: React.FC<{
   acting?: ResolvedActingState;
   reaching?: boolean;
 }> = ({ x = 0, y = 0, scale = 1, warm = true, frame = 0, acting, reaching = false }) => {
-  const skin = "#F3CBB0";
-  const skinShade = "#CE9879";
-  const sueSuit = warm ? "#3B82C4" : "#5F9AD1";
-  const sueShade = warm ? "#255B91" : "#3E70A0";
-  const hairGold = "#F6D455";
-  const hairShade = "#D4AB2B";
-  const windSway = reaching ? Math.sin(frame * 0.16) * 4 : Math.sin(frame * 0.05) * 1.5;
-  const reachAngle = reaching ? -18 + windSway * 0.6 : 0;
-  const browExpr = reaching || acting?.expression === "worried" || acting?.expression === "shocked" ? "worried" : "neutral";
+  const skin = "#E8BEA0";
+  const skinShade = "#C28E6F";
+  const sueSuit = warm ? "#3B70A0" : "#517FA8";
+  const sueShade = warm ? "#254E75" : "#355C80";
+  const hairGold = "#E5C156";
+  const hairShade = "#BE9A32";
+  const windSway = reaching ? Math.sin(frame * 0.14) * 3.5 : Math.sin(frame * 0.05) * 1.2;
+  const reachAngle = reaching ? -14 + windSway * 0.5 : 0;
+  const eyeMood = reaching || acting?.expression === "worried" || acting?.expression === "shocked" ? "worried" : "neutral";
 
   return (
     <g transform={`translate(${x}, ${y}) scale(${scale})`}>
       <PaperCutoutGroup enableRim enableShadow rimWidth={1.9} shadowDx={3} shadowDy={8} shadowBlur={4.5}>
-        {/* SUE STORM (center, articulated, reaching left toward Reed) */}
-        <g transform={`translate(0, ${(windSway * 0.4).toFixed(1)}) rotate(${(reachAngle * 0.14).toFixed(2)})`}>
-          {/* Boots/legs */}
+        {/* SUE STORM (center — desperate grasping reach toward Reed OR calm natural hold, ZERO jazz-hands!) */}
+        <g transform={`translate(0, ${(windSway * 0.4).toFixed(1)}) rotate(${(reachAngle * 0.12).toFixed(2)})`}>
           <ShadowEdgePath d="M -22 92 L -6 92 L -8 142 L -24 142 Z" fill={sueShade} baseWidth={3.2} />
           <ShadowEdgePath d="M 6 92 L 22 92 L 24 142 L 8 142 Z" fill={sueShade} baseWidth={3.2} />
-          {/* Left arm reaching back toward Reed */}
-          <ArticulatedGestureArm
-            side="left"
+          <PaperCutRestingArm
             shoulder={{ x: -38, y: -38 }}
-            handTarget={{ x: reaching ? -130 : -78, y: reaching ? -82 : -8 }}
-            gesture={reaching ? "dramaticStop" : "openExplain"}
+            handTarget={reaching ? { x: -124, y: -46 } : { x: -58, y: 42 }}
             upperLen={54}
-            lowerLen={52}
-            upperRadius={12}
-            elbowRadius={9.5}
-            wristRadius={8}
+            lowerLen={50}
+            bendDir={reaching ? -1 : 1}
             sleeveColor={sueSuit}
-            sleeveShade={sueShade}
-            sleeveHighlight="#88BBEF"
+            sleeveHighlight="#80AED8"
             cuffColor="#1E293B"
-            skinColor={skin}
-            skinShade={skinShade}
-            skinHighlight="#FDE7D4"
-            frame={frame}
+            handColor={skin}
+            handPose={reaching ? "grip" : "mitten"}
+            thickness={19}
             showSplitPins
             pinVariant="brass"
           />
-          {/* Right arm reaching down to hold Valeria */}
-          <ArticulatedGestureArm
-            side="right"
+          <PaperCutRestingArm
             shoulder={{ x: 38, y: -38 }}
-            handTarget={{ x: 64, y: 24 }}
-            gesture="openExplain"
+            handTarget={{ x: 64, y: 38 }}
             upperLen={46}
             lowerLen={44}
-            upperRadius={11}
-            elbowRadius={9}
-            wristRadius={7.5}
+            bendDir={-1}
             sleeveColor={sueSuit}
-            sleeveShade={sueShade}
-            sleeveHighlight="#88BBEF"
+            sleeveHighlight="#80AED8"
             cuffColor="#1E293B"
-            skinColor={skin}
-            skinShade={skinShade}
-            skinHighlight="#FDE7D4"
-            frame={frame}
+            handColor={skin}
+            handPose="grip"
+            thickness={18}
             showSplitPins
             pinVariant="brass"
           />
-          {/* FF4 blue torso & white "4" badge */}
           <ShadowEdgePath d="M -42 -48 Q 0 -62 42 -48 L 32 96 Q 0 106 -32 96 Z" fill={sueSuit} baseWidth={3.8} />
           <path d="M -26 -54 Q 0 -42 26 -54 L 22 -38 Q 0 -28 -22 -38 Z" fill="#1E293B" stroke={WARM_INK} strokeWidth={2.4} />
-          <circle cx={0} cy={-12} r={14} fill="#F8FAFC" stroke={WARM_INK} strokeWidth={2.4} />
+          <circle cx={0} cy={-12} r={14} fill="#F3EDE0" stroke={WARM_INK} strokeWidth={2.4} />
           <text x={0} y={-10} textAnchor="middle" dominantBaseline="middle" fontFamily="'Archivo Black', sans-serif" fontSize={17} fontWeight={900} fill="#1E293B">4</text>
           <ShadowEdgeRect x={-33} y={80} width={66} height={12} rx={3} fill="#1E293B" baseWidth={2.4} />
           <ShadowEdgeRect x={-12} y={-70} width={24} height={24} rx={6} fill={skinShade} baseWidth={2.6} />
-          {/* Blonde bob hair back volume */}
           <ShadowEdgePath d="M -52 -106 Q -56 -156 0 -158 Q 56 -156 52 -106 L 56 -66 Q 36 -56 0 -64 Q -36 -56 -56 -66 Z" fill={hairShade} baseWidth={3.4} />
-          {/* Face */}
           <circle cx={0} cy={-106} r={39} fill={skin} stroke={WARM_INK} strokeWidth={3.4} />
-          {/* Blonde bob front sweep */}
           <path d="M -44 -116 Q -44 -150 0 -152 Q 44 -150 44 -116 Q 24 -130 -4 -128 Q -28 -124 -44 -116 Z" fill={hairGold} stroke={WARM_INK} strokeWidth={2.8} strokeLinejoin="round" />
-          <path d="M -22 -140 Q 2 -148 24 -136" fill="none" stroke="#FEF08A" strokeWidth={4} strokeLinecap="round" opacity={0.8} />
-          {/* Expressive worried eyes & brows */}
-          <path d={buildExpressiveBrowPath("left", browExpr, { cx: -14, cy: -120, width: 18, thickness: 4 })} fill="#8B6F1B" stroke={WARM_INK} strokeWidth={1.2} />
-          <path d={buildExpressiveBrowPath("right", browExpr, { cx: 14, cy: -120, width: 18, thickness: 4 })} fill="#8B6F1B" stroke={WARM_INK} strokeWidth={1.2} />
-          {[-14, 14].map((ex, i) => (
-            <g key={`sue-e-${i}`}>
-              <ellipse cx={ex} cy={-106} rx={9} ry={10} fill="#FFFDF8" stroke={WARM_INK} strokeWidth={2.4} />
-              <circle cx={reaching ? ex - 2.5 : ex} cy={-106} r={4.6} fill="#2563A8" />
-              <circle cx={reaching ? ex - 2.5 : ex} cy={-106} r={2.2} fill={WARM_INK} />
-              <circle cx={ex - 2} cy={-109} r={1.8} fill="#FFFFFF" />
-            </g>
-          ))}
-          <path d={reaching ? "M -12 -82 Q 0 -92 12 -82" : "M -10 -84 Q 0 -78 10 -84"} fill="none" stroke={WARM_INK} strokeWidth={3} strokeLinecap="round" />
+          <path d="M -22 -140 Q 2 -148 24 -136" fill="none" stroke="#F8E7A2" strokeWidth={4} strokeLinecap="round" opacity={0.76} />
+          <StorybookEyesPair
+            leftX={-14}
+            rightX={14}
+            y={-106}
+            rx={7.2}
+            ry={6.8}
+            skinColor={skin}
+            irisColor="#2D5F91"
+            gazeX={reaching ? -2 : 0}
+            mood={eyeMood}
+            browColor="#8B6F1B"
+            browYOffset={-14}
+            browWidth={16}
+            browThickness={3.8}
+            browTiltLeft={eyeMood === "worried" ? -12 : 0}
+            browTiltRight={eyeMood === "worried" ? 12 : 0}
+          />
+          <path d={reaching ? "M -12 -82 Q 0 -90 12 -82" : "M -10 -84 Q 0 -78 10 -84"} fill="none" stroke={WARM_INK} strokeWidth={2.8} strokeLinecap="round" />
         </g>
 
-        {/* FRANKLIN RICHARDS (left, smaller, wide scared eyes reaching left) */}
+        {/* FRANKLIN RICHARDS (reaching with clenched/grasping hand toward Reed, ZERO waving!) */}
         <g transform={`translate(-100, ${(64 - windSway * 0.5).toFixed(1)}) scale(0.7)`}>
-          <ShadowEdgePath d="M -22 86 L -6 86 L -8 134 L -24 134 Z" fill="#1E3A8A" baseWidth={3.2} />
-          <ShadowEdgePath d="M 6 86 L 22 86 L 24 134 L 8 134 Z" fill="#1E3A8A" baseWidth={3.2} />
-          <ArticulatedGestureArm
-            side="left"
+          <ShadowEdgePath d="M -22 86 L -6 86 L -8 134 L -24 134 Z" fill="#2A446E" baseWidth={3.2} />
+          <ShadowEdgePath d="M 6 86 L 22 86 L 24 134 L 8 134 Z" fill="#2A446E" baseWidth={3.2} />
+          <PaperCutRestingArm
             shoulder={{ x: -34, y: -32 }}
-            handTarget={{ x: reaching ? -102 : -68, y: reaching ? -48 : -4 }}
-            gesture="openExplain"
+            handTarget={reaching ? { x: -84, y: -22 } : { x: -50, y: 40 }}
             upperLen={46}
             lowerLen={44}
-            upperRadius={11}
-            elbowRadius={9}
-            wristRadius={7.5}
-            sleeveColor="#F59E0B"
-            sleeveShade="#C27808"
-            sleeveHighlight="#FCD34D"
-            cuffColor="#FFFDF8"
-            skinColor={skin}
-            skinShade={skinShade}
-            skinHighlight="#FDE7D4"
-            frame={frame}
+            bendDir={reaching ? -1 : 1}
+            sleeveColor="#D99432"
+            sleeveHighlight="#F0BD68"
+            cuffColor="#F3EDE0"
+            handColor={skin}
+            handPose={reaching ? "grip" : "mitten"}
+            thickness={17}
             showSplitPins
             pinVariant="brass"
           />
-          <ShadowEdgePath d="M -38 -42 Q 0 -54 38 -42 L 32 88 L -32 88 Z" fill="#F59E0B" baseWidth={3.8} />
-          <rect x={-32} y={70} width={64} height={22} rx={4} fill="#1E3A8A" stroke={WARM_INK} strokeWidth={2.6} />
-          <circle cx={0} cy={-86} r={38} fill={skin} stroke={WARM_INK} strokeWidth={3.6} />
-          {/* Spiky blond Franklin hair */}
-          <path d="M -40 -96 L -34 -126 L -16 -116 L -4 -138 L 14 -118 L 32 -128 L 40 -96 Q 16 -114 -14 -112 Z" fill={hairGold} stroke={WARM_INK} strokeWidth={3} strokeLinejoin="round" />
-          <path d={buildExpressiveBrowPath("left", browExpr, { cx: -14, cy: -100, width: 18, thickness: 4 })} fill="#8B6F1B" stroke={WARM_INK} strokeWidth={1.2} />
-          <path d={buildExpressiveBrowPath("right", browExpr, { cx: 14, cy: -100, width: 18, thickness: 4 })} fill="#8B6F1B" stroke={WARM_INK} strokeWidth={1.2} />
-          {[-13, 13].map((ex, i) => (
-            <g key={`fr-e-${i}`}>
-              <ellipse cx={ex} cy={-86} rx={9} ry={reaching ? 11 : 9.5} fill="#FFFDF8" stroke={WARM_INK} strokeWidth={2.4} />
-              <circle cx={reaching ? ex - 2 : ex} cy={-86} r={4.2} fill="#2563A8" />
-              <circle cx={reaching ? ex - 2 : ex} cy={-86} r={2.2} fill={WARM_INK} />
-            </g>
-          ))}
-          <ellipse cx={0} cy={-64} rx={reaching ? 7 : 6} ry={reaching ? 9 : 4} fill={reaching ? "#6B1F33" : "none"} stroke={WARM_INK} strokeWidth={2.8} />
-        </g>
-
-        {/* VALERIA RICHARDS (right, smallest, blonde pigtails gripping Sue) */}
-        <g transform={`translate(96, ${(68 + windSway * 0.5).toFixed(1)}) scale(0.62)`}>
-          <ShadowEdgePath d="M -20 86 L -6 86 L -8 134 L -22 134 Z" fill="#1E293B" baseWidth={3.2} />
-          <ShadowEdgePath d="M 6 86 L 20 86 L 22 134 L 8 134 Z" fill="#1E293B" baseWidth={3.2} />
-          {/* Blonde pigtails with pink hair ties */}
-          <path d="M -38 -96 Q -68 -108 -64 -62 Q -52 -52 -38 -78 Z" fill={hairGold} stroke={WARM_INK} strokeWidth={3} strokeLinejoin="round" />
-          <path d="M 38 -96 Q 68 -108 64 -62 Q 52 -52 38 -78 Z" fill={hairGold} stroke={WARM_INK} strokeWidth={3} strokeLinejoin="round" />
-          <circle cx={-38} cy={-94} r={7} fill="#EC4899" stroke={WARM_INK} strokeWidth={2.2} />
-          <circle cx={38} cy={-94} r={7} fill="#EC4899" stroke={WARM_INK} strokeWidth={2.2} />
-          <ArticulatedGestureArm
-            side="left"
-            shoulder={{ x: -34, y: -32 }}
-            handTarget={{ x: -64, y: -42 }}
-            gesture="openExplain"
+          <PaperCutRestingArm
+            shoulder={{ x: 34, y: -32 }}
+            handTarget={{ x: 50, y: 38 }}
             upperLen={42}
             lowerLen={40}
-            upperRadius={10.5}
-            elbowRadius={8.5}
-            wristRadius={7}
-            sleeveColor="#EC4899"
-            sleeveShade="#BE185D"
-            sleeveHighlight="#F9A8D4"
-            cuffColor="#FFFDF8"
-            skinColor={skin}
-            skinShade={skinShade}
-            skinHighlight="#FDE7D4"
-            frame={frame}
+            bendDir={-1}
+            sleeveColor="#D99432"
+            sleeveHighlight="#F0BD68"
+            cuffColor="#F3EDE0"
+            handColor={skin}
+            handPose="grip"
+            thickness={16}
             showSplitPins
             pinVariant="brass"
           />
-          <ShadowEdgePath d="M -38 -42 Q 0 -54 38 -42 L 34 88 L -34 88 Z" fill="#EC4899" baseWidth={3.8} />
-          <path d="M -20 -46 Q 0 -30 20 -46" fill="none" stroke="#F8FAFC" strokeWidth={5} />
+          <ShadowEdgePath d="M -38 -42 Q 0 -54 38 -42 L 32 88 L -32 88 Z" fill="#D99432" baseWidth={3.8} />
+          <rect x={-32} y={70} width={64} height={22} rx={4} fill="#2A446E" stroke={WARM_INK} strokeWidth={2.6} />
+          <circle cx={0} cy={-86} r={38} fill={skin} stroke={WARM_INK} strokeWidth={3.6} />
+          <path d="M -40 -96 L -34 -126 L -16 -116 L -4 -138 L 14 -118 L 32 -128 L 40 -96 Q 16 -114 -14 -112 Z" fill={hairGold} stroke={WARM_INK} strokeWidth={3} strokeLinejoin="round" />
+          <StorybookEyesPair
+            leftX={-13}
+            rightX={13}
+            y={-86}
+            rx={7.2}
+            ry={6.8}
+            skinColor={skin}
+            irisColor="#2D5F91"
+            gazeX={reaching ? -2 : 0}
+            mood={eyeMood}
+            browColor="#8B6F1B"
+            browYOffset={-14}
+            browWidth={16}
+            browThickness={3.8}
+            browTiltLeft={eyeMood === "worried" ? -12 : 0}
+            browTiltRight={eyeMood === "worried" ? 12 : 0}
+          />
+          <path d={reaching ? "M -8 -62 Q 0 -70 8 -62" : "M -9 -64 Q 0 -58 9 -64"} fill="none" stroke={WARM_INK} strokeWidth={2.6} strokeLinecap="round" />
+        </g>
+
+        {/* VALERIA RICHARDS (holding onto Sue's waist tightly, ZERO waving!) */}
+        <g transform={`translate(96, ${(68 + windSway * 0.5).toFixed(1)}) scale(0.62)`}>
+          <ShadowEdgePath d="M -20 86 L -6 86 L -8 134 L -22 134 Z" fill="#2A3242" baseWidth={3.2} />
+          <ShadowEdgePath d="M 6 86 L 20 86 L 22 134 L 8 134 Z" fill="#2A3242" baseWidth={3.2} />
+          <path d="M -38 -96 Q -68 -108 -64 -62 Q -52 -52 -38 -78 Z" fill={hairGold} stroke={WARM_INK} strokeWidth={3} strokeLinejoin="round" />
+          <path d="M 38 -96 Q 68 -108 64 -62 Q 52 -52 38 -78 Z" fill={hairGold} stroke={WARM_INK} strokeWidth={3} strokeLinejoin="round" />
+          <circle cx={-38} cy={-94} r={7} fill="#C26487" stroke={WARM_INK} strokeWidth={2.2} />
+          <circle cx={38} cy={-94} r={7} fill="#C26487" stroke={WARM_INK} strokeWidth={2.2} />
+          <PaperCutRestingArm
+            shoulder={{ x: -34, y: -32 }}
+            handTarget={{ x: -58, y: 12 }}
+            upperLen={42}
+            lowerLen={40}
+            bendDir={1}
+            sleeveColor="#C26487"
+            sleeveHighlight="#DF90AE"
+            cuffColor="#F3EDE0"
+            handColor={skin}
+            handPose="grip"
+            thickness={16}
+            showSplitPins
+            pinVariant="brass"
+          />
+          <PaperCutRestingArm
+            shoulder={{ x: 34, y: -32 }}
+            handTarget={{ x: 46, y: 42 }}
+            upperLen={40}
+            lowerLen={38}
+            bendDir={-1}
+            sleeveColor="#C26487"
+            sleeveHighlight="#DF90AE"
+            cuffColor="#F3EDE0"
+            handColor={skin}
+            handPose="mitten"
+            thickness={15}
+            showSplitPins
+            pinVariant="brass"
+          />
+          <ShadowEdgePath d="M -38 -42 Q 0 -54 38 -42 L 34 88 L -34 88 Z" fill="#C26487" baseWidth={3.8} />
+          <path d="M -20 -46 Q 0 -30 20 -46" fill="none" stroke="#F3EDE0" strokeWidth={5} />
           <circle cx={0} cy={-86} r={38} fill={skin} stroke={WARM_INK} strokeWidth={3.6} />
           <path d="M -38 -96 Q 0 -138 38 -96 Q 16 -110 -16 -108 Z" fill={hairGold} stroke={WARM_INK} strokeWidth={3} strokeLinejoin="round" />
-          <path d={buildExpressiveBrowPath("left", browExpr, { cx: -13, cy: -100, width: 17, thickness: 4 })} fill="#8B6F1B" stroke={WARM_INK} strokeWidth={1.2} />
-          <path d={buildExpressiveBrowPath("right", browExpr, { cx: 13, cy: -100, width: 17, thickness: 4 })} fill="#8B6F1B" stroke={WARM_INK} strokeWidth={1.2} />
-          {[-13, 13].map((ex, i) => (
-            <g key={`vl-e-${i}`}>
-              <ellipse cx={ex} cy={-86} rx={9} ry={10} fill="#FFFDF8" stroke={WARM_INK} strokeWidth={2.4} />
-              <circle cx={reaching ? ex - 2 : ex} cy={-86} r={4.4} fill="#2563A8" />
-              <circle cx={reaching ? ex - 2 : ex} cy={-86} r={2.2} fill={WARM_INK} />
-            </g>
-          ))}
-          <path d={reaching ? "M -10 -62 Q 0 -72 10 -62" : "M -10 -66 Q 0 -58 10 -66"} fill="none" stroke={WARM_INK} strokeWidth={2.8} strokeLinecap="round" />
+          <StorybookEyesPair
+            leftX={-13}
+            rightX={13}
+            y={-86}
+            rx={7.2}
+            ry={6.8}
+            skinColor={skin}
+            irisColor="#2D5F91"
+            gazeX={reaching ? -2 : 0}
+            mood={eyeMood}
+            browColor="#8B6F1B"
+            browYOffset={-14}
+            browWidth={16}
+            browThickness={3.8}
+            browTiltLeft={eyeMood === "worried" ? -12 : 0}
+            browTiltRight={eyeMood === "worried" ? 12 : 0}
+          />
+          <path d={reaching ? "M -10 -62 Q 0 -70 10 -62" : "M -10 -66 Q 0 -58 10 -66"} fill="none" stroke={WARM_INK} strokeWidth={2.8} strokeLinecap="round" />
         </g>
       </PaperCutoutGroup>
     </g>
@@ -1129,16 +1206,23 @@ export const IlluminatiTableTrio: React.FC<{
           {/* Head + jet-black widow's-peak hair */}
           <ShadowEdgePath d="M -50 -138 Q -52 -192 0 -196 Q 52 -192 50 -138 Q 46 -88 0 -82 Q -46 -88 -50 -138 Z" fill="#D49A6A" baseWidth={4} />
           <path d="M -52 -152 Q -52 -200 0 -204 Q 52 -200 52 -152 L 42 -162 Q 16 -180 0 -150 Q -16 -180 -42 -162 Z" fill="#18121E" stroke={WARM_INK} strokeWidth={3} strokeLinejoin="round" />
-          {/* Arched fierce brows + scowling smirk */}
-          <path d="M -32 -148 L -10 -140 L -14 -135 L -34 -142 Z" fill="#18121E" />
-          <path d="M 32 -148 L 10 -140 L 14 -135 L 34 -142 Z" fill="#18121E" />
-          {[-20, 20].map((ex, i) => (
-            <g key={`nm-e-${i}`}>
-              <ellipse cx={ex} cy={-128} rx={11} ry={9} fill="#FFFDF8" stroke={WARM_INK} strokeWidth={2.4} />
-              <circle cx={ex} cy={-128} r={4.6} fill="#0F766E" />
-              <circle cx={ex} cy={-128} r={2.2} fill={WARM_INK} />
-            </g>
-          ))}
+          {/* Clean Chessboard-style lidded eyes & fierce arched brows */}
+          <StorybookEyesPair
+            leftX={-19}
+            rightX={19}
+            y={-129}
+            rx={8.8}
+            ry={8.2}
+            skinColor="#D49A6A"
+            irisColor="#0F766E"
+            mood="stern"
+            browColor="#18121E"
+            browYOffset={-16}
+            browWidth={22}
+            browThickness={5.2}
+            browTiltLeft={12}
+            browTiltRight={-12}
+          />
           <path d="M -16 -102 Q 2 -96 18 -108" fill="none" stroke={WARM_INK} strokeWidth={3.8} strokeLinecap="round" />
         </g>
 
@@ -1304,43 +1388,39 @@ export const PhoenixCyclopsRig: React.FC<{
           <path d="M -48 244 L -16 244 M 16 244 L 48 244" stroke="#FDE047" strokeWidth={4} />
 
           <g transform={`rotate(${a.torsoLeanDeg.toFixed(2)})`}>
-            {/* Two full articulated arms! */}
-            <ArticulatedGestureArm
-              side="left"
+            {/* Clenched crimson-gloved fist low at hip + visor-touch/clenched right arm (ZERO waving jazz-hands!) */}
+            <PaperCutRestingArm
               shoulder={{ x: -56, y: -48 }}
-              handTarget={{ x: -128, y: -22 }}
-              gesture="dramaticStop"
-              upperLen={74}
-              lowerLen={70}
-              sleeveColor="#B91C1C"
-              sleeveShade="#7F1D1D"
-              sleeveHighlight="#EF4444"
-              cuffColor="#FDE047"
-              skinColor="#FDE047"
-              skinShade="#CA8A04"
-              skinHighlight="#FEF9C3"
-              frame={frame}
+              handTarget={{ x: -82, y: 58 }}
+              upperLen={72}
+              lowerLen={68}
+              bendDir={1}
+              sleeveColor="#A62A2A"
+              sleeveHighlight="#D4574D"
+              cuffColor="#E5C675"
+              handColor="#B91C1C"
+              handPose="fist"
+              thickness={24}
               showSplitPins
               pinVariant="brass"
             />
-            <ArticulatedGestureArm
-              side="right"
-              shoulder={{ x: 56, y: -48 }}
-              handTarget={{ x: 112, y: flare ? -128 : -32 }}
-              gesture={flare ? "point" : "palmUpShrug"}
-              upperLen={74}
-              lowerLen={70}
-              sleeveColor="#B91C1C"
-              sleeveShade="#7F1D1D"
-              sleeveHighlight="#EF4444"
-              cuffColor="#FDE047"
-              skinColor="#FDE047"
-              skinShade="#CA8A04"
-              skinHighlight="#FEF9C3"
-              frame={frame}
-              showSplitPins
-              pinVariant="brass"
-            />
+            {!flare ? (
+              <PaperCutRestingArm
+                shoulder={{ x: 56, y: -48 }}
+                handTarget={{ x: 82, y: 58 }}
+                upperLen={74}
+                lowerLen={70}
+                bendDir={-1}
+                sleeveColor="#A62A2A"
+                sleeveHighlight="#D4574D"
+                cuffColor="#E5C675"
+                handColor="#B91C1C"
+                handPose="fist"
+                thickness={24}
+                showSplitPins
+                pinVariant="brass"
+              />
+            ) : null}
 
             {/* Ruby-gold Phoenix X-chest tactical torso */}
             <ShadowEdgePath d="M -66 -66 Q 0 -84 66 -66 L 52 98 Q 0 112 -52 98 Z" fill="#B91C1C" baseWidth={4.2} />
@@ -1377,6 +1457,24 @@ export const PhoenixCyclopsRig: React.FC<{
               <rect x={-46} y={-169} width={92} height={18} rx={7} fill="#EF4444" stroke={WARM_INK} strokeWidth={2.2} />
               <line x1={-36} y1={-163} x2={36} y2={-163} stroke="#FEF08A" strokeWidth={4.5} strokeLinecap="round" opacity={flare ? 0.95 : 0.65} />
             </g>
+            {/* Visor-touch arm rendered IN FRONT of cowl/visor rim with natural outward right elbow! */}
+            {flare ? (
+              <PaperCutRestingArm
+                shoulder={{ x: 56, y: -48 }}
+                handTarget={{ x: 64, y: -158 }}
+                upperLen={74}
+                lowerLen={72}
+                bendDir={1}
+                sleeveColor="#A62A2A"
+                sleeveHighlight="#D4574D"
+                cuffColor="#E5C675"
+                handColor="#B91C1C"
+                handPose="grip"
+                thickness={24}
+                showSplitPins
+                pinVariant="brass"
+              />
+            ) : null}
           </g>
         </PaperCutoutGroup>
       </g>
@@ -1433,22 +1531,19 @@ export const BlackPantherGauntletRig: React.FC<{
           <SplitPinJoint cx={28} cy={174} radius={3.8} variant="pewter" />
 
           <g transform={`rotate(${acting.torsoLeanDeg.toFixed(2)})`}>
-            {/* Left defensive arm */}
-            <ArticulatedGestureArm
-              side="left"
+            {/* Left clenched vibranium fist low at hip (ZERO waving jazz-hands!) */}
+            <PaperCutRestingArm
               shoulder={{ x: -54, y: -48 }}
-              handTarget={{ x: -124, y: -12 }}
-              gesture="dramaticStop"
-              upperLen={74}
-              lowerLen={70}
+              handTarget={{ x: -76, y: 58 }}
+              upperLen={72}
+              lowerLen={68}
+              bendDir={1}
               sleeveColor="#272F45"
-              sleeveShade="#171C2A"
               sleeveHighlight="#4B5980"
               cuffColor="#CBD5E1"
-              skinColor="#272F45"
-              skinShade="#171C2A"
-              skinHighlight="#4B5980"
-              frame={frame}
+              handColor="#272F45"
+              handPose="fist"
+              thickness={24}
               showSplitPins
               pinVariant="pewter"
             />
@@ -1522,7 +1617,7 @@ export const ThanosRig: React.FC<{
   const armorGradId = `th-ar-${uid}`;
   const goldGradId = `th-gd-${uid}`;
   const rightG: GestureType = acting.gesture ?? "point";
-  const leftG: GestureType = rightG === "point" ? "dramaticStop" : rightG;
+  const useRightRest = rightG === "openExplain" || rightG === "palmUpShrug" || rightG === "dramaticStop";
 
   return (
     <g transform={`translate(${x}, ${y}) scale(${scale})`}>
@@ -1554,53 +1649,63 @@ export const ThanosRig: React.FC<{
           <path d="M -78 264 L -18 264 M 18 264 L 78 264" stroke="#854D0E" strokeWidth={4} />
 
           <g transform={`rotate(${acting.torsoLeanDeg.toFixed(2)})`}>
-            {/* Heavy muscular Titan arms + gold gauntlets (properly wired to acting.gesture!) */}
-            <ArticulatedGestureArm
-              side="left"
+            {/* Heavy clenched armored gold gauntlet resting low at side/hip (ZERO waving jazz-hands!) */}
+            <PaperCutRestingArm
               shoulder={{ x: -84, y: -58 + acting.shoulderLift }}
-              handTarget={{ x: -162, y: leftG === "dramaticStop" ? -52 : -22 }}
-              gesture={leftG}
+              handTarget={{ x: -108, y: 60 }}
               upperLen={84}
               lowerLen={76}
-              upperRadius={24}
-              elbowRadius={19}
-              wristRadius={17}
+              bendDir={1}
               sleeveColor="#1E305E"
-              sleeveShade="#142042"
               sleeveHighlight="#3B569E"
               cuffColor="#E3A924"
-              skinColor="#8D66B8"
-              skinShade="#664390"
-              skinHighlight="#B691E0"
-              frame={frame}
-              triggerFrame={acting.gestureTriggerFrame}
-              handMotionScale={acting.handMotionScale}
+              handColor="#E3A924"
+              handPose="fist"
+              thickness={34}
               showSplitPins
               pinVariant="brass"
             />
-            <ArticulatedGestureArm
-              side="right"
-              shoulder={{ x: 84, y: -58 + acting.shoulderLift }}
-              handTarget={{ x: rightG === "point" ? 168 : 160, y: rightG === "point" ? -84 : -22 }}
-              gesture={rightG}
-              upperLen={84}
-              lowerLen={76}
-              upperRadius={24}
-              elbowRadius={19}
-              wristRadius={17}
-              sleeveColor="#1E305E"
-              sleeveShade="#142042"
-              sleeveHighlight="#3B569E"
-              cuffColor="#E3A924"
-              skinColor="#8D66B8"
-              skinShade="#664390"
-              skinHighlight="#B691E0"
-              frame={frame}
-              triggerFrame={acting.gestureTriggerFrame}
-              handMotionScale={acting.handMotionScale}
-              showSplitPins
-              pinVariant="brass"
-            />
+            {useRightRest ? (
+              <PaperCutRestingArm
+                shoulder={{ x: 84, y: -58 + acting.shoulderLift }}
+                handTarget={{ x: 108, y: 58 }}
+                upperLen={84}
+                lowerLen={76}
+                bendDir={-1}
+                sleeveColor="#1E305E"
+                sleeveHighlight="#3B569E"
+                cuffColor="#E3A924"
+                handColor="#E3A924"
+                handPose="fist"
+                thickness={34}
+                showSplitPins
+                pinVariant="brass"
+              />
+            ) : (
+              <ArticulatedGestureArm
+                side="right"
+                shoulder={{ x: 84, y: -58 + acting.shoulderLift }}
+                handTarget={{ x: rightG === "point" ? 168 : 156, y: rightG === "point" ? -84 : -18 }}
+                gesture={rightG}
+                upperLen={84}
+                lowerLen={76}
+                upperRadius={24}
+                elbowRadius={19}
+                wristRadius={17}
+                sleeveColor="#1E305E"
+                sleeveShade="#142042"
+                sleeveHighlight="#3B569E"
+                cuffColor="#E3A924"
+                skinColor="#8D66B8"
+                skinShade="#664390"
+                skinHighlight="#B691E0"
+                frame={frame}
+                triggerFrame={acting.gestureTriggerFrame}
+                handMotionScale={acting.handMotionScale}
+                showSplitPins
+                pinVariant="brass"
+              />
+            )}
 
             {/* Broad towering armored chest (~1.25x width) */}
             <ShadowEdgePath d="M -102 -84 Q 0 -106 102 -84 L 78 106 Q 0 122 -78 106 Z" fill={`url(#${armorGradId})`} baseWidth={4.8} />
@@ -1633,21 +1738,9 @@ export const ThanosRig: React.FC<{
               <path d="M 38 -216 Q 66 -170 54 -118 Q 30 -96 0 -92 Q 44 -118 48 -168 Z" fill="#664390" opacity={0.34} />
               {/* Iconic deep Titan brow ridge */}
               <path d="M -56 -184 Q 0 -174 56 -184" fill="none" stroke="#664390" strokeWidth={7} strokeLinecap="round" opacity={0.65} />
-              {/* Fierce furrowed brows */}
-              <path
-                d={buildExpressiveBrowPath("left", "scheming", { cx: -24, cy: -182, width: 32, thickness: 8.5 })}
-                fill="#523275"
-                stroke={WARM_INK}
-                strokeWidth={2.2}
-                strokeLinejoin="round"
-              />
-              <path
-                d={buildExpressiveBrowPath("right", "scheming", { cx: 24, cy: -182, width: 32, thickness: 8.5 })}
-                fill="#523275"
-                stroke={WARM_INK}
-                strokeWidth={2.2}
-                strokeLinejoin="round"
-              />
+              {/* Fierce furrowed angular brow plates */}
+              <path d="M -42 -192 L -6 -180 L -10 -171 L -40 -182 Z" fill="#462866" stroke={WARM_INK} strokeWidth={2.2} strokeLinejoin="round" />
+              <path d="M 42 -192 L 6 -180 L 10 -171 L 40 -182 Z" fill="#462866" stroke={WARM_INK} strokeWidth={2.2} strokeLinejoin="round" />
               {/* Glaring gold-amber Titan eyes */}
               <ellipse cx={-23} cy={-166} rx={13} ry={8.5} fill="#0F172A" stroke={WARM_INK} strokeWidth={2.4} />
               <ellipse cx={23} cy={-166} rx={13} ry={8.5} fill="#0F172A" stroke={WARM_INK} strokeWidth={2.4} />
@@ -1664,9 +1757,9 @@ export const ThanosRig: React.FC<{
           </g>
         </PaperCutoutGroup>
       </g>
-      {/* Clean PG-13 stylized cardboard game-piece spine icon (zero gore, clear of sticky note!) */}
+      {/* Clean PG-13 stylized cardboard game-piece spine icon (zero gore, clear of pointing fingertip!) */}
       {spineCutoutPop > 0.02 ? (
-        <g transform={`translate(178, ${(-108 - spineCutoutPop * 62).toFixed(1)}) rotate(16) scale(${(spineCutoutPop * 0.86).toFixed(2)})`}>
+        <g transform={`translate(212, ${(-156 - spineCutoutPop * 56).toFixed(1)}) rotate(16) scale(${(spineCutoutPop * 0.84).toFixed(2)})`}>
           <PaperCutoutGroup enableRim enableShadow rimWidth={2} shadowDx={4} shadowDy={7} shadowBlur={4}>
             <rect x={-16} y={-88} width={32} height={150} rx={12} fill="#F6EFE1" stroke={WARM_INK} strokeWidth={4} />
             {[-64, -36, -8, 20, 44].map((ry, i) => (
@@ -1736,22 +1829,19 @@ export const HealedDoomUnmaskedRig: React.FC<{
             <ShadowEdgePath d="M -56 -88 L -68 -134 L -26 -108 L 26 -108 L 68 -134 L 56 -88 Z" fill="#116E49" baseWidth={3.8} />
             <path d="M -60 -122 L -26 -102 L 26 -102 L 60 -122" fill="none" stroke="#F2BA42" strokeWidth={3.5} strokeLinejoin="round" />
 
-            {/* Left relaxed arm */}
-            <ArticulatedGestureArm
-              side="left"
+            {/* Left arm relaxed cleanly at side/belt (ZERO waving jazz-hands!) */}
+            <PaperCutRestingArm
               shoulder={{ x: -58, y: -48 }}
-              handTarget={{ x: -124, y: -4 }}
-              gesture="openExplain"
+              handTarget={{ x: -72, y: 84 }}
               upperLen={74}
               lowerLen={70}
+              bendDir={1}
               sleeveColor="#169B66"
-              sleeveShade="#0E6844"
               sleeveHighlight="#3CD28D"
-              cuffColor="#F2BA42"
-              skinColor={skin}
-              skinShade={skinShade}
-              skinHighlight="#FDE0C6"
-              frame={frame}
+              cuffColor="#CFA656"
+              handColor={skin}
+              handPose="mitten"
+              thickness={24}
               showSplitPins
               pinVariant="brass"
             />
@@ -1786,27 +1876,25 @@ export const HealedDoomUnmaskedRig: React.FC<{
               {/* Swept aristocratic dark hair with subtle widow's peak & sheen */}
               <ShadowEdgePath d="M -70 -170 Q -78 -244 -10 -254 Q 62 -258 74 -194 Q 76 -172 70 -164 L 56 -192 Q 20 -212 0 -196 Q -20 -212 -56 -188 Z" fill="#231A24" baseWidth={3.8} />
               <path d="M -42 -218 Q -4 -244 42 -224" fill="none" stroke="#4D3D52" strokeWidth={5.5} strokeLinecap="round" opacity={0.72} />
-              {/* Subtle aristocratic brows */}
-              <path
-                d={buildExpressiveBrowPath("left", "proud_smile", { cx: -22, cy: -188, width: 28, thickness: 6.2 })}
-                fill="#231A24"
-                stroke={WARM_INK}
-                strokeWidth={1.8}
+              {/* Warm Chessboard-benchmark lidded emerald eyes & aristocratic tapered brows */}
+              <StorybookEyesPair
+                leftX={-22}
+                rightX={22}
+                y={-166}
+                rx={11.5}
+                ry={11}
+                skinColor={skin}
+                irisColor="#2A5842"
+                gazeX={acting.gazeX}
+                blink={acting.blink}
+                mood="confident"
+                browColor="#231A24"
+                browYOffset={-21}
+                browWidth={28}
+                browThickness={6.2}
+                browTiltLeft={-4}
+                browTiltRight={4}
               />
-              <path
-                d={buildExpressiveBrowPath("right", "proud_smile", { cx: 22, cy: -188, width: 28, thickness: 6.2 })}
-                fill="#231A24"
-                stroke={WARM_INK}
-                strokeWidth={1.8}
-              />
-              {[-22, 22].map((ex, i) => (
-                <g key={`hd-e-${i}`}>
-                  <ellipse cx={ex} cy={-166} rx={15} ry={16} fill="#FFFDF8" stroke={WARM_INK} strokeWidth={3} />
-                  <circle cx={ex + clamp(acting.gazeX, -4, 4)} cy={-166} r={7.4} fill="#2A5842" />
-                  <circle cx={ex + clamp(acting.gazeX, -4, 4)} cy={-166} r={3.6} fill={WARM_INK} />
-                  <circle cx={ex - 3} cy={-170} r={2.6} fill="#FFFFFF" />
-                </g>
-              ))}
               {/* Subtle nose bridge & clean serene scar-free smile */}
               <path d="M 0 -158 L -4 -142 L 4 -140" fill="none" stroke={skinShade} strokeWidth={2.5} strokeLinecap="round" />
               <path d="M -20 -122 Q 4 -106 24 -128" fill="none" stroke={WARM_INK} strokeWidth={4.4} strokeLinecap="round" />
@@ -1834,6 +1922,74 @@ export const HealedDoomUnmaskedRig: React.FC<{
           </g>
         </PaperCutoutGroup>
       </g>
+    </g>
+  );
+};
+
+/* ============================================================================
+ * 11. DOCTOR DOOM IRON FACEPLATE PROP (`DoomIronFaceplateProp`)
+ * Detailed unmistakable paper-cut iron mask resting on a real tabletop in act_09:
+ * angular brow ridge, deep eye slits, cheek planes, corner rivets, mouth grille!
+ * ============================================================================ */
+
+export const DoomIronFaceplateProp: React.FC<{
+  x?: number;
+  y?: number;
+  scale?: number;
+  rotationDeg?: number;
+}> = ({ x = 0, y = 0, scale = 1, rotationDeg = -6 }) => {
+  const uid = sanitizeSvgId(useId());
+  const steelId = `dmfp-st-${uid}`;
+
+  return (
+    <g transform={`translate(${x.toFixed(1)}, ${y.toFixed(1)}) rotate(${rotationDeg.toFixed(1)}) scale(${scale.toFixed(3)})`}>
+      <defs>
+        <linearGradient id={steelId} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#D6DDDD" />
+          <stop offset="52%" stopColor="#9DA6A7" />
+          <stop offset="100%" stopColor="#626B6D" />
+        </linearGradient>
+      </defs>
+      {/* Tabletop cast shadow */}
+      <ellipse cx={6} cy={12} rx={72} ry={16} fill="#1E1410" opacity={0.42} />
+      <PaperCutoutGroup enableRim enableShadow rimWidth={1.8} rimColor="#F3EDE0" shadowDx={3} shadowDy={6} shadowBlur={4}>
+        {/* Angular sculpted iron faceplate */}
+        <ShadowEdgePath
+          d="M -52 -110 Q 0 -132 52 -110 L 58 -28 Q 42 18 0 22 Q -42 18 -58 -28 Z"
+          fill={`url(#${steelId})`}
+          baseWidth={4.4}
+        />
+        {/* Recessed hood-rim shadow border */}
+        <path
+          d="M -44 -102 Q 0 -120 44 -102 L 49 -30 Q 35 10 0 13 Q -35 10 -49 -30 Z"
+          fill="none"
+          stroke="#CFD6D5"
+          strokeWidth={3}
+          opacity={0.55}
+        />
+        {/* Cheekbone bevel planes */}
+        <path d="M -52 -52 L -18 -38 L -32 -8 Z" fill="#6D7678" opacity={0.52} />
+        <path d="M 52 -52 L 18 -38 L 32 -8 Z" fill="#6D7678" opacity={0.52} />
+        {/* Center nose ridge */}
+        <path d="M 0 -106 L 0 -58" stroke="#626B6D" strokeWidth={4} strokeLinecap="round" opacity={0.62} />
+        {/* Fierce angular brow ridge */}
+        <path d="M -44 -88 L -6 -76 L -9 -67 L -42 -78 Z" fill="#241726" />
+        <path d="M 44 -88 L 6 -76 L 9 -67 L 42 -78 Z" fill="#241726" />
+        {/* Deep empty dark eye slits */}
+        <polygon points="-38,-72 -9,-68 -13,-52 -35,-55" fill="#181A1E" stroke={WARM_INK} strokeWidth={2.6} />
+        <polygon points="38,-72 9,-68 13,-52 35,-55" fill="#181A1E" stroke={WARM_INK} strokeWidth={2.6} />
+        {/* Riveted vertical mouth grille */}
+        <rect x={-30} y={-28} width={60} height={28} rx={5} fill="#50585A" stroke={WARM_INK} strokeWidth={3.6} />
+        {[-18, -6, 6, 18].map((gx, i) => (
+          <line key={`fpg-${i}`} x1={gx} y1={-28} x2={gx} y2={0} stroke={WARM_INK} strokeWidth={3.2} />
+        ))}
+        {/* Steel rivets */}
+        {[
+          [-40, -96], [40, -96], [-42, -16], [42, -16], [-32, -96], [32, -96],
+        ].slice(0, 4).map(([rx, ry], i) => (
+          <circle key={`fpr-${i}`} cx={rx} cy={ry} r={3.4} fill={WARM_INK} />
+        ))}
+      </PaperCutoutGroup>
     </g>
   );
 };

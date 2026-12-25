@@ -113,15 +113,28 @@ export const SecretWarsRoverLong2026: React.FC<SecretWarsLongProps> = (props) =>
         fiberOpacity={0.12}
         baseFrequency="0.032 0.042"
         frame={frame}
-        vignetteOpacity={0.28}
+        vignetteOpacity={0.34}
         vignetteColor="#1A151B"
         mode="html"
         zIndex={36}
       />
 
-      {/* Ghosted text-only channel watermark (active scenes ONLY — lifted above PaperGrainOverlay!) */}
+      {/* Ghosted text-only channel watermark + soft top-center radial scrim for clean contrast */}
       {!isEndScreenActive && props.watermarkText ? (
         <div style={{ position: "absolute", inset: 0, zIndex: 48, pointerEvents: "none" }}>
+          <div
+            style={{
+              position: "absolute",
+              top: 0,
+              left: "50%",
+              transform: "translateX(-50%)",
+              width: 560,
+              height: 118,
+              background:
+                "radial-gradient(ellipse at 50% 34%, rgba(20, 15, 22, 0.42) 0%, rgba(20, 15, 22, 0.16) 46%, rgba(20, 15, 22, 0) 76%)",
+              pointerEvents: "none",
+            }}
+          />
           <StageWatermark16x9
             watermark={{
               text: props.watermarkText,
