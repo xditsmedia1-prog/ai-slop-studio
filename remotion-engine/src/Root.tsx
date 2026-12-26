@@ -186,6 +186,14 @@ import {
   SecretWarsBurgerThumb,
 } from "./explainer25d/puppets/SecretWarsBurgerThumb";
 import {
+  SecretWarsThanosVerticalShort,
+  SECRET_WARS_THANOS_DEFAULT_PROPS,
+  THANOS_DEFAULT_TOTAL_FRAMES,
+  THANOS_FPS,
+  calculateSecretWarsThanosMetadata,
+  secretWarsThanosShortSchema,
+} from "./compositions/SecretWarsThanosVerticalShort";
+import {
   SecretWarsRoverLong2026,
   SECRET_WARS_LONG_DEFAULT_PROPS,
   calculateSecretWarsLongMetadata,
@@ -832,6 +840,17 @@ export const Root: React.FC = () => (
         height={1080}
         fps={30}
         durationInFrames={1}
+      />
+      <Composition
+        id="SecretWarsThanosVerticalShort"
+        component={SecretWarsThanosVerticalShort}
+        schema={secretWarsThanosShortSchema}
+        width={1080}
+        height={1920}
+        fps={THANOS_FPS}
+        durationInFrames={THANOS_DEFAULT_TOTAL_FRAMES}
+        defaultProps={SECRET_WARS_THANOS_DEFAULT_PROPS}
+        calculateMetadata={calculateSecretWarsThanosMetadata}
       />
       <Composition
         id="SecretWarsRoverLong2026"
