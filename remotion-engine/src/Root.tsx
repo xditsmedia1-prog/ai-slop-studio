@@ -193,6 +193,7 @@ import {
   calculateSecretWarsThanosMetadata,
   secretWarsThanosShortSchema,
 } from "./compositions/SecretWarsThanosVerticalShort";
+import { SecretWarsThanosCoverVertical } from "./explainer25d/puppets/SecretWarsThanosThumb";
 import {
   SecretWarsRoverLong2026,
   SECRET_WARS_LONG_DEFAULT_PROPS,
@@ -204,6 +205,14 @@ import {
   SecretWarsLongThumbB,
   SecretWarsLongThumbC,
 } from "./explainer25d/puppets/SecretWarsLongThumbs";
+import {
+  BroPriceVerticalShort,
+  BRO_PRICE_DEFAULT_PROPS,
+  BRO_PRICE_DEFAULT_TOTAL_FRAMES,
+  BRO_PRICE_FPS,
+  broPriceShortSchema,
+  calculateBroPriceMetadata,
+} from "./compositions/BroPriceVerticalShort";
 import React from "react";
 import { Composition } from "remotion";
 import { MasterTalkingHead } from "./compositions/MasterTalkingHead";
@@ -853,6 +862,14 @@ export const Root: React.FC = () => (
         calculateMetadata={calculateSecretWarsThanosMetadata}
       />
       <Composition
+        id="SecretWarsThanosCoverVertical"
+        component={SecretWarsThanosCoverVertical}
+        width={1080}
+        height={1920}
+        fps={30}
+        durationInFrames={1}
+      />
+      <Composition
         id="SecretWarsRoverLong2026"
         component={SecretWarsRoverLong2026}
         schema={secretWarsLongPropsSchema}
@@ -886,6 +903,17 @@ export const Root: React.FC = () => (
         height={1080}
         fps={30}
         durationInFrames={1}
+      />
+      <Composition
+        id="BroPriceVerticalShort"
+        component={BroPriceVerticalShort}
+        schema={broPriceShortSchema}
+        width={1080}
+        height={1920}
+        fps={BRO_PRICE_FPS}
+        durationInFrames={BRO_PRICE_DEFAULT_TOTAL_FRAMES}
+        defaultProps={BRO_PRICE_DEFAULT_PROPS}
+        calculateMetadata={calculateBroPriceMetadata}
       />
   </>
 );
