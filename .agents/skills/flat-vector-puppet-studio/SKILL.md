@@ -241,3 +241,16 @@ The muted matte construction-paper Chessboard Reel (`output/doom_chess_spider_sh
 4. **2-Stage Automated Tests & Visual QA Gate:**
    - **Stage 1 (Pre-Render):** Enforce `verticalLayoutSpec.ts` (on `9:16` Shorts), add unit tests in `remotion-engine/src/test/` covering acting determinism / 3-frame blink bridge / `deadpanFreeze`, comedic push curves, camera keyframe bounds/motion deltas, `useId()` scoping, zero strobes, `x <= 910` right-rail clearance, `thumbsUpClear` face clearance, `y >= 460` cover headroom, caption placement, SKILL.md SHA-256 mirror parity, and backward compatibility. Run `npm.cmd --prefix remotion-engine run typecheck`, `npm.cmd --prefix remotion-engine test`, and Python compile/unit checks. Render **6–16 QA stills** across keyframe peaks + **`320px`-wide contact sheet** (`output/<project>/qa/*_qa_sheet.png`) + high-CTR thumbnail(s) (`<project>_thumb_16x9.png`, `<project>_cover_9x16.png` + `320x180` preview check), visually inspect every frame, and complete at least **1 polish pass** on any defect before encoding.
    - **Stage 2 (Post-Render Motion Audit — Shorts & 30s Previews Only):** Run local no-VLM `py -3.14 -m pipeline.audit_with_rea <rendered.mp4> -o output/<project>/qa/rea` (using `.venv-rea`, zero paid VLM keys, outputs strictly gitignored). Inspect `VIDEO.md`, `video/timeline.md`, `storyboard.jpg`, `audio.png`, and any flagged `shots/shot_XXX.jpg` via `read_file` to catch static holds (`> 3.5s`), mid-transition clips, caption drift, or pacing drops; bounce exact timestamped fixes back to the scene file before declaring the MP4 final. (Also usable on reference MP4s to extract `VIDEO.md` pacing/camera blueprints.)
+
+---
+
+## 6. Git Branch Hygiene & Main-Protection Law
+
+- **Branch Check First:** Before editing ANY file, run `git branch --show-current`.
+- **Never Edit `main` Directly:** NEVER edit video scenes, rigs, shared engine code, or experimental prototypes directly on `main`. Always branch off `main` (or the chosen `style/*` milestone) first.
+- **Branch Naming Convention:**
+  - `video/<slug>` — new Shorts or long-form episodes (e.g., `video/bro-price-short`)
+  - `style/<name>` — reusable visual style templates/baselines (e.g., `style/bold-2d-cartoon`, `style/flat-vector-chessboard`, `style/comic-noir`, `style/track7-hybrid`)
+  - `engine/<slug>` — shared pipeline, layout, QA, or skill upgrades
+  - `exp/<slug>` — risky experiments isolated from production
+- **Tag Shipped Videos:** After merging verified, rendered work into `main`, create a permanent read-only release tag (`git tag v-<slug>`) for instant rollback and reference.
