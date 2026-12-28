@@ -51,26 +51,35 @@ import {
   clamp,
   popOvershoot,
 } from "./puppetCraft";
+import {
+  VERTICAL_CANVAS,
+  VERTICAL_ELEMENT_SIZES,
+  VERTICAL_SAFE,
+  clampElementToZoomSafe,
+  computeAutoFitBadge,
+  getCenteredThumbnailCardRect,
+} from "./verticalLayoutSpec";
 
 /* ============================================================================
  * SecretWarsThanosScenes.tsx — flat-vector-puppet-studio v2.4.0
  * 16-beat <20% skip-rate 9:16 companion Short funneling into SecretWarsRoverLong2026
  * via live pure-code SVG <SecretWarsLongThumbA /> inside Beat 16.
- * - Horizon lowered to y = 1448 (inside 1380..1460, >= 45px below caption y=1358)
- * - ALL faces, props, sticky notes, speech bubbles & arms strictly x <= 910
+ * - Symmetric safe column [170..910], dead-center x = 540 (aligned w/ watermark)
+ * - Horizon locked via VERTICAL_SAFE.stageBand.horizonY (1380, inside 1380..1460)
  * - 100% pure-code SVG, useId()-scoped defs, zero <Img>, zero Math.random(),
  *   zero CSS @keyframes, zero backdropFilter, zero % strobes, zero Noir imports.
  * ============================================================================ */
 
-export const THANOS_STAGE_WIDTH = 1080;
-export const THANOS_STAGE_HEIGHT = 1920;
-export const THANOS_HORIZON_Y = 1448;
-export const THANOS_SAFE_RAIL_X = SHORTS_SAFE_RAIL_X; // 910
+export const THANOS_STAGE_WIDTH = VERTICAL_CANVAS.width;
+export const THANOS_STAGE_HEIGHT = VERTICAL_CANVAS.height;
+export const THANOS_HORIZON_Y = VERTICAL_SAFE.stageBand.horizonY; // 1380
+export const THANOS_SAFE_RAIL_X = VERTICAL_SAFE.maxX; // 910
+const THUMB_RECT = getCenteredThumbnailCardRect();
 export const THANOS_THUMB_CARD = {
-  x: 465,
-  y: 740,
-  width: 780,
-  height: 439,
+  x: THUMB_RECT.centerX, // 540
+  y: THUMB_RECT.centerY, // 790
+  width: THUMB_RECT.width, // 740
+  height: THUMB_RECT.height, // 416
 } as const;
 
 export type ThanosSceneId =
@@ -287,7 +296,7 @@ const ThanosForegroundSilhouettes: React.FC<{ color?: string }> = ({ color = "#1
   </g>
 );
 
-/* Bold mobile-legible tilted cardstock stamp badge (strictly x <= 910!) */
+/* Bold mobile-legible tilted cardstock stamp badge powered by computeAutoFitBadge (zero text overflow!) */
 const ChunkyStampBadge: React.FC<{
   x: number;
   y: number;
@@ -309,8 +318,8 @@ const ChunkyStampBadge: React.FC<{
   bg = "#F6EFE1",
   border = "#C83E37",
   textColor = "#B42D28",
-  rotationDeg = -4,
-  fontSize = 44,
+  rotationDeg = -2,
+  fontSize = 42,
   frame,
   enterFrame = 0,
   maxWidth = 680,
@@ -320,14 +329,21 @@ const ChunkyStampBadge: React.FC<{
   const scale = frame < enterFrame ? 0 : popOvershoot(frame, enterFrame, 10);
   if (scale <= 0.01) return null;
 
-  const charW = fontSize * 0.66;
-  const w = Math.min(maxWidth, Math.max(260, text.length * charW + 58));
-  const h = subText ? fontSize * 2.15 + 16 : fontSize * 1.55 + 14;
-  // Guarantee right edge stays strictly inside x <= 904
-  const safeX = clamp(x, 42 + w * 0.5, 904 - w * 0.5);
+  const combined = subText ? `${text.toUpperCase()}\n${subText.toUpperCase()}` : text.toUpperCase();
+  const fit = computeAutoFitBadge(combined, {
+    maxWidth: Math.min(maxWidth, VERTICAL_SAFE.contentWidth),
+    baseFontSize: fontSize,
+    padX: 44,
+    padY: 18,
+  });
+  const w = fit.width;
+  const h = subText ? Math.ceil(fit.fontSize * 2.15 + 34) : fit.height;
+  // Guarantee symmetric [170..910] safe column alignment
+  const safeX = clamp(x, VERTICAL_SAFE.minX + w * 0.5, VERTICAL_SAFE.maxX - w * 0.5);
+  const clamped = clampElementToZoomSafe(safeX, y, w, h, 1.0);
 
   return (
-    <g transform={`translate(${safeX.toFixed(1)}, ${y.toFixed(1)}) rotate(${rotationDeg.toFixed(1)}) scale(${scale.toFixed(3)})`}>
+    <g transform={`translate(${clamped.x.toFixed(1)}, ${clamped.y.toFixed(1)}) rotate(${rotationDeg.toFixed(1)}) scale(${scale.toFixed(3)})`}>
       <defs>
         <filter id={shadowId} x="-18%" y="-25%" width="136%" height="155%">
           <feDropShadow dx="5" dy="9" stdDeviation="6" floodColor="#140C18" floodOpacity="0.48" />
@@ -349,28 +365,28 @@ const ChunkyStampBadge: React.FC<{
       />
       <text
         x={0}
-        y={subText ? -10 : 3}
+        y={subText ? -Math.round(fit.fontSize * 0.42) : 2}
         textAnchor="middle"
         dominantBaseline="middle"
         fontFamily="'Archivo Black', 'Archivo', sans-serif"
-        fontSize={fontSize}
+        fontSize={fit.fontSize}
         fontWeight={900}
         fill={textColor}
-        letterSpacing="0.03em"
+        letterSpacing="0.025em"
       >
         {text.toUpperCase()}
       </text>
       {subText ? (
         <text
           x={0}
-          y={fontSize * 0.72}
+          y={Math.round(fit.fontSize * 0.62)}
           textAnchor="middle"
           dominantBaseline="middle"
-          fontFamily="'Archivo', sans-serif"
-          fontSize={22}
+          fontFamily="'Archivo Black', 'Archivo', sans-serif"
+          fontSize={Math.max(24, Math.round(fit.fontSize * 0.72))}
           fontWeight={900}
           fill={WARM_INK}
-          letterSpacing="0.08em"
+          letterSpacing="0.04em"
         >
           {subText.toUpperCase()}
         </text>
@@ -533,7 +549,7 @@ const BoneGoldImpactFlash: React.FC<{ frame: number; triggerFrame: number }> = (
 };
 
 /* Iron Doom-gauntlet clasp drawn cleanly over the top of Thanos's skull so the grip welds seamlessly */
-const DoomGauntletSkullClasp: React.FC<{ x: number; y: number; scale?: number }> = ({
+export const DoomGauntletSkullClasp: React.FC<{ x: number; y: number; scale?: number }> = ({
   x,
   y,
   scale = 1,
@@ -550,7 +566,7 @@ const DoomGauntletSkullClasp: React.FC<{ x: number; y: number; scale?: number }>
 );
 
 /* Mythic Secret Wars #8 full-length sculpted paper-cut Thanos skeleton (origin = skull crown grip point) */
-const ThanosFullSkeletonProp: React.FC<{
+export const ThanosFullSkeletonProp: React.FC<{
   x: number;
   y: number;
   scale?: number;
@@ -750,7 +766,7 @@ const ThanosFullSkeletonProp: React.FC<{
 };
 
 /* Empty collapsing gold-and-cobalt Thanos armor dissolving into dark-violet/charcoal cardstock ash */
-const ThanosAshArmorCollapseProp: React.FC<{
+export const ThanosAshArmorCollapseProp: React.FC<{
   x: number;
   y: number;
   scale?: number;
@@ -844,39 +860,38 @@ const ThanosAshArmorCollapseProp: React.FC<{
   );
 };
 
-/* Shadowed charging hero silhouettes for Beat 9 (sculpted capes & shields, zero stick figures) */
+/* Shadowed charging hero silhouettes for Beat 9 (sculpted capes & shields, zero edge clipping!) */
 const ChargingHeroSilhouettes: React.FC<{ frame: number }> = ({ frame }) => {
-  const bob = Math.sin(frame * 0.28) * 8;
+  const bob = Math.sin(frame * 0.28) * 7;
+  const advance = Math.min(24, frame * 0.45);
   return (
     <g>
-      {/* Left charging caped silhouette */}
-      <g transform={`translate(${(175 + Math.min(48, frame * 0.9)).toFixed(1)}, ${(940 + bob).toFixed(1)}) rotate(12)`}>
+      {/* Left charging caped silhouette — clamped cleanly inside [170..910] */}
+      <g transform={`translate(${(305 + advance).toFixed(1)}, ${(970 + bob).toFixed(1)}) rotate(10) scale(0.84)`}>
         <PaperCutoutGroup enableRim enableShadow rimWidth={2} rimColor="#E8D8D8" shadowDx={4} shadowDy={8} shadowBlur={5}>
-          <path d="M -110 -45 L -16 40 L -138 145 Q -90 55 -110 -45 Z" fill="#2A1C2E" stroke={WARM_INK} strokeWidth={4} />
+          <path d="M -95 -40 L -16 40 L -115 135 Q -78 52 -95 -40 Z" fill="#2A1C2E" stroke={WARM_INK} strokeWidth={4} />
           <path d="M -40 -75 Q 0 -92 46 -70 L 38 78 L -42 78 Z" fill="#1F1624" stroke={WARM_INK} strokeWidth={4} />
-          <path d="M -36 74 L -68 185 L -28 185 L -4 88 Z" fill="#1F1624" stroke={WARM_INK} strokeWidth={3.5} />
-          <path d="M 10 74 L 44 185 L 82 185 L 38 78 Z" fill="#1F1624" stroke={WARM_INK} strokeWidth={3.5} />
+          <path d="M -36 74 L -64 178 L -26 178 L -4 88 Z" fill="#1F1624" stroke={WARM_INK} strokeWidth={3.5} />
+          <path d="M 10 74 L 40 178 L 76 178 L 38 78 Z" fill="#1F1624" stroke={WARM_INK} strokeWidth={3.5} />
           <circle cx={12} cy={-122} r={42} fill="#1F1624" stroke={WARM_INK} strokeWidth={4} />
-          {/* Glowing determined visor slit */}
           <polygon points="10,-130 44,-122 38,-112 12,-118" fill="#FDE047" />
         </PaperCutoutGroup>
       </g>
-      {/* Center charging shield silhouette */}
-      <g transform={`translate(${(455 + Math.min(42, frame * 0.7)).toFixed(1)}, ${(910 - bob * 0.7).toFixed(1)}) rotate(8)`}>
+      {/* Center charging shield silhouette — dead-center x=540 */}
+      <g transform={`translate(${(540 + advance * 0.4).toFixed(1)}, ${(938 - bob * 0.7).toFixed(1)}) rotate(7) scale(0.88)`}>
         <PaperCutoutGroup enableRim enableShadow rimWidth={2} rimColor="#E8D8D8" shadowDx={4} shadowDy={8} shadowBlur={5}>
           <path d="M -44 -72 Q 0 -90 48 -68 L 40 82 L -40 82 Z" fill="#23192B" stroke={WARM_INK} strokeWidth={4} />
           <circle cx={6} cy={-120} r={42} fill="#23192B" stroke={WARM_INK} strokeWidth={4} />
           <polygon points="10,-128 42,-120 38,-110 12,-116" fill="#FF5C5C" />
-          {/* Round layered vibranium shield */}
           <ellipse cx={64} cy={-10} rx={52} ry={78} fill="#9E2A2B" stroke={WARM_INK} strokeWidth={4} />
           <ellipse cx={64} cy={-10} rx={36} ry={56} fill="#E6DFCF" stroke={WARM_INK} strokeWidth={3} />
           <ellipse cx={64} cy={-10} rx={20} ry={30} fill="#2C4975" stroke={WARM_INK} strokeWidth={2.5} />
         </PaperCutoutGroup>
       </g>
-      {/* Right charging horned/winged silhouette */}
-      <g transform={`translate(${(725 - Math.min(34, frame * 0.6)).toFixed(1)}, ${(950 + bob * 0.8).toFixed(1)}) rotate(-10)`}>
+      {/* Right charging horned/winged silhouette — cleanly inside x <= 910 */}
+      <g transform={`translate(${(752 - advance).toFixed(1)}, ${(975 + bob * 0.8).toFixed(1)}) rotate(-9) scale(0.84)`}>
         <PaperCutoutGroup enableRim enableShadow rimWidth={2} rimColor="#E8D8D8" shadowDx={4} shadowDy={8} shadowBlur={5}>
-          <path d="M 30 -60 Q 112 -140 126 -40 Q 82 -10 38 14 Z" fill="#3B1D2E" stroke={WARM_INK} strokeWidth={4} />
+          <path d="M 28 -58 Q 92 -128 106 -38 Q 70 -10 36 14 Z" fill="#3B1D2E" stroke={WARM_INK} strokeWidth={4} />
           <path d="M -44 -70 Q 0 -86 44 -70 L 38 78 L -42 78 Z" fill="#24182A" stroke={WARM_INK} strokeWidth={4} />
           <circle cx={-6} cy={-118} r={42} fill="#24182A" stroke={WARM_INK} strokeWidth={4} />
           <polygon points="-40,-124 -8,-118 -10,-108 -38,-114" fill="#38BDF8" />
@@ -887,7 +902,7 @@ const ChargingHeroSilhouettes: React.FC<{ frame: number }> = ({ frame }) => {
 };
 
 /* ============================================================================
- * ALTERNATING AE CAMERA TIMELINES FOR ALL 16 BEATS (ZERO STATIC SHOTS!)
+ * ALTERNATING AE CAMERA TIMELINES FOR ALL 16 BEATS (DEAD-CENTER x=0, ZOOM-CLAMPED!)
  * ============================================================================ */
 
 function getBeatCamera(sceneId: ThanosSceneId, dur: number): {
@@ -898,11 +913,11 @@ function getBeatCamera(sceneId: ThanosSceneId, dur: number): {
   const d = Math.max(24, dur);
   switch (sceneId) {
     case "01_thanos_dare":
-      // Frame 0 already pushing in (`heroPushIn`, fadeInFrames = 0!)
+      // Frame 0 already pushing in (`heroPushIn`, fadeInFrames = 0!), symmetric center!
       return {
         keyframes: [
-          { frame: 0, x: -16, y: 26, zoom: 1.08, rotate: -1.2, easing: "aeSnapZoom" },
-          { frame: d, x: 14, y: -12, zoom: 1.22, rotate: -0.4, easing: "aeSmoothGlide" },
+          { frame: 0, x: 0, y: 12, zoom: 1.02, rotate: -0.9, easing: "aeSnapZoom" },
+          { frame: d, x: 0, y: -6, zoom: 1.12, rotate: 0, easing: "aeSmoothGlide" },
         ],
         bgBlurPx: 1.2,
         overscanPx: 290,
@@ -910,9 +925,9 @@ function getBeatCamera(sceneId: ThanosSceneId, dur: number): {
     case "02_spine_rip_hook":
       return {
         keyframes: [
-          { frame: 0, x: -8, y: 26, zoom: 1.06, rotate: 1.4, easing: "aeSnapZoom" },
-          { frame: Math.round(d * 0.42), x: 6, y: 18, zoom: 1.15, rotate: -1.4, easing: "aeSnapZoom" },
-          { frame: d, x: 8, y: 14, zoom: 1.17, rotate: -0.6, easing: "aeMicroSettle" },
+          { frame: 0, x: 0, y: 18, zoom: 1.02, rotate: 1.2, easing: "aeSnapZoom" },
+          { frame: Math.round(d * 0.42), x: 0, y: 12, zoom: 1.09, rotate: -1.0, easing: "aeSnapZoom" },
+          { frame: d, x: 0, y: 8, zoom: 1.11, rotate: -0.3, easing: "aeMicroSettle" },
         ],
         bgBlurPx: 1.9,
         overscanPx: 320,
@@ -920,8 +935,8 @@ function getBeatCamera(sceneId: ThanosSceneId, dur: number): {
     case "03_doom_became_god":
       return {
         keyframes: [
-          { frame: 0, x: -62, y: -56, zoom: 1.44, rotate: 0, easing: "aeSnapZoom" },
-          { frame: d, x: -64, y: -68, zoom: 1.58, rotate: -2.0, easing: "aeSmoothGlide" },
+          { frame: 0, x: 0, y: -8, zoom: 1.18, rotate: 0, easing: "aeSnapZoom" },
+          { frame: d, x: 0, y: -14, zoom: 1.32, rotate: -1.4, easing: "aeSmoothGlide" },
         ],
         bgBlurPx: 2.6,
         overscanPx: 320,
@@ -929,8 +944,8 @@ function getBeatCamera(sceneId: ThanosSceneId, dur: number): {
     case "04_stitched_planet":
       return {
         keyframes: [
-          { frame: 0, x: -42, y: -24, zoom: 1.28, rotate: 0.8, easing: "aeEaseInOut" },
-          { frame: d, x: -26, y: -14, zoom: 1.02, rotate: 0, easing: "aeMicroSettle" },
+          { frame: 0, x: 0, y: -8, zoom: 1.24, rotate: 0.6, easing: "aeEaseInOut" },
+          { frame: d, x: 0, y: 0, zoom: 1.02, rotate: 0, easing: "aeMicroSettle" },
         ],
         bgBlurPx: 0.8,
         overscanPx: 280,
@@ -938,17 +953,17 @@ function getBeatCamera(sceneId: ThanosSceneId, dur: number): {
     case "05_johnny_sun":
       return {
         keyframes: [
-          { frame: 0, x: -44, y: -22, zoom: 1.26, rotate: -1.2, easing: "aeSnapZoom" },
-          { frame: d, x: -16, y: -42, zoom: 1.4, rotate: 0.4, easing: "aeMicroSettle" },
+          { frame: 0, x: 0, y: 6, zoom: 1.02, rotate: -0.8, easing: "aeSnapZoom" },
+          { frame: d, x: 0, y: -8, zoom: 1.12, rotate: 0.3, easing: "aeMicroSettle" },
         ],
-        bgBlurPx: 2.1,
+        bgBlurPx: 2.0,
         overscanPx: 300,
       };
     case "06_ben_wall":
       return {
         keyframes: [
-          { frame: 0, x: -18, y: 12, zoom: 1.02, rotate: 0, easing: "aeSmoothGlide" },
-          { frame: d, x: 18, y: -18, zoom: 1.14, rotate: -0.9, easing: "aeSmoothGlide" },
+          { frame: 0, x: 0, y: 10, zoom: 1.0, rotate: 0, easing: "aeSmoothGlide" },
+          { frame: d, x: 0, y: -4, zoom: 1.08, rotate: -0.7, easing: "aeSmoothGlide" },
         ],
         bgBlurPx: 1.0,
         overscanPx: 280,
@@ -956,19 +971,18 @@ function getBeatCamera(sceneId: ThanosSceneId, dur: number): {
     case "07_galactus_leash":
       return {
         keyframes: [
-          { frame: 0, x: -28, y: 20, zoom: 1.18, rotate: 0, easing: "aeEaseInOut" },
-          { frame: d, x: 10, y: 8, zoom: 1.04, rotate: 0, easing: "aeMicroSettle" },
+          { frame: 0, x: 0, y: 12, zoom: 1.12, rotate: 0, easing: "aeEaseInOut" },
+          { frame: d, x: 0, y: 4, zoom: 1.02, rotate: 0, easing: "aeMicroSettle" },
         ],
         bgBlurPx: 0.6,
         overscanPx: 280,
       };
     case "08_rehook_question":
-      // Tight deadpanPunch (1.62x, bgBlurPx: 2.8)
       return {
         keyframes: [
-          { frame: 0, x: -46, y: -34, zoom: 1.38, rotate: 0, easing: "aeSnapZoom" },
-          { frame: Math.min(18, Math.round(d * 0.25)), x: -58, y: -42, zoom: 1.58, rotate: -0.6, easing: "aeSnapZoom" },
-          { frame: d, x: -58, y: -46, zoom: 1.62, rotate: 0.4, easing: "aeMicroSettle" },
+          { frame: 0, x: 0, y: -12, zoom: 1.22, rotate: 0, easing: "aeSnapZoom" },
+          { frame: Math.min(18, Math.round(d * 0.25)), x: 0, y: -18, zoom: 1.34, rotate: -0.5, easing: "aeSnapZoom" },
+          { frame: d, x: 0, y: -22, zoom: 1.38, rotate: 0.3, easing: "aeMicroSettle" },
         ],
         bgBlurPx: 2.8,
         overscanPx: 320,
@@ -976,8 +990,8 @@ function getBeatCamera(sceneId: ThanosSceneId, dur: number): {
     case "09_heroes_tried":
       return {
         keyframes: [
-          { frame: 0, x: -28, y: 10, zoom: 1.0, rotate: -1.6, easing: "aeSnapZoom" },
-          { frame: d, x: 26, y: -22, zoom: 1.14, rotate: 0.6, easing: "aeSmoothGlide" },
+          { frame: 0, x: 0, y: 8, zoom: 1.0, rotate: -1.1, easing: "aeSnapZoom" },
+          { frame: d, x: 0, y: -8, zoom: 1.1, rotate: 0.5, easing: "aeSmoothGlide" },
         ],
         bgBlurPx: 1.4,
         overscanPx: 280,
@@ -985,8 +999,8 @@ function getBeatCamera(sceneId: ThanosSceneId, dur: number): {
     case "10_cyclops_snap":
       return {
         keyframes: [
-          { frame: 0, x: -40, y: -16, zoom: 1.12, rotate: 0.6, easing: "aeSnapZoom" },
-          { frame: d, x: -24, y: -42, zoom: 1.32, rotate: -1.4, easing: "aeMicroSettle" },
+          { frame: 0, x: 0, y: 4, zoom: 1.02, rotate: 0.4, easing: "aeSnapZoom" },
+          { frame: d, x: 0, y: -10, zoom: 1.14, rotate: -0.9, easing: "aeMicroSettle" },
         ],
         bgBlurPx: 1.8,
         overscanPx: 300,
@@ -994,8 +1008,8 @@ function getBeatCamera(sceneId: ThanosSceneId, dur: number): {
     case "11_thanos_mock":
       return {
         keyframes: [
-          { frame: 0, x: -52, y: -58, zoom: 1.3, rotate: 1.6, easing: "aeSnapZoom" },
-          { frame: d, x: -46, y: -74, zoom: 1.45, rotate: 2.5, easing: "aeSmoothGlide" },
+          { frame: 0, x: 0, y: 0, zoom: 1.06, rotate: 1.0, easing: "aeSnapZoom" },
+          { frame: d, x: 0, y: -10, zoom: 1.16, rotate: 1.8, easing: "aeSmoothGlide" },
         ],
         bgBlurPx: 2.2,
         overscanPx: 310,
@@ -1005,11 +1019,11 @@ function getBeatCamera(sceneId: ThanosSceneId, dur: number): {
       return {
         keyframes: [
           // Tight rack-focus close-up on Doom's flaring golden visor slits
-          { frame: 0, x: -54, y: -62, zoom: 1.56, rotate: 0, easing: "aeSnapZoom" },
-          { frame: Math.max(2, blastFrame - 1), x: -56, y: -68, zoom: 1.68, rotate: -0.6, easing: "aeSnapZoom" },
+          { frame: 0, x: 0, y: -16, zoom: 1.22, rotate: 0, easing: "aeSnapZoom" },
+          { frame: Math.max(2, blastFrame - 1), x: 0, y: -22, zoom: 1.32, rotate: -0.4, easing: "aeSnapZoom" },
           // Dramatic low-angle epicPullbackReveal showing full skeleton extraction tableau!
-          { frame: blastFrame, x: 14, y: 32, zoom: 1.38, rotate: 1.2, easing: "aeSnapZoom" },
-          { frame: d, x: 0, y: 14, zoom: 1.0, rotate: 0, easing: "aeMicroSettle" },
+          { frame: blastFrame, x: 0, y: 18, zoom: 1.22, rotate: 0.9, easing: "aeSnapZoom" },
+          { frame: d, x: 0, y: 8, zoom: 1.0, rotate: 0, easing: "aeMicroSettle" },
         ],
         bgBlurPx: 2.8,
         overscanPx: 320,
@@ -1018,8 +1032,8 @@ function getBeatCamera(sceneId: ThanosSceneId, dur: number): {
     case "13_panther_gauntlet":
       return {
         keyframes: [
-          { frame: 0, x: -34, y: -8, zoom: 1.04, rotate: 0.8, easing: "aeSmoothGlide" },
-          { frame: d, x: 24, y: -24, zoom: 1.18, rotate: -1.1, easing: "aeSmoothGlide" },
+          { frame: 0, x: 0, y: 6, zoom: 1.02, rotate: 0.6, easing: "aeSmoothGlide" },
+          { frame: d, x: 0, y: -6, zoom: 1.12, rotate: -0.8, easing: "aeSmoothGlide" },
         ],
         bgBlurPx: 1.2,
         overscanPx: 290,
@@ -1027,8 +1041,8 @@ function getBeatCamera(sceneId: ThanosSceneId, dur: number): {
     case "14_not_superhero":
       return {
         keyframes: [
-          { frame: 0, x: -48, y: -52, zoom: 1.2, rotate: 0, easing: "aeSmoothGlide" },
-          { frame: d, x: -54, y: -82, zoom: 1.4, rotate: -2.4, easing: "aeSmoothGlide" },
+          { frame: 0, x: 0, y: -4, zoom: 1.08, rotate: 0, easing: "aeSmoothGlide" },
+          { frame: d, x: 0, y: -14, zoom: 1.22, rotate: -1.8, easing: "aeSmoothGlide" },
         ],
         bgBlurPx: 2.4,
         overscanPx: 300,
@@ -1036,8 +1050,8 @@ function getBeatCamera(sceneId: ThanosSceneId, dur: number): {
     case "15_burger_twist":
       return {
         keyframes: [
-          { frame: 0, x: -24, y: 18, zoom: 1.08, rotate: 0, easing: "aeSnapZoom" },
-          { frame: d, x: -8, y: 10, zoom: 1.22, rotate: -0.5, easing: "aeMicroSettle" },
+          { frame: 0, x: 0, y: 8, zoom: 1.02, rotate: 0, easing: "aeSnapZoom" },
+          { frame: d, x: 0, y: 2, zoom: 1.12, rotate: -0.3, easing: "aeMicroSettle" },
         ],
         bgBlurPx: 1.6,
         overscanPx: 290,
@@ -1047,7 +1061,7 @@ function getBeatCamera(sceneId: ThanosSceneId, dur: number): {
       return {
         keyframes: [
           { frame: 0, x: 0, y: 0, zoom: 1.0, rotate: 0, easing: "aeMicroSettle" },
-          { frame: d, x: -6, y: -8, zoom: 1.04, rotate: 0, easing: "aeMicroSettle" },
+          { frame: d, x: 0, y: -4, zoom: 1.04, rotate: 0, easing: "aeMicroSettle" },
         ],
         bgBlurPx: 3.0,
         overscanPx: 260,
@@ -1181,20 +1195,20 @@ const SingleThanosScene: React.FC<{
       heroLayer = (
         <svg viewBox="0 0 1080 1920" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", overflow: "visible" }}>
           <ThanosRig
-            x={280}
-            y={1048}
-            scale={1.2}
+            x={345}
+            y={996}
+            scale={0.88}
             frame={globalFrame}
             acting={thanosBoast}
             leftGesture="airQuotes"
-            leftTarget={{ x: -162, y: -96 }}
+            leftTarget={{ x: -148, y: -88 }}
             rightGesture="fingerWag"
-            rightTarget={{ x: 158, y: -92 }}
+            rightTarget={{ x: 146, y: -84 }}
           />
           <BurgerGodDoomRig
-            x={702}
-            y={1108}
-            scale={1.06}
+            x={728}
+            y={998}
+            scale={0.88}
             frame={globalFrame}
             acting={doomCalm}
             leftGesture="chinRub"
@@ -1202,9 +1216,9 @@ const SingleThanosScene: React.FC<{
             rightGesture="openExplain"
             visorGlow
           />
-          {/* Bold VS starburst strictly inside x <= 910 & below watermark */}
-          <g transform={`translate(506, 705) scale(${(0.88 + 0.14 * Math.sin(localFrame * 0.25)).toFixed(3)})`}>
-            <ComicImpactStar x={0} y={0} scale={0.84} color="#D64045" innerColor="#F6C84C" rotationDeg={-6} />
+          {/* Bold VS starburst dead-center x=540 */}
+          <g transform={`translate(540, 680) scale(${(0.84 + 0.12 * Math.sin(localFrame * 0.25)).toFixed(3)})`}>
+            <ComicImpactStar x={0} y={0} scale={0.78} color="#D64045" innerColor="#F6C84C" rotationDeg={-6} />
             <text x={0} y={6} textAnchor="middle" dominantBaseline="middle" fontFamily="'Archivo Black', sans-serif" fontSize={44} fontWeight={900} fill={WARM_INK}>
               VS
             </text>
@@ -1223,7 +1237,7 @@ const SingleThanosScene: React.FC<{
       midLayer = (
         <>
           <div style={{ position: "absolute", inset: -360, background: "linear-gradient(180deg, rgba(16,8,20,0.64) 0%, rgba(44,14,26,0.52) 60%, rgba(12,6,16,0.72) 100%)", pointerEvents: "none" }} />
-          <ExplainerSpotlightDimmer frame={localFrame} enterFrame={0} maxOpacity={0.58} focusX={430} focusY={780} dimColor="#100712" />
+          <ExplainerSpotlightDimmer frame={localFrame} enterFrame={0} maxOpacity={0.58} focusX={540} focusY={780} dimColor="#100712" />
         </>
       );
       heroLayer = (
@@ -1240,17 +1254,13 @@ const SingleThanosScene: React.FC<{
               <stop offset="100%" stopColor="#261428" stopOpacity={0} />
             </radialGradient>
           </defs>
-          {/* Dramatic golden rim backlighting behind towering Doom & dangling skeleton */}
-          <ellipse cx={395} cy={790} rx={460} ry={490} fill={`url(#${rimId})`} />
-          {/* Soft crimson-obsidian smoky ground haze (zero hard oval stage edge) */}
-          <ellipse cx={455} cy={1272} rx={520} ry={130} fill={`url(#${smokeId})`} />
-          {/* Crumbling gold-and-cobalt empty Thanos armor dissolving to paper ash */}
-          <ThanosAshArmorCollapseProp x={675} y={1256} scale={0.96} frame={globalFrame} collapseProgress={collapseProg} />
-          {/* Towering dead-calm God Emperor Doom hoisting skeleton cleanly in outstretched gauntlet */}
+          <ellipse cx={500} cy={790} rx={460} ry={490} fill={`url(#${rimId})`} />
+          <ellipse cx={540} cy={1268} rx={520} ry={130} fill={`url(#${smokeId})`} />
+          <ThanosAshArmorCollapseProp x={706} y={1242} scale={0.9} frame={globalFrame} collapseProgress={collapseProg} />
           <BurgerGodDoomRig
-            x={320}
+            x={366}
             y={916}
-            scale={1.08}
+            scale={1.02}
             frame={globalFrame}
             acting={doomCalm}
             leftGesture="openExplain"
@@ -1258,10 +1268,8 @@ const SingleThanosScene: React.FC<{
             rightTarget={{ x: 174, y: -148 }}
             visorGlow
           />
-          {/* Full-length sculpted ivory Titan skeleton dangling straight from Doom's iron fist */}
-          <ThanosFullSkeletonProp x={512} y={760} scale={0.98} frame={globalFrame} />
-          {/* Seamless iron Doom gauntlet clasp welded directly over skull crown */}
-          <DoomGauntletSkullClasp x={508} y={752} scale={1.06} />
+          <ThanosFullSkeletonProp x={548} y={766} scale={0.94} frame={globalFrame} />
+          <DoomGauntletSkullClasp x={544} y={758} scale={1.0} />
         </svg>
       );
       break;
@@ -1270,7 +1278,7 @@ const SingleThanosScene: React.FC<{
     case "03_doom_became_god": {
       const auraId = `god-au-${uid}`;
       midLayer = (
-        <ExplainerSpotlightDimmer frame={localFrame} enterFrame={0} maxOpacity={0.34} focusX={465} focusY={780} />
+        <ExplainerSpotlightDimmer frame={localFrame} enterFrame={0} maxOpacity={0.34} focusX={540} focusY={780} />
       );
       heroLayer = (
         <svg viewBox="0 0 1080 1920" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", overflow: "visible" }}>
@@ -1281,14 +1289,14 @@ const SingleThanosScene: React.FC<{
               <stop offset="100%" stopColor="#52E5A8" stopOpacity={0} />
             </radialGradient>
           </defs>
-          <circle cx={465} cy={790} r={340} fill={`url(#${auraId})`} />
-          <g transform={`rotate(${(localFrame * 0.45).toFixed(1)} 465 790)`} opacity={0.58}>
-            <circle cx={465} cy={790} r={260} fill="none" stroke="#F6C84C" strokeWidth={5} strokeDasharray="18 16" />
+          <circle cx={540} cy={790} r={340} fill={`url(#${auraId})`} />
+          <g transform={`rotate(${(localFrame * 0.45).toFixed(1)} 540 790)`} opacity={0.58}>
+            <circle cx={540} cy={790} r={260} fill="none" stroke="#F6C84C" strokeWidth={5} strokeDasharray="18 16" />
           </g>
           <BurgerGodDoomRig
-            x={462}
-            y={990}
-            scale={1.16}
+            x={540}
+            y={940}
+            scale={1.08}
             frame={globalFrame}
             acting={doomCalm}
             leftGesture="openExplain"
@@ -1297,17 +1305,17 @@ const SingleThanosScene: React.FC<{
             visorGlow
           />
           <ChunkyStampBadge
-            x={472}
-            y={470}
+            x={540}
+            y={380}
             text="LITERALLY GOD"
             bg="#FAF2DF"
             border="#D9A826"
             textColor="#2C5E44"
-            rotationDeg={-3}
-            fontSize={44}
+            rotationDeg={-2}
+            fontSize={42}
             frame={localFrame}
             enterFrame={6}
-            maxWidth={560}
+            maxWidth={600}
           />
         </svg>
       );
@@ -1320,28 +1328,28 @@ const SingleThanosScene: React.FC<{
       heroLayer = (
         <svg viewBox="0 0 1080 1920" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", overflow: "visible" }}>
           <ChunkyStampBadge
-            x={465}
-            y={415}
+            x={540}
+            y={360}
             text="ONE PLANET LEFT"
             bg="#F4EDE0"
             border="#4E7A5F"
             textColor={WARM_INK}
-            rotationDeg={-2}
+            rotationDeg={-1.5}
             fontSize={40}
             frame={localFrame}
             enterFrame={4}
-            maxWidth={620}
+            maxWidth={640}
           />
           {!showGlobe ? (
-            <g transform={`translate(465, 845) scale(${(1.68 - morphT * 0.35).toFixed(3)})`}>
+            <g transform={`translate(540, 815) scale(${(1.56 - morphT * 0.32).toFixed(3)})`}>
               <PaperCutoutGroup enableRim enableShadow rimWidth={2.0} rimColor="#F3EDE0" shadowDx={5} shadowDy={9} shadowBlur={5}>
                 <MarvelUniverseOrbClusterProp x={0} y={0} frame={globalFrame} revealProgress={Math.max(0.28, 1 - morphT * 0.72)} />
               </PaperCutoutGroup>
             </g>
           ) : (
-            <g transform={`translate(465, 845) scale(${(0.75 + 0.25 * popOvershoot(localFrame, Math.round(14 + dur * 0.22), 12)).toFixed(3)})`}>
+            <g transform={`translate(540, 815) scale(${(0.75 + 0.25 * popOvershoot(localFrame, Math.round(14 + dur * 0.22), 12)).toFixed(3)})`}>
               <PaperCutoutGroup enableRim enableShadow rimWidth={2.2} rimColor="#F3EDE0" shadowDx={5} shadowDy={10} shadowBlur={6}>
-                <PatchworkEarthGlobeProp x={0} y={0} radius={228} frame={globalFrame} />
+                <PatchworkEarthGlobeProp x={0} y={0} radius={220} frame={globalFrame} />
               </PaperCutoutGroup>
             </g>
           )}
@@ -1352,24 +1360,25 @@ const SingleThanosScene: React.FC<{
 
     case "05_johnny_sun": {
       skyTint = "#D9A852";
+      const safeNote = clampElementToZoomSafe(345, 445, 270, 145, 1.12);
       heroLayer = (
         <svg viewBox="0 0 1080 1920" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", overflow: "visible" }}>
-          <JohnnySunProp x={555} y={545} scale={1.72} frame={globalFrame} />
+          <JohnnySunProp x={648} y={555} scale={1.48} frame={globalFrame} />
           <StickyNoteGag
-            x={270}
-            y={445}
+            x={safeNote.x}
+            y={safeNote.y}
             text="HUMAN SUN"
             tone="peach"
-            rotationDeg={-6}
+            rotationDeg={-5}
             width={270}
             height={145}
             frame={localFrame}
             enterFrame={3}
           />
           <BurgerGodDoomRig
-            x={335}
-            y={1040}
-            scale={0.94}
+            x={395}
+            y={975}
+            scale={0.88}
             frame={globalFrame}
             acting={doomCalm}
             leftGesture="openExplain"
@@ -1383,21 +1392,21 @@ const SingleThanosScene: React.FC<{
     }
 
     case "06_ben_wall": {
+      const safeNote = clampElementToZoomSafe(695, 460, 290, 165, 1.08);
       heroLayer = (
         <svg viewBox="0 0 1080 1920" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", overflow: "visible" }}>
-          {/* Grounded cardstock masonry rubble base */}
           <g stroke={WARM_INK} strokeWidth={4} strokeLinejoin="round">
-            <polygon points="270,1360 345,1270 430,1360" fill="#8E7F72" />
-            <polygon points="620,1360 705,1255 815,1360" fill="#7D6F63" />
-            <rect x={320} y={1310} width={380} height={60} rx={10} fill="#9A897A" />
+            <polygon points="340,1268 410,1190 485,1268" fill="#8E7F72" />
+            <polygon points="650,1268 725,1178 815,1268" fill="#7D6F63" />
+            <rect x={390} y={1224} width={355} height={50} rx={10} fill="#9A897A" />
           </g>
-          <BenWallProp x={520} y={920} scale={1.2} />
+          <BenWallProp x={598} y={885} scale={1.1} />
           <StickyNoteGag
-            x={692}
-            y={455}
+            x={safeNote.x}
+            y={safeNote.y}
             text="TRASH HERE"
             tone="butter"
-            rotationDeg={6}
+            rotationDeg={5}
             width={290}
             height={165}
             frame={localFrame}
@@ -1408,18 +1417,18 @@ const SingleThanosScene: React.FC<{
             frame={localFrame}
             startFrame={8}
             drawFrames={14}
-            x1={665}
-            y1={555}
-            x2={640}
-            y2={720}
-            curveOffset={28}
+            x1={695}
+            y1={560}
+            x2={690}
+            y2={668}
+            curveOffset={24}
             color="#C83E37"
             strokeWidth={7}
           />
           <BurgerGodDoomRig
-            x={215}
-            y={1075}
-            scale={0.82}
+            x={292}
+            y={996}
+            scale={0.8}
             frame={globalFrame}
             acting={doomCalm}
             leftGesture="openExplain"
@@ -1433,10 +1442,10 @@ const SingleThanosScene: React.FC<{
     case "07_galactus_leash": {
       heroLayer = (
         <svg viewBox="0 0 1080 1920" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", overflow: "visible" }}>
-          <GalactusOnLeashProp x={520} y={1028} scale={1.34} frame={globalFrame} />
+          <GalactusOnLeashProp x={540} y={962} scale={1.12} frame={globalFrame} />
           <DeadpanReactionCallout
-            x={680}
-            y={485}
+            x={690}
+            y={465}
             text="GOOD BOY?"
             tailSide="left"
             variant="speech"
@@ -1454,14 +1463,14 @@ const SingleThanosScene: React.FC<{
     case "08_rehook_question": {
       skyTint = "#CFA166";
       midLayer = (
-        <ExplainerSpotlightDimmer frame={localFrame} enterFrame={0} maxOpacity={0.28} focusX={465} focusY={780} />
+        <ExplainerSpotlightDimmer frame={localFrame} enterFrame={0} maxOpacity={0.28} focusX={540} focusY={780} />
       );
       heroLayer = (
         <svg viewBox="0 0 1080 1920" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", overflow: "visible" }}>
           <BurgerHostRig
-            x={465}
-            y={1040}
-            scale={1.2}
+            x={540}
+            y={960}
+            scale={1.1}
             frame={globalFrame}
             acting={hostRehook}
             leftGesture="openExplain"
@@ -1469,18 +1478,18 @@ const SingleThanosScene: React.FC<{
             rightTarget={{ x: 56, y: -112 }}
           />
           <ChunkyStampBadge
-            x={468}
-            y={540}
+            x={540}
+            y={420}
             text="HOW DO YOU"
             subText="BEAT GOD?"
             bg="#FAF4E6"
             border="#C83E37"
             textColor={WARM_INK}
-            rotationDeg={-2}
+            rotationDeg={-1.5}
             fontSize={40}
             frame={localFrame}
             enterFrame={2}
-            maxWidth={540}
+            maxWidth={580}
           />
         </svg>
       );
@@ -1493,18 +1502,18 @@ const SingleThanosScene: React.FC<{
         <svg viewBox="0 0 1080 1920" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", overflow: "visible" }}>
           <ChargingHeroSilhouettes frame={localFrame} />
           <ChunkyStampBadge
-            x={465}
-            y={465}
+            x={540}
+            y={440}
             text="HEROES TRIED"
             subText="EVERYTHING"
             bg="#FAF2E4"
             border="#C83E37"
             textColor="#B42D28"
-            rotationDeg={-3}
+            rotationDeg={-2}
             fontSize={42}
             frame={localFrame}
             enterFrame={4}
-            maxWidth={580}
+            maxWidth={600}
           />
         </svg>
       );
@@ -1520,34 +1529,34 @@ const SingleThanosScene: React.FC<{
       heroLayer = (
         <svg viewBox="0 0 1080 1920" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", overflow: "visible" }}>
           <PhoenixCyclopsRig
-            x={465}
-            y={960}
-            scale={1.06}
+            x={540}
+            y={945}
+            scale={0.96}
             frame={globalFrame}
             flare={!isSnapped}
             acting={cyclopsAct}
             ashProgress={ashProg}
           />
           {isSnapped ? (
-            <g transform={`translate(565, 585) scale(${popOvershoot(localFrame, snapFrame, 9).toFixed(3)})`}>
-              <ComicImpactStar x={0} y={0} scale={0.78} color="#C83E37" innerColor="#FDE047" />
+            <g transform={`translate(540, 625) scale(${popOvershoot(localFrame, snapFrame, 9).toFixed(3)})`}>
+              <ComicImpactStar x={0} y={0} scale={0.8} color="#C83E37" innerColor="#FDE047" />
               <text x={0} y={4} textAnchor="middle" dominantBaseline="middle" fontFamily="'Archivo Black', sans-serif" fontSize={32} fontWeight={900} fill={WARM_INK}>
                 SNAP!
               </text>
             </g>
           ) : (
             <ChunkyStampBadge
-              x={465}
-              y={455}
+              x={540}
+              y={375}
               text="PHOENIX FORCE"
               bg="#FBF1D9"
               border="#DC2626"
               textColor="#B91C1C"
-              rotationDeg={-2}
-              fontSize={42}
+              rotationDeg={-1.5}
+              fontSize={40}
               frame={localFrame}
               enterFrame={2}
-              maxWidth={560}
+              maxWidth={600}
             />
           )}
         </svg>
@@ -1559,23 +1568,23 @@ const SingleThanosScene: React.FC<{
       heroLayer = (
         <svg viewBox="0 0 1080 1920" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", overflow: "visible" }}>
           <ThanosRig
-            x={458}
-            y={975}
-            scale={1.1}
+            x={540}
+            y={948}
+            scale={0.98}
             frame={globalFrame}
             acting={thanosBoast}
             leftGesture="airQuotes"
-            leftTarget={{ x: -162, y: -96 }}
+            leftTarget={{ x: -152, y: -88 }}
             rightGesture="fingerWag"
-            rightTarget={{ x: 158, y: -88 }}
+            rightTarget={{ x: 148, y: -84 }}
           />
           <DeadpanReactionCallout
-            x={480}
-            y={465}
+            x={540}
+            y={425}
             text="NICE TRICKS, DOOM"
             tailSide="left"
             variant="speech"
-            width={400}
+            width={420}
             height={128}
             stageMode="9x16"
             frame={localFrame}
@@ -1597,7 +1606,7 @@ const SingleThanosScene: React.FC<{
       midLayer = (
         <>
           <div style={{ position: "absolute", inset: -360, background: "linear-gradient(180deg, rgba(16,8,20,0.64) 0%, rgba(44,14,26,0.52) 60%, rgba(12,6,16,0.72) 100%)", pointerEvents: "none" }} />
-          <ExplainerSpotlightDimmer frame={localFrame} enterFrame={0} maxOpacity={blasted ? 0.58 : 0.48} focusX={445} focusY={780} dimColor="#100712" />
+          <ExplainerSpotlightDimmer frame={localFrame} enterFrame={0} maxOpacity={blasted ? 0.58 : 0.48} focusX={540} focusY={780} dimColor="#100712" />
         </>
       );
       heroLayer = (
@@ -1614,13 +1623,13 @@ const SingleThanosScene: React.FC<{
               <stop offset="100%" stopColor="#261428" stopOpacity={0} />
             </radialGradient>
           </defs>
-          <ellipse cx={blasted ? 415 : 465} cy={790} rx={460} ry={490} fill={`url(#${rimId})`} />
+          <ellipse cx={blasted ? 500 : 540} cy={790} rx={460} ry={490} fill={`url(#${rimId})`} />
           {!blasted ? (
             <>
               <BurgerGodDoomRig
-                x={465}
-                y={1045}
-                scale={1.26}
+                x={540}
+                y={905}
+                scale={1.1}
                 frame={globalFrame}
                 acting={doomCalm}
                 leftGesture="openExplain"
@@ -1628,30 +1637,27 @@ const SingleThanosScene: React.FC<{
                 visorGlow
               />
               <ChunkyStampBadge
-                x={465}
-                y={525}
+                x={540}
+                y={435}
                 text="NO MONOLOGUE"
                 bg="#F4EDE0"
                 border="#C83E37"
                 textColor={WARM_INK}
-                rotationDeg={-2}
-                fontSize={42}
+                rotationDeg={-1.5}
+                fontSize={40}
                 frame={localFrame}
                 enterFrame={2}
-                maxWidth={580}
+                maxWidth={680}
               />
             </>
           ) : (
             <>
-              {/* Soft crimson-obsidian smoky ground haze anchoring monumental tableau */}
-              <ellipse cx={455} cy={1276} rx={525} ry={132} fill={`url(#${smokeId})`} />
-              {/* Smoking pile of collapsing empty gold-and-cobalt ash armor */}
-              <ThanosAshArmorCollapseProp x={678} y={1262} scale={1.0} frame={globalFrame} collapseProgress={collapseProg} />
-              {/* Monumental God Emperor Doom holding the full Titan skeleton aloft */}
+              <ellipse cx={540} cy={1268} rx={525} ry={132} fill={`url(#${smokeId})`} />
+              <ThanosAshArmorCollapseProp x={706} y={1242} scale={0.9} frame={globalFrame} collapseProgress={collapseProg} />
               <BurgerGodDoomRig
-                x={320}
+                x={366}
                 y={916}
-                scale={1.08}
+                scale={1.02}
                 frame={globalFrame}
                 acting={doomCalm}
                 leftGesture="openExplain"
@@ -1659,8 +1665,8 @@ const SingleThanosScene: React.FC<{
                 rightTarget={{ x: 174, y: -148 }}
                 visorGlow
               />
-              <ThanosFullSkeletonProp x={512} y={760} scale={0.98} frame={globalFrame} />
-              <DoomGauntletSkullClasp x={508} y={752} scale={1.06} />
+              <ThanosFullSkeletonProp x={548} y={766} scale={0.94} frame={globalFrame} />
+              <DoomGauntletSkullClasp x={544} y={758} scale={1.0} />
             </>
           )}
         </svg>
@@ -1675,32 +1681,33 @@ const SingleThanosScene: React.FC<{
       heroLayer = (
         <svg viewBox="0 0 1080 1920" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", overflow: "visible" }}>
           <BlackPantherGauntletRig
-            x={waveActive ? 290 : 380}
-            y={965}
-            scale={1.06}
+            x={waveActive ? 325 : 445}
+            y={945}
+            scale={0.98}
             frame={globalFrame}
             acting={pantherAct}
           />
           {waveActive ? (
-            <g opacity={(0.85 * Math.min(1, waveT * 2)).toFixed(2)}>
+            <g opacity={(0.88 * Math.min(1, waveT * 2)).toFixed(2)}>
+              {/* Golden shockwave curved strictly below the badge band (y=560..1180) so it never slices text! */}
               <path
-                d={`M ${(820 - waveT * 360).toFixed(1)} 420 Q ${(660 - waveT * 320).toFixed(1)} 820 ${(820 - waveT * 360).toFixed(1)} 1240`}
+                d={`M ${(690 - waveT * 185).toFixed(1)} 560 Q ${(555 - waveT * 165).toFixed(1)} 870 ${(690 - waveT * 185).toFixed(1)} 1180`}
                 fill="none"
                 stroke="#F6C84C"
-                strokeWidth={34}
+                strokeWidth={30}
                 strokeLinecap="round"
               />
               <path
-                d={`M ${(820 - waveT * 360).toFixed(1)} 420 Q ${(660 - waveT * 320).toFixed(1)} 820 ${(820 - waveT * 360).toFixed(1)} 1240`}
+                d={`M ${(690 - waveT * 185).toFixed(1)} 560 Q ${(555 - waveT * 165).toFixed(1)} 870 ${(690 - waveT * 185).toFixed(1)} 1180`}
                 fill="none"
                 stroke="#FFFDF0"
-                strokeWidth={12}
+                strokeWidth={11}
                 strokeLinecap="round"
               />
               <BurgerGodDoomRig
-                x={710}
-                y={990}
-                scale={0.86}
+                x={728}
+                y={962}
+                scale={0.84}
                 frame={globalFrame}
                 acting={doomLunge}
                 leftGesture="dramaticStop"
@@ -1710,17 +1717,17 @@ const SingleThanosScene: React.FC<{
             </g>
           ) : null}
           <ChunkyStampBadge
-            x={420}
-            y={425}
+            x={540}
+            y={390}
             text="6 GEMS ONLINE"
             bg="#F6EFE1"
             border="#D9A826"
             textColor="#2A1D3D"
-            rotationDeg={-3}
+            rotationDeg={-1.5}
             fontSize={40}
             frame={localFrame}
             enterFrame={3}
-            maxWidth={520}
+            maxWidth={580}
           />
         </svg>
       );
@@ -1730,7 +1737,7 @@ const SingleThanosScene: React.FC<{
     case "14_not_superhero": {
       const haloId = `ns-hl-${uid}`;
       midLayer = (
-        <ExplainerSpotlightDimmer frame={localFrame} enterFrame={0} maxOpacity={0.44} focusX={465} focusY={780} />
+        <ExplainerSpotlightDimmer frame={localFrame} enterFrame={0} maxOpacity={0.44} focusX={540} focusY={780} />
       );
       heroLayer = (
         <svg viewBox="0 0 1080 1920" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", overflow: "visible" }}>
@@ -1740,11 +1747,11 @@ const SingleThanosScene: React.FC<{
               <stop offset="100%" stopColor="#F6C84C" stopOpacity={0} />
             </radialGradient>
           </defs>
-          <circle cx={465} cy={790} r={300} fill={`url(#${haloId})`} />
+          <circle cx={540} cy={790} r={300} fill={`url(#${haloId})`} />
           <BurgerGodDoomRig
-            x={465}
-            y={1000}
-            scale={1.16}
+            x={540}
+            y={942}
+            scale={1.06}
             frame={globalFrame}
             acting={doomSolemn}
             crownCracked
@@ -1753,17 +1760,17 @@ const SingleThanosScene: React.FC<{
             rightTarget={{ x: 52, y: -110 }}
           />
           <ChunkyStampBadge
-            x={465}
-            y={445}
+            x={540}
+            y={400}
             text="NOT A SUPERHERO"
             bg="#F4EDE0"
             border={WARM_INK}
             textColor="#5B2A2A"
-            rotationDeg={-2}
+            rotationDeg={-1.5}
             fontSize={38}
             frame={localFrame}
             enterFrame={4}
-            maxWidth={580}
+            maxWidth={660}
           />
         </svg>
       );
@@ -1772,12 +1779,13 @@ const SingleThanosScene: React.FC<{
 
     case "15_burger_twist": {
       const loupeScale = popOvershoot(localFrame, 6, 12);
+      const safeNote = clampElementToZoomSafe(690, 440, 290, 155, 1.12);
       heroLayer = (
         <svg viewBox="0 0 1080 1920" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", overflow: "visible" }}>
           <BurgerMilesRig
-            x={300}
-            y={945}
-            scale={1.12}
+            x={345}
+            y={952}
+            scale={1.04}
             frame={globalFrame}
             acting={milesTwist}
             holdingBurger
@@ -1786,32 +1794,30 @@ const SingleThanosScene: React.FC<{
             leftTarget={{ x: -64, y: 76 }}
             rightTarget={{ x: 112, y: -42 }}
           />
-          {/* Dashed leader line connecting Miles's held burger to zoomed loupe ring */}
           <line
-            x1={452}
-            y1={836}
-            x2={560}
-            y2={748}
+            x1={488}
+            y1={842}
+            x2={582}
+            y2={758}
             stroke={WARM_INK}
             strokeWidth={6}
             strokeDasharray="12 10"
             strokeLinecap="round"
           />
-          {/* Crisp magnified circular loupe ring (`x=688, r=148` -> right edge `836 <= 910`!) */}
-          <g transform={`translate(688, 690) scale(${loupeScale.toFixed(3)})`}>
-            <circle cx={6} cy={8} r={148} fill="#140D18" opacity={0.34} />
-            <circle cx={0} cy={0} r={148} fill="#FFF8E8" stroke={WARM_INK} strokeWidth={10} />
-            <circle cx={0} cy={0} r={136} fill="none" stroke="#F6C84C" strokeWidth={5} />
-            <FoilBurgerProp x={0} y={14} scale={1.16} rotationDeg={-6} frame={globalFrame} glowIntensity={1.15} squished />
+          <g transform={`translate(702, 698) scale(${loupeScale.toFixed(3)})`}>
+            <circle cx={6} cy={8} r={130} fill="#140D18" opacity={0.34} />
+            <circle cx={0} cy={0} r={130} fill="#FFF8E8" stroke={WARM_INK} strokeWidth={10} />
+            <circle cx={0} cy={0} r={119} fill="none" stroke="#F6C84C" strokeWidth={5} />
+            <FoilBurgerProp x={0} y={12} scale={1.04} rotationDeg={-6} frame={globalFrame} glowIntensity={1.15} squished />
           </g>
           <StickyNoteGag
-            x={675}
-            y={435}
+            x={safeNote.x}
+            y={safeNote.y}
             text="3 WEEKS OLD"
             tone="mint"
-            rotationDeg={5}
-            width={296}
-            height={160}
+            rotationDeg={4}
+            width={290}
+            height={155}
             frame={localFrame}
             enterFrame={10}
           />
@@ -1822,19 +1828,17 @@ const SingleThanosScene: React.FC<{
 
     case "16_thumb_funnel": {
       const cardPop = popOvershoot(localFrame, 0, 12);
-      const scaleX = THANOS_THUMB_CARD.width / 1920;
-      const scaleY = THANOS_THUMB_CARD.height / 1080;
-      const cardLeft = THANOS_THUMB_CARD.x - THANOS_THUMB_CARD.width * 0.5; // 75
-      const cardTop = THANOS_THUMB_CARD.y - THANOS_THUMB_CARD.height * 0.5; // 520
+      const rect = getCenteredThumbnailCardRect();
+      const scaleX = rect.width / 1920;
+      const scaleY = rect.height / 1080;
 
-      // Softly blurred Miles + glowing burger backdrop maintaining Beat 15 continuity
       midLayer = (
-        <div style={{ position: "absolute", inset: 0, filter: "blur(3px)", opacity: 0.62, pointerEvents: "none" }}>
+        <div style={{ position: "absolute", inset: -160, filter: "blur(3px)", opacity: 0.58, pointerEvents: "none" }}>
           <svg viewBox="0 0 1080 1920" style={{ width: "100%", height: "100%" }}>
             <BurgerMilesRig
-              x={340}
-              y={1020}
-              scale={1.16}
+              x={380}
+              y={1010}
+              scale={1.12}
               frame={globalFrame}
               acting={milesTwist}
               holdingBurger
@@ -1842,42 +1846,40 @@ const SingleThanosScene: React.FC<{
               rightGesture="propGrip"
               rightTarget={{ x: 112, y: -42 }}
             />
-            <FoilBurgerProp x={690} y={840} scale={1.12} rotationDeg={-8} frame={globalFrame} glowIntensity={0.85} />
+            <FoilBurgerProp x={700} y={840} scale={1.08} rotationDeg={-8} frame={globalFrame} glowIntensity={0.85} />
           </svg>
         </div>
       );
 
-      // Pure-code live <SecretWarsLongThumbA /> inside CardboardStandee3D (x=75..855 <= 910!)
       funnelOverlay = (
         <AbsoluteFill style={{ pointerEvents: "none", zIndex: 25 }}>
-          {/* Subtle warm dark spotlight scrim so thumbnail card commands 100% attention */}
           <div
             style={{
               position: "absolute",
               inset: 0,
-              background: "radial-gradient(ellipse 75% 58% at 43% 38%, rgba(14, 10, 22, 0.24) 0%, rgba(14, 10, 22, 0.62) 100%)",
+              background: "radial-gradient(ellipse 78% 60% at 50% 42%, rgba(14, 10, 22, 0.24) 0%, rgba(14, 10, 22, 0.64) 100%)",
             }}
           />
 
-          {/* Framed 16:9 paper-cut preview card popping cleanly toward viewer */}
+          {/* Exact dead-center x=540 thumbnail card spanning [170..910] */}
           <CardboardStandee3D
             frame={localFrame}
             triggerFrame={0}
             durationFrames={14}
             mode="popUpX"
             fromAngleDeg={62}
-            left={cardLeft}
-            top={cardTop}
-            width={THANOS_THUMB_CARD.width}
-            height={THANOS_THUMB_CARD.height}
+            left={rect.left}
+            top={rect.top}
+            width={rect.width}
+            height={rect.height}
             showFloorShadow
             shadowColor="#0C0714"
           >
             <div
               style={{
                 position: "relative",
-                width: THANOS_THUMB_CARD.width,
-                height: THANOS_THUMB_CARD.height,
+                width: rect.width,
+                height: rect.height,
                 borderRadius: 20,
                 overflow: "hidden",
                 border: "8px solid #F3EDE0",
@@ -1889,7 +1891,6 @@ const SingleThanosScene: React.FC<{
                 boxSizing: "border-box",
               }}
             >
-              {/* Scaled 1920x1080 live pure-code SVG SecretWarsLongThumbA ("they already lost") */}
               <div
                 style={{
                   position: "absolute",
@@ -1905,7 +1906,6 @@ const SingleThanosScene: React.FC<{
                 <SecretWarsLongThumbA />
               </div>
 
-              {/* Clean bottom-right 14:06 duration pill */}
               <div
                 style={{
                   position: "absolute",
@@ -1928,39 +1928,25 @@ const SingleThanosScene: React.FC<{
             </div>
           </CardboardStandee3D>
 
-          {/* Compact tactile top ribbon tab sitting cleanly above card (below y=148 watermark) */}
           <svg viewBox="0 0 1080 1920" style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}>
+            {/* Dead-center x=540 badge directly above card */}
             <ChunkyStampBadge
-              x={465}
-              y={455}
+              x={VERTICAL_ELEMENT_SIZES.thumbnailCard.centerX}
+              y={VERTICAL_ELEMENT_SIZES.thumbnailCard.badgeAboveY}
               text="WATCH THE FULL VIDEO"
               bg="#F6C84C"
               border={WARM_INK}
               textColor={WARM_INK}
-              rotationDeg={-1.5}
+              rotationDeg={-1}
               fontSize={34}
               frame={localFrame}
               enterFrame={4}
-              maxWidth={600}
+              maxWidth={680}
             />
 
-            {/* Sweeping curved hand-drawn white/gold arrow pointing straight to YouTube Related Video slot */}
-            <SelfDrawingAnnotation
-              kind="arrow"
-              frame={localFrame}
-              startFrame={5}
-              drawFrames={16}
-              x1={295}
-              y1={972}
-              x2={215}
-              y2={1268}
-              curveOffset={62}
-              color="#F6C84C"
-              backingColor={WARM_INK}
-              strokeWidth={13}
-            />
-            <g transform={`translate(495, 1110) rotate(-3) scale(${popOvershoot(localFrame, 8, 10).toFixed(3)})`}>
-              <rect x={-165} y={-40} width={330} height={80} rx={40} fill="#FAF6EE" stroke={WARM_INK} strokeWidth={6} />
+            {/* Dead-center x=540 CTA pill cleanly below card & above captions */}
+            <g transform={`translate(${VERTICAL_ELEMENT_SIZES.thumbnailCard.centerX}, ${VERTICAL_ELEMENT_SIZES.thumbnailCard.ctaPillBelowY}) scale(${popOvershoot(localFrame, 8, 10).toFixed(3)})`}>
+              <rect x={-168} y={-40} width={336} height={80} rx={40} fill="#FAF6EE" stroke={WARM_INK} strokeWidth={6} />
               <text
                 x={0}
                 y={4}
@@ -1974,6 +1960,22 @@ const SingleThanosScene: React.FC<{
                 {"FULL STORY \u2193"}
               </text>
             </g>
+
+            {/* Curved arrow sweeping down the clear left margin (x=220..265) avoiding "VIDEO BELOW" text entirely! */}
+            <SelfDrawingAnnotation
+              kind="arrow"
+              frame={localFrame}
+              startFrame={5}
+              drawFrames={16}
+              x1={255}
+              y1={rect.bottom + 8}
+              x2={VERTICAL_SAFE.relatedArrowTarget.x}
+              y2={VERTICAL_SAFE.relatedArrowTarget.y}
+              curveOffset={76}
+              color="#F6C84C"
+              backingColor={WARM_INK}
+              strokeWidth={13}
+            />
           </svg>
         </AbsoluteFill>
       );

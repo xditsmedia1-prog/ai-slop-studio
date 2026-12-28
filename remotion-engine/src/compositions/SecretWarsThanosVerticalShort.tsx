@@ -27,6 +27,11 @@ import {
   type ThanosSceneWindow,
 } from "../explainer25d/puppets/SecretWarsThanosScenes";
 import { WARM_INK, clamp } from "../explainer25d/puppets/puppetCraft";
+import {
+  VERTICAL_SAFE,
+  VERTICAL_TYPOGRAPHY,
+  getCenteredCaptionContainerStyle,
+} from "../explainer25d/puppets/verticalLayoutSpec";
 import { loadStudioFonts } from "../theme/palettes";
 
 export const THANOS_FPS = 30;
@@ -230,24 +235,35 @@ const ThanosKineticCaptionBar: React.FC<{
     phrase.words.length - 1,
     Math.floor((local / dur) * phrase.words.length)
   );
-  const y = Math.min(1404, Math.max(1320, phrase.y ?? 1358));
+  const y = Math.min(
+    VERTICAL_SAFE.captionBand.bottomY,
+    Math.max(VERTICAL_SAFE.captionBand.topY, phrase.y ?? VERTICAL_SAFE.captionBand.centerY)
+  );
+  const bandH = VERTICAL_SAFE.captionBand.bottomY - VERTICAL_SAFE.captionBand.topY;
+  const clampedTop = Math.min(
+    VERTICAL_SAFE.captionBand.bottomY - bandH,
+    Math.max(VERTICAL_SAFE.captionBand.topY, y - bandH * 0.5)
+  );
+  const fullTextLen = phrase.words.join(" ").length;
+  const adaptiveFontSize =
+    fullTextLen > 24
+      ? 38
+      : fullTextLen > 19
+        ? 43
+        : fullTextLen > 14
+          ? 49
+          : Math.min(55, VERTICAL_TYPOGRAPHY.caption.fontSize);
 
   return (
     <div
       style={{
-        position: "absolute",
-        left: 36,
-        right: 170, // guarantees right edge <= 910 right-rail safe clearance!
-        top: y,
-        transform: `translateY(-50%) scale(${(0.92 + 0.08 * pop).toFixed(4)})`,
-        display: "flex",
-        flexWrap: "wrap",
-        justifyContent: "center",
-        alignItems: "center",
-        columnGap: 18,
-        rowGap: 2,
-        textAlign: "center",
-        pointerEvents: "none",
+        ...getCenteredCaptionContainerStyle(),
+        top: clampedTop,
+        transform: `scale(${(0.92 + 0.08 * pop).toFixed(4)})`,
+        flexWrap: "nowrap",
+        whiteSpace: "nowrap",
+        columnGap: 10,
+        rowGap: 0,
         zIndex: 55,
       }}
     >
@@ -260,13 +276,13 @@ const ThanosKineticCaptionBar: React.FC<{
             style={{
               display: "inline-block",
               fontFamily: "ArchivoBlack, Anton, Montserrat, sans-serif",
-              fontSize: 60,
+              fontSize: adaptiveFontSize,
               fontWeight: 900,
-              lineHeight: 1.03,
+              lineHeight: VERTICAL_TYPOGRAPHY.caption.lineHeight,
               letterSpacing: "0.015em",
               textTransform: "uppercase",
               color: isAccent ? phrase.accentColor : "#FAF6EE",
-              WebkitTextStroke: `10px ${WARM_INK}`,
+              WebkitTextStroke: `${VERTICAL_TYPOGRAPHY.caption.strokeWidth}px ${WARM_INK}`,
               paintOrder: "stroke fill",
               textShadow: isAccent
                 ? `0 8px 20px rgba(18, 12, 22, 0.88), 0 0 18px ${phrase.accentColor}55`
