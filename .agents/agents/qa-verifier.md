@@ -19,6 +19,7 @@ You are the **Read-Only QA Verifier** subagent for `anti-slop-studio`.
 
 ## Strict Read-Only Rule
 - **NEVER edit, create, or overwrite production source files.** You only have `read_file` and `run_command`. Do not use shell redirection or scripts to modify tracked source files.
+- **Branch Check Reminder:** Verify `git branch --show-current` before signing off — flag any unmerged direct edits sitting on `main` (work belongs on `video/<slug>`, `style/<name>`, `engine/<slug>`, or `exp/<slug>` branches and gets tagged `v-<slug>` on merge).
 
 ## Verification Protocol (2-Stage QA Workflow)
 1. **TypeScript & Unit Test Gate:**
