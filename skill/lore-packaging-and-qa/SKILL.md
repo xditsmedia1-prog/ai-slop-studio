@@ -22,7 +22,7 @@ Apply to **100% faceless full-screen** `16:9` lore essays (`DoomsdayExplainedEss
 ## 3. Full-Screen 9:16 Shorts Spec & Funnel Rules
 - **Frame 0 Stakes Hook:** Open directly on conflict/eye-contact (`"IF YOU WERE..."` stakes hook where applicable) inside safe bounds — zero empty establishes.
 - **Tightened Pause Cadence (`0.12–0.18s`):** Trim inter-phrase breaths without clipping consonants. Optional `12f` `<< REW` VHS bridge only when framing cold-open essay clips (`LoreFramed16x9Short`).
-- **Captions & Watermark:** 2–4 word uppercase white sans (`62px` heavy stroke) + 1 accent word, **zero black boxes**, `y = 1320..1410`, hero/props/readouts at `x <= 910`, ghosted `SABLE EXPLAINS` watermark at `y = 96..220` (`opacity: 0.36`, no box, hidden on outro), **0 corner stamps**.
+- **Captions & Watermark:** 2–4 word uppercase white sans (`62px` heavy stroke) + 1 accent word, **zero black boxes**, `y = 1320..1410`, hero/props/readouts at `x <= 910`, ghosted `YOUR CHANNEL` (`BRAND_WATERMARK`) watermark at `y = 96..220` (`opacity: 0.36`, no box, hidden on outro), **0 corner stamps**.
 - **Ending Rule:**
   - **Standalone Shorts:** `includeEndCard: false`, clean cut **`0.3–0.5s` (`10–15f`)** after final punchline.
   - **Explicit Essay Funnels Only:** Enable **`5.0s` (`150f`) `LoreEndCardCTA`** (`"WATCH THE FULL STORY ↓"`) clear of bottom 20% Related Video button and right `140px` action rail.
@@ -38,11 +38,11 @@ Every new essay or Short **MUST** ship automated unit tests (`remotion-engine/sr
 
 ## 5. Mandatory Self-Correcting Visual QA Loop (Before Stopping)
 Before declaring any new episode or Short build complete:
-1. **Render Targeted QA Stills to `output/<project>/qa/` with `TEMP=D:\remotion-tmp`:**
+1. **Render Targeted QA Stills to `output/<project>/qa/` with `TEMP=$REMOTION_TMP`:**
    - Cover **EVERY newly created character rig** (**zero un-inspected rigs!**).
    - Cover key **planet, prop, HUD, impact/recoil, and climax frames**.
    - Generate **`320x180` thumbnail** (`16:9`) or **`320px`-tile `3x2` contact sheet** (`9:16`).
 2. **Inspect EVERY PNG with `read_file`:** Check anatomy parity, eye/lip expression, safe zones (`x <= 910`), inline `<= 2f` impact flashes, `1.30x` foreground framing, and `320px` readability.
 3. **Auto-Fix Immediately & Re-Verify:** Fix every single visual defect found, re-render ONLY the affected frames, and **re-inspect fixed PNGs with `read_file`**.
-4. **Cleanup & Re-Test:** Sweep disposable cache folders inside `D:\remotion-tmp` (`remotion-webpack-bundle-*`, `puppeteer_dev_chrome_profile-*`) and re-run ALL verification suites (**exit `0`**).
+4. **Cleanup & Re-Test:** Sweep disposable cache folders inside `$REMOTION_TMP` (`remotion-webpack-bundle-*`, `puppeteer_dev_chrome_profile-*`) and re-run ALL verification suites (**exit `0`**).
 5. **No Unrequested Render/Commit:** **NEVER** render the full MP4 or run `git commit` inside a build pass unless explicitly requested.

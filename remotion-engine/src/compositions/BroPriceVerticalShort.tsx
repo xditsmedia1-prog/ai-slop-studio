@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { DEFAULT_WATERMARK } from "../theme/brandConfig";
 import {
   AbsoluteFill,
   Audio,
@@ -131,7 +132,7 @@ export const broPriceShortSchema = z.object({
   bgmVolume: z.number().min(0).max(0.3).default(0.14),
   silenceDrops: z.array(broPriceSilenceDropSchema).default([]),
   sfxCues: z.array(broPriceSfxCueSchema).default([]),
-  watermark: z.string().default("SABLE EXPLAINS"),
+  watermark: z.string().default(DEFAULT_WATERMARK),
   includeEndCard: z.literal(false).default(false),
   scenes: z.array(broPriceSceneWindowSchema).min(14).max(14),
   beatFrames: z.record(z.string(), z.number().int().positive()).default({}),
@@ -175,7 +176,7 @@ export const BRO_PRICE_DEFAULT_PROPS: BroPriceShortProps = {
     { id: "dip_total_45m", startFrame: 1117, endFrame: 1164, targetVolume: 0.02, rampFrames: 3 },
   ],
   sfxCues: [],
-  watermark: "SABLE EXPLAINS",
+  watermark: DEFAULT_WATERMARK,
   includeEndCard: false,
   scenes: DEFAULT_BRO_PRICE_SCENES.map((s) => ({ ...s })),
   beatFrames: Object.fromEntries(DEFAULT_BRO_PRICE_SCENES.map((s) => [s.id, s.endFrame - s.startFrame])),

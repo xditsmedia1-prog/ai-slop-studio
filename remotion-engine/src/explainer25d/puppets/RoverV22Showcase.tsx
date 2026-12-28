@@ -1,4 +1,5 @@
 import React, { useId } from "react";
+import { DEFAULT_WATERMARK } from "../../theme/brandConfig";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import {
   PASTEL_CRAFT_PALETTES,
@@ -983,7 +984,7 @@ export const RoverV22Showcase: React.FC = () => {
           pointerEvents: "none",
         }}
       >
-        SABLE EXPLAINS
+        {DEFAULT_WATERMARK}
       </div>
 
       {/* Compact beat label chip inside top safe margin (clear of watermark & right rail) */}

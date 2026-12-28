@@ -22,6 +22,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+
 from typing import Any
 
 import numpy as np
@@ -30,6 +31,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from pipeline.brand_config import get_brand_watermark  # noqa: E402
 from pipeline import sync_short_core as core
 
 AUDIO_DIR = ROOT / "remotion-engine" / "public" / "audio" / "bro_price_short"
@@ -844,7 +846,7 @@ def main() -> None:
         "bgmVolume": BGM_VOLUME,
         "silenceDrops": silence_drops,
         "sfxCues": [{k: v for k, v in c.items() if k != "jcut"} for c in sfx_cues],
-        "watermark": "SABLE EXPLAINS",
+        "watermark": get_brand_watermark(),
         "includeEndCard": False,
         "scenes": scenes_out,
         "beatFrames": beat_frames,

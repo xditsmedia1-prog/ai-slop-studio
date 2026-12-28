@@ -256,7 +256,7 @@ test("Dual covers obey universal IG safe headroom, <= 3 words, zero watermarks, 
     path.join(root, "src/compositions/doomChessSpiderShort/DoomChessSpiderVerticalShort.tsx"),
     "utf8"
   );
-  assert.ok(shortSrc.includes("SABLE EXPLAINS"), "Active Short must include ghosted SABLE EXPLAINS watermark");
+  assert.ok(shortSrc.includes("DEFAULT_WATERMARK"), "Active Short must include ghosted DEFAULT_WATERMARK");
   assert.ok(shortSrc.includes("fiberOpacity"), "Active Short must enable v2.1 two-layer cardstock texture");
 
   const scenesSrc = fs.readFileSync(

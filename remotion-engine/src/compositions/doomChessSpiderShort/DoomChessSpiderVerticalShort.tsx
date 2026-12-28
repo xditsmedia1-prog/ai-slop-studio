@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { DEFAULT_WATERMARK } from "../../theme/brandConfig";
 import {
   AbsoluteFill,
   Audio,
@@ -75,7 +76,7 @@ export const doomChessSpiderShortSchema = z.object({
   sfxCues: z.array(doomChessSfxCueSchema).default([...DOOM_CHESS_SFX_CUES]),
   captions: z.array(doomChessCaptionChunkSchema).default(DOOM_CHESS_CAPTIONS.map((c) => ({ ...c, words: [...c.words] }))),
   includeEndCard: z.boolean().default(false),
-  watermarkText: z.string().default("SABLE EXPLAINS"),
+  watermarkText: z.string().default(DEFAULT_WATERMARK),
   ctaHeadline: z.string().default("WATCH THE FULL STORY"),
   ctaSubtitle: z.string().default("SECRET WARS BREAKDOWN"),
   ctaAccentColor: z.string().default("#83BA99"),
@@ -91,7 +92,7 @@ export const DOOM_CHESS_SPIDER_DEFAULT_PROPS: DoomChessSpiderShortProps = {
   sfxCues: [...DOOM_CHESS_SFX_CUES],
   captions: DOOM_CHESS_CAPTIONS.map((c) => ({ ...c, words: [...c.words] })),
   includeEndCard: false,
-  watermarkText: "SABLE EXPLAINS",
+  watermarkText: DEFAULT_WATERMARK,
   ctaHeadline: "WATCH THE FULL STORY",
   ctaSubtitle: "SECRET WARS BREAKDOWN",
   ctaAccentColor: "#83BA99",

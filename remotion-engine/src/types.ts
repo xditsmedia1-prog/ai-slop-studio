@@ -105,6 +105,11 @@ export const audioDeliveryPresetSpecSchema = z.object({
 
 export const pipelineConfigSchema = z.object({
   name: z.string().optional(),
+  brand: z
+    .object({
+      watermark: z.string().min(1).optional(),
+    })
+    .optional(),
   project: z
     .object({
       aspect: z.string().optional(),

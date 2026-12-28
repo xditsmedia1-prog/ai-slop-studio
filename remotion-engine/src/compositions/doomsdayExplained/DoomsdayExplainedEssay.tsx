@@ -1,4 +1,5 @@
 import React from "react";
+import { DEFAULT_WATERMARK } from "../../theme/brandConfig";
 import { AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { WatchNextEndScreen } from "../../explainer25d/SecretWarsHUD";
 import { NoirStage16x9 } from "../../explainer25d/puppets/NoirStage16x9";
@@ -120,7 +121,7 @@ const DoomsdayShotScene: React.FC<{ shot: DoomsdayExplainedShot }> = ({ shot }) 
         snapPunchTriggerFrame={shot.flashFrame ?? undefined}
         showGrain={true}
         grainOpacity={0.04}
-        watermarkText="SABLE EXPLAINS"
+        watermarkText={DEFAULT_WATERMARK}
         watermarkOpacity={0.34}
         hideWatermark={false}
         fxLayers={[shot.fxLayer]}

@@ -287,6 +287,14 @@ class TestStudioServerSecurityAndAPI(unittest.TestCase):
         c7["qualityGate"]["maxSlopBluePurpleShare"] = 1.5
         invalid_cases.append(("out of range qualityGate threshold", c7))
 
+        c8 = copy.deepcopy(self.initial_cfg)
+        c8["brand"]["watermark"] = ""
+        invalid_cases.append(("empty brand watermark", c8))
+
+        c9 = copy.deepcopy(self.initial_cfg)
+        c9["brand"]["extraField"] = "nope"
+        invalid_cases.append(("unknown brand subfield", c9))
+
         for label, bad_cfg in invalid_cases:
             status, data, raw = self._post_json("/api/config", bad_cfg)
             self.assertEqual(status, 400, f"Expected 400 for {label}")

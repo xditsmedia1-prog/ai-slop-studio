@@ -15,20 +15,24 @@ import subprocess
 import sys
 from pathlib import Path
 
-DEFAULT_EXTERNAL_SKILLS_DIR = Path(r"H:\viral radar\repos\instagram-agent-skill\skills")
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from pipeline.brand_config import get_env_setting  # noqa: E402
 
 
 def get_skills_dir(cli_dir: str | Path | None = None) -> Path | None:
-    """Resolve external skills directory from CLI arg or environment variables."""
+    """Resolve optional external skills directory from CLI arg, env, or ``.env``."""
     raw = (
         cli_dir
-        or os.environ.get("VIRAL_RADAR_DIR")
-        or os.environ.get("VIRAL_RADAR_SKILLS_DIR")
-        or os.environ.get("EXTERNAL_SKILLS_DIR")
+        or get_env_setting("VIRAL_RADAR_DIR")
+        or get_env_setting("VIRAL_RADAR_SKILLS_DIR")
+        or get_env_setting("EXTERNAL_SKILLS_DIR")
     )
     if raw:
         return Path(raw)
-    return DEFAULT_EXTERNAL_SKILLS_DIR if DEFAULT_EXTERNAL_SKILLS_DIR.exists() else None
+    return None
 
 
 def resolve_skill_scripts(cli_dir: str | Path | None = None) -> tuple[Path | None, Path | None, Path | None]:

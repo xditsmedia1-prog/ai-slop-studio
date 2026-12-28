@@ -1,0 +1,11 @@
+---
+description: Core Anti-Slop Studio conventions, branch hygiene, and verification commands
+alwaysApply: true
+---
+
+Follow `AGENTS.md` at the repository root:
+- Run `python -m pipeline.doctor --json` to detect installed tools, Whisper cache, local Ollama, and optional TTS/API providers.
+- Never edit `main` directly; branch `video/<slug>` or `engine/<slug>` from `main`.
+- Keep personal paths (`<home>/...`, `<local-tools-dir>`, `<local-research-dir>`), secrets, and `.env` out of Git; override watermark via `BRAND_WATERMARK` in `.env` or `pipeline_config.json`.
+- Mirror `.agents/skills/<name>/SKILL.md` byte-for-byte to `skill/<name>/SKILL.md`.
+- Keep `compileall`, Python `unittest`, `remotion-engine` `typecheck`, `test`, and `build:ui` passing with exit code `0`.

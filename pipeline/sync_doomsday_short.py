@@ -13,6 +13,7 @@ import sys
 import tempfile
 import wave
 from pathlib import Path
+
 from typing import Any
 
 import numpy as np
@@ -21,6 +22,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from pipeline.brand_config import get_brand_watermark  # noqa: E402
 from pipeline import audio_master  # noqa: E402
 
 DOOMSDAY_AUDIO_DIR = ROOT / "remotion-engine" / "public" / "audio" / "doomsday_short"
@@ -545,7 +547,7 @@ def main() -> None:
         "fps": FPS,
         "includeEndCard": False,
         "chapterBadge": "AVENGERS: DOOMSDAY",
-        "watermark": {"text": "SABLE EXPLAINS", "opacity": 0.34, "y": 148},
+        "watermark": {"text": get_brand_watermark(), "opacity": 0.34, "y": 148},
         "audioSrc": "audio/doomsday_short/doomsday_vo_master.wav",
         "bgmSrc": "audio/doomsday_short/doomsday_bgm.wav",
         "bgmVolume": 0.16,

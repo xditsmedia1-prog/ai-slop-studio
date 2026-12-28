@@ -2,6 +2,7 @@ node_modules/
 __pycache__/
 .env
 .env.*
+!.env.example
 dist/
 build/
 .next/
@@ -35,7 +36,7 @@ anti-slop-studio-*.md
 _cleanup_review/
 remotion-tmp/
 remotion-tmp*/
-# External Windows render temp dir: D:\remotion-tmp
+# External Windows render temp dir: $REMOTION_TMP
 
 # Local rea-video QA venv & generated audit packages (never commit)
 .venv-rea/

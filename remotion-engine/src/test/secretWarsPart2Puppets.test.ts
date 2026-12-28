@@ -47,8 +47,8 @@ test("SecretWarsPart2Puppets maintains 100% timeline parity with SecretWarsPart2
 test("SecretWarsPart2Puppets defaults to SABLE EXPLAINS watermark within safe top bounds", () => {
   const wm = SECRET_WARS_PART2_PUPPETS_DEFAULT_PROPS.watermark;
   assert.ok(wm, "Default props must include watermark object");
-  assert.equal(wm.text, "SABLE EXPLAINS");
-  assert.equal(DEFAULT_SABLE_WATERMARK.text, "SABLE EXPLAINS");
+  assert.equal(wm.text, "YOUR CHANNEL");
+  assert.equal(DEFAULT_SABLE_WATERMARK.text, "YOUR CHANNEL");
   assert.ok(wm.y >= 36 && wm.y <= 96, `Watermark y=${wm.y} outside [36, 96]`);
   assert.ok(wm.opacity > 0 && wm.opacity <= 0.45, `Watermark opacity=${wm.opacity} must stay subtle`);
 });

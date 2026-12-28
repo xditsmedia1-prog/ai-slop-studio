@@ -99,58 +99,54 @@ To prevent duplicate copies and scattered assets across folders, all scripts, co
 
 ## Complete Step-by-Step Installation Guide
 
-### 1. Prerequisites
-- **Python 3.14** (or 3.12+ in Linux CI) — invoked via `py -3.14` on Windows
+### One-Command Quickstart (Recommended — Works With Any AI Agent)
+- **Windows (PowerShell):**
+  ```powershell
+  git clone https://github.com/xditsmedia1-prog/ai-slop-studio.git
+  cd ai-slop-studio
+  .\setup.ps1              # Core stack + Node/Remotion + offline UI + doctor check
+  # Optional add-ons: .\setup.ps1 -WithDev -WithTts -WithWhisperModel -WithGpu
+  # Or everything except GPU: .\setup.ps1 -All
+  ```
+- **macOS / Linux:**
+  ```bash
+  git clone https://github.com/xditsmedia1-prog/ai-slop-studio.git
+  cd ai-slop-studio
+  chmod +x setup.sh && ./setup.sh
+  # Optional add-ons: ./setup.sh --with-dev --with-tts --with-whisper-model --with-gpu
+  ```
+- **Use with ANY AI Agent:** Open this folder in **Antigravity**, **Claude Code** (`CLAUDE.md`), **Cursor** (`.cursor/rules/anti-slop-studio.mdc`), **GitHub Copilot** (`.github/copilot-instructions.md`), **Codex**, or **Gemini CLI** (`AGENTS.md`). Every agent reads `AGENTS.md` automatically and runs `python -m pipeline.doctor --json` to detect installed tools, cached Whisper weights, local Ollama models, optional TTS/research directories, and configured cloud API keys (never printing key values).
+- **Local Config (`.env`):** `setup.ps1` / `setup.sh` copies `.env.example` → `.env` (gitignored). Set `BRAND_WATERMARK="YOUR CHANNEL"`, optional `INDEX_TTS_DIR`, `VIRAL_RADAR_DIR`, `REMOTION_TMP`, `OLLAMA_HOST`, or cloud API keys without editing tracked files.
+
+### Manual Prerequisites & Install
+- **Python 3.10+** (tested on 3.12 Linux CI and 3.14 Windows)
 - **Node.js 20+** and **npm** (tested on Node 22/24)
-- **FFmpeg & FFprobe** on `PATH` (e.g., `winget install --id Gyan.FFmpeg`)
+- **FFmpeg & FFprobe** on `PATH` (`winget install --id Gyan.FFmpeg` / `brew install ffmpeg` / `sudo apt install ffmpeg`)
 
-### 2. Clone the Repository
-```powershell
-git clone https://github.com/xditsmedia1-prog/ai-slop-studio.git
-cd ai-slop-studio
+```bash
+python3 -m venv .venv
+# Activate: .\.venv\Scripts\Activate.ps1 (Windows) or source .venv/bin/activate (macOS/Linux)
+python -m pip install -r requirements-core.txt
+
+# Optional profiles:
+#   requirements-dev.txt  (pytest, pytest-cov, ruff)
+#   requirements-tts.txt  (edge-tts, sounddevice, mutagen; IndexTTS-2.5 via INDEX_TTS_DIR)
+#   requirements-gpu.txt  (torch, onnxruntime, rembg, mediapipe)
+
+cd remotion-engine && npm ci && npm run build:ui && cd ..
+python -m pipeline.doctor --probe-ollama
 ```
 
-### 3. Python Virtual Environment & Dependencies
+### Windows Disk-Safe Temp Directory (Optional)
+Route Chromium/Remotion temp frames to a custom directory by setting `REMOTION_TMP` in `.env` (defaults to the OS temp directory when unset):
 ```powershell
-py -3.14 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-
-# Core CPU pipeline (numpy, scipy, opencv-python, matplotlib, pillow, faster-whisper)
-py -3.14 -m pip install -r requirements-core.txt
-
-# Optional dev / QA tools (pytest, pytest-cov, ruff)
-py -3.14 -m pip install -r requirements-dev.txt
-```
-Optional profiles:
-- `requirements-gpu.txt`: `torch`, `onnxruntime`, `rembg`, `mediapipe`
-- `requirements-tts.txt`: `edge-tts`, `sounddevice`, `mutagen`
-- `INDEX_TTS_DIR` (default `D:\tools\index-tts`) and `VIRAL_RADAR_DIR` (default `H:\viral radar`)
-
-### 4. Remotion Engine Install (`remotion-engine/.npmrc`)
-`remotion-engine/.npmrc` sets `legacy-peer-deps=true` to match `remotion-engine/package-lock.json` (`react@19.1.1` + `@react-three/postprocessing@3.2.2`), so clean installs succeed with zero peer resolution overrides:
-```powershell
-cd remotion-engine
-npm ci
-cd ..
+$env:TEMP = $env:REMOTION_TMP
+$env:TMP = $env:REMOTION_TMP
 ```
 
-### 5. Build the Offline React Multi-Window Workbench (`studio-ui/`)
-Bundles `studio-ui/src/main.tsx` using `esbuild` and React 19 from `remotion-engine/node_modules` into offline static assets `studio-ui/dist/studio-ui.js` and `studio-ui/dist/studio-ui.css` (zero external CDN calls):
+### Launch the React Multi-Window Studio Workbench
 ```powershell
-npm.cmd --prefix remotion-engine run build:ui
-```
-
-### 6. Windows Disk-Safe Temp Directory (`D:\remotion-tmp`)
-Before rendering long Remotion MP4s on Windows, route Chromium/Remotion temp frames to a dedicated temp directory outside the repo:
-```powershell
-New-Item -ItemType Directory -Force -Path "D:\remotion-tmp" | Out-Null
-$env:TEMP = "D:\remotion-tmp"
-$env:TMP = "D:\remotion-tmp"
-```
-
-### 7. Launch the React Multi-Window Studio Workbench
-```powershell
-py -3.14 studio_server.py
+.\.venv\Scripts\python.exe studio_server.py
 # Or double-click launch_picker.bat
 # Optional flags: --port 8788 --no-browser
 ```

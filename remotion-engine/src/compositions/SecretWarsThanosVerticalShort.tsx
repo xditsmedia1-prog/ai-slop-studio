@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { DEFAULT_WATERMARK } from "../theme/brandConfig";
 import {
   AbsoluteFill,
   Audio,
@@ -122,7 +123,7 @@ export const secretWarsThanosShortSchema = z.object({
   bgmVolume: z.number().min(0).max(0.3).default(0.15),
   silenceDrops: z.array(thanosSilenceDropSchema).default([]),
   sfxCues: z.array(thanosSfxCueSchema).default([]),
-  watermark: z.string().default("SABLE EXPLAINS"),
+  watermark: z.string().default(DEFAULT_WATERMARK),
   includeEndCard: z.literal(false).default(false),
   scenes: z.array(thanosSceneWindowSchema).default(
     DEFAULT_THANOS_SCENES.map((s) => ({ ...s }))
@@ -153,7 +154,7 @@ export const SECRET_WARS_THANOS_DEFAULT_PROPS: SecretWarsThanosShortProps = {
     { id: "dip_cheeseburger", startFrame: 1345, endFrame: 1398, targetVolume: 0.02, rampFrames: 4 },
   ],
   sfxCues: [],
-  watermark: "SABLE EXPLAINS",
+  watermark: DEFAULT_WATERMARK,
   includeEndCard: false,
   scenes: DEFAULT_THANOS_SCENES.map((s) => ({ ...s })),
   beatFrames: Object.fromEntries(DEFAULT_THANOS_SCENES.map((s) => [s.id, s.endFrame - s.startFrame])),

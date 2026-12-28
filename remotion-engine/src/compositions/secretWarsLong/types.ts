@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { DEFAULT_WATERMARK } from "../../theme/brandConfig";
 import type { ColorWorldId16x9 } from "../../explainer25d/puppets/PuppetStage16x9";
 
 export const LONG_FPS = 30;
@@ -76,7 +77,7 @@ export const secretWarsLongPropsSchema = z.object({
     quirky: "audio/secret_wars/secret_wars_part1_bgm.wav",
     hopeful: "audio/secret_wars/secret_wars_part2_bgm.wav",
   }),
-  watermarkText: z.string().default("SABLE EXPLAINS"),
+  watermarkText: z.string().default(DEFAULT_WATERMARK),
   watermarkOpacity: z.number().min(0).max(1).default(0.34),
   acts: z.array(actSpecSchema).min(10).max(10),
   blocks: z.array(blockSpecSchema).min(40).max(40),
@@ -277,7 +278,7 @@ export const SECRET_WARS_LONG_DEFAULT_PROPS: SecretWarsLongProps = {
     quirky: "audio/secret_wars/secret_wars_part1_bgm.wav",
     hopeful: "audio/secret_wars/secret_wars_part2_bgm.wav",
   },
-  watermarkText: "SABLE EXPLAINS",
+  watermarkText: DEFAULT_WATERMARK,
   watermarkOpacity: 0.34,
   acts: DEFAULT_TL.acts,
   blocks: DEFAULT_TL.blocks,

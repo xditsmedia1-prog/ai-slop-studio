@@ -23,12 +23,14 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+
 from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from pipeline.brand_config import get_brand_watermark  # noqa: E402
 from pipeline import sync_short_core as core
 
 AUDIO_DIR = ROOT / "remotion-engine" / "public" / "audio" / "secret_wars_burger_short"
@@ -621,7 +623,7 @@ def main() -> None:
         "bgmEnabled": False,
         "bgmVolume": 0,
         "includeEndCard": False,
-        "watermarkText": "SABLE EXPLAINS",
+        "watermarkText": get_brand_watermark(),
         "scenes": scenes_out,
         "beatFrames": beat_frames,
         "sfxCues": sfx_cues,

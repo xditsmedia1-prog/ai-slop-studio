@@ -1,5 +1,8 @@
 {
   "name": "Editorial Anti-Slop Default",
+  "brand": {
+    "watermark": "YOUR CHANNEL"
+  },
   "project": {
     "aspect": "9:16",
     "width": 1080,
