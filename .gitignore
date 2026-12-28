@@ -36,3 +36,8 @@ _cleanup_review/
 remotion-tmp/
 remotion-tmp*/
 # External Windows render temp dir: D:\remotion-tmp
+
+# Local rea-video QA venv & generated audit packages (never commit)
+.venv-rea/
+_rea_audit/
+output/**/qa/rea/
