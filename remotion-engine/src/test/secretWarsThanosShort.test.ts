@@ -20,6 +20,15 @@ import {
   THANOS_THUMB_CARD,
   THANOS_TRANSITIONS_IN,
 } from "../explainer25d/puppets/SecretWarsThanosScenes";
+import {
+  VERTICAL_CANVAS,
+  VERTICAL_SAFE,
+  clampElementToZoomSafe,
+  computeAutoFitBadge,
+  getCenteredCaptionContainerStyle,
+  getCenteredThumbnailCardRect,
+  getZoomSafeBounds,
+} from "../explainer25d/puppets/verticalLayoutSpec";
 
 const resolveRepoRoot = (): string => {
   const candidates = [path.resolve(process.cwd(), ".."), process.cwd()];
@@ -126,7 +135,18 @@ test("Pure-code SVG isolation, useId(), <SecretWarsLongThumbA /> usage & Root.ts
 
   const compSrc = fs.readFileSync(path.join(repoRoot, compPath), "utf8");
   assert.ok(compSrc.includes("data-fade-in-frames={0}"), "Must declare fadeInFrames === 0");
-  assert.ok(compSrc.includes("right: 170"), "Caption bar must enforce right-rail x <= 910 clearance");
+  assert.ok(
+    compSrc.includes("getCenteredCaptionContainerStyle()"),
+    "Caption bar must use getCenteredCaptionContainerStyle() for symmetric [170..910] dead-center x=540"
+  );
+  assert.ok(
+    scenesSrc.includes("verticalLayoutSpec"),
+    "SecretWarsThanosScenes.tsx must import verticalLayoutSpec"
+  );
+  assert.ok(
+    scenesSrc.includes("computeAutoFitBadge"),
+    "SecretWarsThanosScenes.tsx must use computeAutoFitBadge for stamp/pill sizing"
+  );
   assert.ok(DEFAULT_THANOS_CAPTIONS.every((c) => (c.y ?? 1358) >= 1320 && (c.y ?? 1358) <= 1410));
 
   const rootSrc = fs.readFileSync(path.join(repoRoot, "remotion-engine/src/Root.tsx"), "utf8");
@@ -135,9 +155,20 @@ test("Pure-code SVG isolation, useId(), <SecretWarsLongThumbA /> usage & Root.ts
     "SecretWarsLongThumbA",
     "SecretWarsBurgerVerticalShort",
     "SecretWarsThanosVerticalShort",
+    "SecretWarsThanosCoverVertical",
   ]) {
     assert.ok(rootSrc.includes(`id="${id}"`), `Root.tsx missing id="${id}"`);
   }
+
+  const thumbPath = "remotion-engine/src/explainer25d/puppets/SecretWarsThanosThumb.tsx";
+  const thumbSrc = stripComments(fs.readFileSync(path.join(repoRoot, thumbPath), "utf8"));
+  assert.equal(/<Img\b|OffthreadVideo/.test(thumbSrc), false, "Cover must not use <Img>/OffthreadVideo");
+  assert.equal(/Math\.random\s*\(|@keyframes|backdropFilter/.test(thumbSrc), false, "Cover must stay pure deterministic SVG");
+  assert.equal(/SABLE EXPLAINS/i.test(thumbSrc), false, "Cover must have ZERO watermark");
+  assert.equal(/PG-13/i.test(thumbSrc), false, "Cover must have zero PG-13 joke text");
+  assert.ok(thumbSrc.includes("useId()"), "Cover must scope SVG defs with useId()");
+  assert.ok(thumbSrc.includes("ThanosFullSkeletonProp"), "Cover must feature ThanosFullSkeletonProp");
+  assert.ok(thumbSrc.includes("ThanosAshArmorCollapseProp"), "Cover must feature ThanosAshArmorCollapseProp");
 });
 
 test("Synced secret_wars_thanos_props.json passes schema, Beat 8 <= 3.8s, 100% word parity & SFX checks", () => {
@@ -228,4 +259,47 @@ test("Synced secret_wars_thanos_props.json passes schema, Beat 8 <= 3.8s, 100% w
     }
   }
   assert.deepEqual(capNorms, wNorms, "100% spoken-word caption parity failed against Whisper words");
+});
+
+test("verticalLayoutSpec enforces symmetric [170..910] dead-center, zoom-clamping & auto-fit badges", () => {
+  assert.equal(VERTICAL_CANVAS.width, 1080);
+  assert.equal(VERTICAL_CANVAS.height, 1920);
+  assert.equal(VERTICAL_CANVAS.centerX, 540);
+  assert.equal(VERTICAL_SAFE.minX, 170);
+  assert.equal(VERTICAL_SAFE.maxX, 910);
+  assert.equal(VERTICAL_SAFE.contentWidth, 740);
+  assert.equal(VERTICAL_SAFE.minX + VERTICAL_SAFE.contentWidth * 0.5, 540);
+  assert.equal(VERTICAL_SAFE.stageBand.horizonY, 1380);
+  assert.equal(VERTICAL_SAFE.captionBand.topY, 1320);
+  assert.equal(VERTICAL_SAFE.captionBand.bottomY, 1410);
+
+  const capStyle = getCenteredCaptionContainerStyle();
+  assert.equal(capStyle.left, 170);
+  assert.equal(capStyle.width, 740);
+  assert.equal(capStyle.top, 1320);
+  assert.equal(capStyle.height, 90);
+
+  const cardRect = getCenteredThumbnailCardRect();
+  assert.equal(cardRect.centerX, 540);
+  assert.equal(cardRect.left, 170);
+  assert.equal(cardRect.right, 910);
+  assert.equal(cardRect.width, 740);
+  assert.equal(cardRect.height, 416);
+
+  const zBounds = getZoomSafeBounds(1.24);
+  assert.ok(zBounds.minX >= 170 && zBounds.maxX <= 910);
+  assert.ok(zBounds.minY >= VERTICAL_SAFE.topHudEndY && zBounds.maxY <= VERTICAL_SAFE.captionBand.topY);
+
+  const clampedLeft = clampElementToZoomSafe(80, 440, 270, 145, 1.12);
+  assert.ok(clampedLeft.x - 135 >= 170, `Clamped left edge ${clampedLeft.x - 135} breached x>=170`);
+  const clampedRight = clampElementToZoomSafe(980, 440, 270, 145, 1.12);
+  assert.ok(clampedRight.x + 135 <= 910, `Clamped right edge ${clampedRight.x + 135} breached x<=910`);
+
+  const monoBadge = computeAutoFitBadge("NO MONOLOGUE");
+  assert.ok(monoBadge.width <= 720 && monoBadge.fontSize >= 28);
+  assert.ok("NO MONOLOGUE".length * monoBadge.fontSize * 0.68 + 88 <= monoBadge.width + 2);
+
+  const rehookBadge = computeAutoFitBadge("HOW DO YOU\nBEAT GOD?");
+  assert.ok(rehookBadge.width <= 720 && rehookBadge.fontSize >= 28);
+  assert.ok("HOW DO YOU".length * rehookBadge.fontSize * 0.68 + 88 <= rehookBadge.width + 2);
 });
