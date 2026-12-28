@@ -34,6 +34,8 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, quote, unquote, urlparse
 
+from pipeline.brand_config import get_env_setting
+
 ROOT = Path(__file__).resolve().parent
 CONFIG_FILE = ROOT / "pipeline_config.json"
 REMOTION_DIR = ROOT / "remotion-engine"
@@ -925,8 +927,8 @@ def _collect_bgm_previews() -> list[dict[str, Any]]:
 
 
 def _collect_environment() -> dict[str, Any]:
-    index_tts_raw = os.environ.get("INDEX_TTS_DIR") or os.environ.get("INDEXTTS_DIR") or ""
-    viral_radar_raw = os.environ.get("VIRAL_RADAR_DIR") or ""
+    index_tts_raw = get_env_setting("INDEX_TTS_DIR") or get_env_setting("INDEXTTS_DIR")
+    viral_radar_raw = get_env_setting("VIRAL_RADAR_DIR")
     index_tts_dir = Path(index_tts_raw) if index_tts_raw.strip() else None
     viral_radar_dir = Path(viral_radar_raw) if viral_radar_raw.strip() else None
     node_bin = shutil.which("node")

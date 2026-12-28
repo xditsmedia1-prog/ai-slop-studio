@@ -31,13 +31,13 @@ import sys
 import tempfile
 from pathlib import Path
 
-from pipeline.brand_config import get_brand_watermark
 from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from pipeline.brand_config import get_brand_watermark, get_env_setting  # noqa: E402
 from pipeline import sync_short_core as core
 
 AUDIO_DIR = ROOT / "remotion-engine" / "public" / "audio" / "secret_wars_long_2026"
@@ -51,11 +51,11 @@ OUT_SRT_PATH = OUT_DIR / "secret_wars_long_en.srt"
 OUT_CHAPTERS_PATH = OUT_DIR / "youtube_chapters.txt"
 OUT_AUDIT_PATH = OUT_DIR / "audio_sync_report.json"
 
-_vr_dir = os.environ.get("VIRAL_RADAR_DIR", "").strip()
-CHAPTERS_CLI = (
+_vr_dir = get_env_setting("VIRAL_RADAR_DIR")
+CHAPTERS_CLI: Path | None = (
     Path(_vr_dir) / "repos" / "youtube-agent-skill" / "skills" / "yt-chapters" / "chapters.py"
     if _vr_dir
-    else Path("")
+    else None
 )
 
 FPS = 30
@@ -648,7 +648,7 @@ def main() -> None:
             ss = sec % 60
             chapter_lines.append(f"{mm}:{ss:02d} {a['title']}")
         raw_chapters_cli = ""
-        if CHAPTERS_CLI.exists():
+        if CHAPTERS_CLI is not None and CHAPTERS_CLI.is_file():
             proc = subprocess.run(
                 [sys.executable, str(CHAPTERS_CLI), str(OUT_SRT_PATH), "--target", "10"],
                 capture_output=True, text=True, encoding="utf-8", errors="replace", check=False,

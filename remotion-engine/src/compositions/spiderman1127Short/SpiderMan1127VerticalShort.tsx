@@ -1276,7 +1276,7 @@ export const SpiderMan1127VerticalShort: React.FC<SpiderMan1127VerticalShortProp
             headline={props.ctaHeadline}
             subtitle={props.ctaSubtitle}
             accentColor={props.ctaAccentColor}
-            channelLabel={DEFAULT_WATERMARK}
+            channelLabel={props.watermarkText}
           />
         </Sequence>
       )}

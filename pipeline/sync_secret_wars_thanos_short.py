@@ -23,7 +23,6 @@ import sys
 import tempfile
 from pathlib import Path
 
-from pipeline.brand_config import get_brand_watermark
 from typing import Any
 
 import numpy as np
@@ -32,6 +31,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from pipeline.brand_config import get_brand_watermark  # noqa: E402
 from pipeline import sync_short_core as core
 
 AUDIO_DIR = ROOT / "remotion-engine" / "public" / "audio" / "secret_wars_thanos_short"

@@ -15,16 +15,24 @@ import json
 import os
 import re
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 from typing import Any
 
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from pipeline.brand_config import get_env_setting  # noqa: E402
+
+
 def get_indextts_dir() -> Path:
-    """Resolve the IndexTTS-2.5 directory from INDEXTTS_DIR / INDEX_TTS_DIR or repo ``tools/index-tts``."""
-    raw = os.environ.get("INDEXTTS_DIR") or os.environ.get("INDEX_TTS_DIR")
+    """Resolve the IndexTTS-2.5 directory from INDEXTTS_DIR / INDEX_TTS_DIR (env or .env) or repo ``tools/index-tts``."""
+    raw = get_env_setting("INDEXTTS_DIR") or get_env_setting("INDEX_TTS_DIR")
     if raw:
         return Path(raw)
-    return Path(__file__).resolve().parent.parent / "tools" / "index-tts"
+    return ROOT / "tools" / "index-tts"
 
 
 INDEXTTS_DIR = get_indextts_dir()

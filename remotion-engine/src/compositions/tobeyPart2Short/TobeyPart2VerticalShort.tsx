@@ -1275,7 +1275,7 @@ export const TobeyPart2VerticalShort: React.FC<TobeyPart2VerticalShortProps> = (
             headline={props.ctaHeadline}
             subtitle={props.ctaSubtitle}
             accentColor={props.ctaAccentColor}
-            channelLabel={DEFAULT_WATERMARK}
+            channelLabel={props.watermarkText}
           />
         </Sequence>
       )}

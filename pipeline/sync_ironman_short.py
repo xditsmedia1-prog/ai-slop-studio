@@ -14,7 +14,6 @@ import tempfile
 import wave
 from pathlib import Path
 
-from pipeline.brand_config import get_brand_watermark
 from typing import Any
 
 import numpy as np
@@ -23,6 +22,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from pipeline.brand_config import get_brand_watermark  # noqa: E402
 from pipeline import audio_master  # noqa: E402
 
 IRONMAN_AUDIO_DIR = ROOT / "remotion-engine" / "public" / "audio" / "doomsday_short_2"
