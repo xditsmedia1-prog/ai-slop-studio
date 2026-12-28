@@ -174,15 +174,39 @@ def _validate_safe_rel_path(val: Any, field: str) -> str:
 
 def validate_pipeline_config(data: Any) -> dict[str, Any]:
     """Validate incoming pipeline_config.json payload against strict studio schema."""
-    root = _require_exact_keys(
-        data,
-        {"name", "project", "talkingHead", "visualSystem", "motionAndArt", "captions", "audio", "qualityGate"},
-        "config",
-    )
+    if not isinstance(data, dict):
+        raise ConfigValidationError("'config' must be an object")
+    required_keys = {"name", "project", "talkingHead", "visualSystem", "motionAndArt", "captions", "audio", "qualityGate"}
+    optional_keys = {"brand"}
+    actual = set(data.keys())
+    missing = sorted(required_keys - actual)
+    extra = sorted(actual - required_keys - optional_keys)
+    if missing:
+        raise ConfigValidationError(f"'config' is missing required field(s): {', '.join(missing)}")
+    if extra:
+        raise ConfigValidationError(f"'config' contains unknown field(s): {', '.join(extra)}")
+    root = data
 
     name = root["name"]
     if not isinstance(name, str) or not name.strip() or len(name) > 120:
         raise ConfigValidationError("'name' must be a non-empty string up to 120 characters")
+
+    brand_validated: dict[str, str] | None = None
+    if "brand" in root:
+        brand_obj = _require_exact_keys(root["brand"], {"watermark"}, "brand")
+        wm = brand_obj["watermark"]
+        if (
+            not isinstance(wm, str)
+            or not wm.strip()
+            or len(wm.strip()) > 80
+            or "\x00" in wm
+            or "\n" in wm
+            or "\r" in wm
+        ):
+            raise ConfigValidationError(
+                "'brand.watermark' must be a single-line non-empty string up to 80 characters"
+            )
+        brand_validated = {"watermark": wm.strip()}
 
     proj = _require_exact_keys(root["project"], {"aspect", "width", "height", "fps"}, "project")
     aspect = _require_enum(proj, "aspect", "project", VALID_ASPECTS)
@@ -315,21 +339,26 @@ def validate_pipeline_config(data: Any) -> dict[str, Any]:
         "maxSlopBluePurpleShare": _require_num_range(qg, "maxSlopBluePurpleShare", "qualityGate", 0.0, 1.0),
     }
 
-    return {
-        "name": name.strip(),
-        "project": {
-            "aspect": aspect,
-            "width": width,
-            "height": height,
-            "fps": fps,
-        },
-        "talkingHead": th_validated,
-        "visualSystem": vs_validated,
-        "motionAndArt": ma_validated,
-        "captions": cap_validated,
-        "audio": aud_validated,
-        "qualityGate": qg_validated,
-    }
+    result: dict[str, Any] = {"name": name.strip()}
+    if brand_validated is not None:
+        result["brand"] = brand_validated
+    result.update(
+        {
+            "project": {
+                "aspect": aspect,
+                "width": width,
+                "height": height,
+                "fps": fps,
+            },
+            "talkingHead": th_validated,
+            "visualSystem": vs_validated,
+            "motionAndArt": ma_validated,
+            "captions": cap_validated,
+            "audio": aud_validated,
+            "qualityGate": qg_validated,
+        }
+    )
+    return result
 
 
 def _atomic_write_json(path: Path, payload: Any) -> None:
@@ -896,8 +925,10 @@ def _collect_bgm_previews() -> list[dict[str, Any]]:
 
 
 def _collect_environment() -> dict[str, Any]:
-    index_tts_dir = Path(os.environ.get("INDEX_TTS_DIR", r"D:\tools\index-tts"))
-    viral_radar_dir = Path(os.environ.get("VIRAL_RADAR_DIR", r"H:\viral radar"))
+    index_tts_raw = os.environ.get("INDEX_TTS_DIR") or os.environ.get("INDEXTTS_DIR") or ""
+    viral_radar_raw = os.environ.get("VIRAL_RADAR_DIR") or ""
+    index_tts_dir = Path(index_tts_raw) if index_tts_raw.strip() else None
+    viral_radar_dir = Path(viral_radar_raw) if viral_radar_raw.strip() else None
     node_bin = shutil.which("node")
     ffmpeg_bin = shutil.which("ffmpeg")
     ffprobe_bin = shutil.which("ffprobe")
@@ -908,10 +939,10 @@ def _collect_environment() -> dict[str, Any]:
         "ffmpegFound": ffmpeg_bin is not None and ffprobe_bin is not None,
         "remotionNodeModules": (REMOTION_DIR / "node_modules").exists(),
         "anidoodleBgmReady": (REMOTION_DIR / "render_anidoodle_bgm.mjs").exists(),
-        "indexTtsAvailable": index_tts_dir.exists(),
-        "indexTtsPath": str(index_tts_dir),
-        "viralRadarAvailable": viral_radar_dir.exists(),
-        "viralRadarPath": str(viral_radar_dir),
+        "indexTtsAvailable": bool(index_tts_dir and index_tts_dir.exists()),
+        "indexTtsPath": str(index_tts_dir) if index_tts_dir else "",
+        "viralRadarAvailable": bool(viral_radar_dir and viral_radar_dir.exists()),
+        "viralRadarPath": str(viral_radar_dir) if viral_radar_dir else "",
     }
 
 

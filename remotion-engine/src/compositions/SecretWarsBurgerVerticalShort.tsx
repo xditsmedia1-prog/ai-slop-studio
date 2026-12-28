@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { DEFAULT_WATERMARK } from "../theme/brandConfig";
 import {
   AbsoluteFill,
   Audio,
@@ -108,7 +109,7 @@ export const secretWarsBurgerShortSchema = z.object({
   bgmSrc: z.string().optional(),
   bgmVolume: z.number().min(0).max(0.5).default(0).optional(),
   includeEndCard: z.boolean().default(false),
-  watermarkText: z.string().default("SABLE EXPLAINS"),
+  watermarkText: z.string().default(DEFAULT_WATERMARK),
   scenes: z.array(burgerSceneWindowSchema).default(
     DEFAULT_BURGER_SCENES.map((s) => ({ ...s }))
   ),
@@ -161,7 +162,7 @@ export const SECRET_WARS_BURGER_DEFAULT_PROPS: SecretWarsBurgerShortProps = {
   bgmEnabled: false,
   bgmVolume: 0,
   includeEndCard: false,
-  watermarkText: "SABLE EXPLAINS",
+  watermarkText: DEFAULT_WATERMARK,
   scenes: DEFAULT_BURGER_SCENES.map((s) => ({ ...s })),
   sfxCues: [],
   captions: DEFAULT_BURGER_CAPTIONS.map((c) => ({ ...c, words: [...c.words] })),

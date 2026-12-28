@@ -388,7 +388,6 @@ export function buildCompositionCommands(compId: string, projectSlug: string) {
   const frameNum = compId === "SecretWarsPart2Thumb" ? 0 : 45;
   const stillCmd = `Push-Location remotion-engine; npx.cmd remotion still src/index.ts ${compId} "..\\output\\${safeSlug}\\qa\\still_f${frameNum}.png" --frame=${frameNum}${propsFlag}; Pop-Location`;
   const renderCmd =
-    `$env:TEMP = "D:\\remotion-tmp"; $env:TMP = "D:\\remotion-tmp"; New-Item -ItemType Directory -Force -Path $env:TEMP | Out-Null; ` +
     `Push-Location remotion-engine; npx.cmd remotion render src/index.ts ${compId} "..\\output\\${safeSlug}\\${safeSlug}_master.mp4"${propsFlag} --codec=h264 --concurrency=4; Pop-Location`;
   return { previewCmd, stillCmd, renderCmd };
 }

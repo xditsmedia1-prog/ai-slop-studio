@@ -10,7 +10,7 @@ Use this custom skill whenever creating a talking-head video, B-roll graphic ove
 
 > **Reference Video Style Analysis:** If the user provides a reference video or link to analyze/replicate, follow [copy-video-style/SKILL.md](copy-video-style/SKILL.md) (powered by `pipeline/copy_style.mjs` + Remotion only) to extract a `style-card.md` and emit a Remotion `pipeline_config.json`.
 >
-> **Storytelling, Hooks & ElevenLabs Scripts:** When writing YouTube storytelling scripts or future Instagram Reels, follow [story-script-director/SKILL.md](story-script-director/SKILL.md) (bridging `H:\viral radar` hooks/humanizer + `pipeline/prep_voiceover.py`).
+> **Storytelling, Hooks & ElevenLabs Scripts:** When writing YouTube storytelling scripts or future Instagram Reels, follow [story-script-director/SKILL.md](story-script-director/SKILL.md) (bridging `$VIRAL_RADAR_DIR` hooks/humanizer + `pipeline/prep_voiceover.py`).
 >
 > **Narrative & Curiosity Styles (100% Local Zero-API):**
 > - **3D Cartoon Documentary (Long-Form 16:9):** [cartoon-3d-documentary/SKILL.md](cartoon-3d-documentary/SKILL.md) (`VaderCartoonShort`, 14-expression face rig, procedural textures, chunked renderer)

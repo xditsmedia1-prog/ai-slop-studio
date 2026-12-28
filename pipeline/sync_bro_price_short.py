@@ -22,6 +22,8 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+
+from pipeline.brand_config import get_brand_watermark
 from typing import Any
 
 import numpy as np
@@ -844,7 +846,7 @@ def main() -> None:
         "bgmVolume": BGM_VOLUME,
         "silenceDrops": silence_drops,
         "sfxCues": [{k: v for k, v in c.items() if k != "jcut"} for c in sfx_cues],
-        "watermark": "SABLE EXPLAINS",
+        "watermark": get_brand_watermark(),
         "includeEndCard": False,
         "scenes": scenes_out,
         "beatFrames": beat_frames,

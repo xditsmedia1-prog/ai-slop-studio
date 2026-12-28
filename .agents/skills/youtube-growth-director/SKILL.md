@@ -1,6 +1,6 @@
 ---
 name: youtube-growth-director
-description: Full-stack YouTube growth, channel audit, outlier competitor research, title+thumbnail pairing lint, 2025/2026 YPP & AI-disclosure compliance, and competitor-driven hybrid thumbnail creation (Nano Banana base art + crisp text composite) for anti-slop-studio. Powered by H:\viral radar\repos\youtube-agent-skill and H:\viral radar\repos\claude-youtube with zero bloat inside Remotion video tracks.
+description: Full-stack YouTube growth, channel audit, outlier competitor research, title+thumbnail pairing lint, 2025/2026 YPP & AI-disclosure compliance, and competitor-driven hybrid thumbnail creation (Nano Banana base art + crisp text composite) for anti-slop-studio. Powered by $VIRAL_RADAR_DIR/repos\youtube-agent-skill and $VIRAL_RADAR_DIR/repos\claude-youtube with zero bloat inside Remotion video tracks.
 version: 1.0.0
 ---
 
@@ -12,45 +12,45 @@ Use this skill whenever the user wants to **grow views/subscribers, reach or kee
 
 ---
 
-## 1. Installed Reference Toolkits (`H:\viral radar\repos\`)
+## 1. Installed Reference Toolkits (`$VIRAL_RADAR_DIR/repos\`)
 
 Both repos are locally cloned and audited (MIT / clean Python 3, zero paid API required for core workflows):
 
 | Repo | Path | Key Tools & Playbooks |
 | :--- | :--- | :--- |
-| **`youtube-agent-skill`** *(Jakeschincariol, ~11.1k★)* | `H:\viral radar\repos\youtube-agent-skill\` | 6 zero-dependency Python tools + 11 workflow guides (`yt-audit`, `yt-viral`, `yt-package`, `yt-script`, `yt-retention`, `yt-edit`, `yt-chapters`, `yt-seo`, `yt-shorts`, `yt-comment`, `yt-plan`) |
-| **`claude-youtube`** *(AgriciDaniel, ~1.2k★)* | `H:\viral radar\repos\claude-youtube\` | `monetize.md`, `competitor.md`, `thumbnail.md` (3-variant A/B briefs), `references/*.md` (algorithm, CTR, SEO, Shorts, monetization guides), optional YouTube Data API v3 scripts (`execution/*.py`) |
-| **`last30days-skill` & `instagram-agent-skill`** *(pre-existing)* | `H:\viral radar\repos\` | Cross-platform outlier topic radar (`last30days.py`) and short-form hook scoring |
+| **`youtube-agent-skill`** *(Jakeschincariol, ~11.1k★)* | `$VIRAL_RADAR_DIR/repos\youtube-agent-skill\` | 6 zero-dependency Python tools + 11 workflow guides (`yt-audit`, `yt-viral`, `yt-package`, `yt-script`, `yt-retention`, `yt-edit`, `yt-chapters`, `yt-seo`, `yt-shorts`, `yt-comment`, `yt-plan`) |
+| **`claude-youtube`** *(AgriciDaniel, ~1.2k★)* | `$VIRAL_RADAR_DIR/repos\claude-youtube\` | `monetize.md`, `competitor.md`, `thumbnail.md` (3-variant A/B briefs), `references/*.md` (algorithm, CTR, SEO, Shorts, monetization guides), optional YouTube Data API v3 scripts (`execution/*.py`) |
+| **`last30days-skill` & `instagram-agent-skill`** *(pre-existing)* | `$VIRAL_RADAR_DIR/repos\` | Cross-platform outlier topic radar (`last30days.py`) and short-form hook scoring |
 
 ### Verified Zero-Dependency CLI Tools (`youtube-agent-skill`)
 Run with `py -3.14` (no API keys, no pip installs):
 
 ```powershell
 # 1. Title + Thumbnail pairing linter (checks truncation at 40/60 chars, vagueness, duplication)
-py -3.14 "H:\viral radar\repos\youtube-agent-skill\skills\yt-package\title.py" --title "<TITLE>" --thumb "<THUMB TEXT>"
+py -3.14 "$VIRAL_RADAR_DIR/repos\youtube-agent-skill\skills\yt-package\title.py" --title "<TITLE>" --thumb "<THUMB TEXT>"
 
 # 2. Outlier finder (ranks videos by multiple of EACH channel's own median views, not raw size)
-py -3.14 "H:\viral radar\repos\youtube-agent-skill\skills\yt-viral\swipe.py" collected.json --min 2.0
+py -3.14 "$VIRAL_RADAR_DIR/repos\youtube-agent-skill\skills\yt-viral\swipe.py" collected.json --min 2.0
 
 # 3. 5-property hook scorer (21 proven hook formulas in hooks.json)
-py -3.14 "H:\viral radar\repos\youtube-agent-skill\skills\yt-script\hookscore.py" --hook "<OPENING LINE>"
+py -3.14 "$VIRAL_RADAR_DIR/repos\youtube-agent-skill\skills\yt-script\hookscore.py" --hook "<OPENING LINE>"
 
 # 4. Audience retention CSV reader (hook leak, cliffs, slide, exact timestamps)
-py -3.14 "H:\viral radar\repos\youtube-agent-skill\skills\yt-retention\retention.py" retention.csv
+py -3.14 "$VIRAL_RADAR_DIR/repos\youtube-agent-skill\skills\yt-retention\retention.py" retention.csv
 
 # 5. Transcript -> Edit Decision List (dead air, retakes, filler cues)
-py -3.14 "H:\viral radar\repos\youtube-agent-skill\skills\yt-edit\deadair.py" transcript.srt
+py -3.14 "$VIRAL_RADAR_DIR/repos\youtube-agent-skill\skills\yt-edit\deadair.py" transcript.srt
 
 # 6. Transcript -> YouTube-validated chapters
-py -3.14 "H:\viral radar\repos\youtube-agent-skill\skills\yt-chapters\chapters.py" transcript.srt
+py -3.14 "$VIRAL_RADAR_DIR/repos\youtube-agent-skill\skills\yt-chapters\chapters.py" transcript.srt
 ```
 
 For optional **live YouTube Data API** competitor searches (when the user configures credentials):
-- `H:\viral radar\repos\claude-youtube\skills\claude-youtube\execution\search_competitor_videos.py`
-- `H:\viral radar\repos\claude-youtube\skills\claude-youtube\execution\fetch_channel_data.py` *(lower quota ~16 units vs 100 for `search.list`)*
-- `H:\viral radar\repos\claude-youtube\skills\claude-youtube\execution\fetch_transcript.py`
+- `$VIRAL_RADAR_DIR/repos\claude-youtube\skills\claude-youtube\execution\search_competitor_videos.py`
+- `$VIRAL_RADAR_DIR/repos\claude-youtube\skills\claude-youtube\execution\fetch_channel_data.py` *(lower quota ~16 units vs 100 for `search.list`)*
+- `$VIRAL_RADAR_DIR/repos\claude-youtube\skills\claude-youtube\execution\fetch_transcript.py`
 
-> **Voice Config:** Maintain a `voice.md` from `H:\viral radar\repos\youtube-agent-skill\templates\voice.md` so scripts, titles, and comment replies stay distinctly human.
+> **Voice Config:** Maintain a `voice.md` from `$VIRAL_RADAR_DIR/repos\youtube-agent-skill\templates\voice.md` so scripts, titles, and comment replies stay distinctly human.
 
 ---
 
@@ -105,10 +105,10 @@ Run this gate **before every upload** (especially for faceless or AI-assisted ch
 
 ## 4. Standard Playbooks (Invoke Directly)
 
-1. **Channel Audit (1 Fix Priority):** Follow `H:\viral radar\repos\youtube-agent-skill\skills\yt-audit\SKILL.md` + `H:\viral radar\repos\claude-youtube\skills\claude-youtube\sub-skills\audit.md` — diagnose packaging, hooks, consistency, and retention, ending with **ONE highest-leverage fix** for the next upload.
+1. **Channel Audit (1 Fix Priority):** Follow `$VIRAL_RADAR_DIR/repos\youtube-agent-skill\skills\yt-audit\SKILL.md` + `$VIRAL_RADAR_DIR/repos\claude-youtube\skills\claude-youtube\sub-skills\audit.md` — diagnose packaging, hooks, consistency, and retention, ending with **ONE highest-leverage fix** for the next upload.
 2. **Niche & Competitor Outlier Research:** Run `last30days.py` (topic demand) → collect competitor videos → run `swipe.py --min 2.0` → deconstruct top outlier titles + thumbnails → write 3 differentiated ideas (`ideate.md`).
 3. **Retention Diagnosis:** Drop a Studio retention CSV into `retention.py` → fix hook leaks (`0–30s`) and cliff timestamps before next script.
-4. **Monetization Roadmap (YPP + Beyond AdSense):** Read `H:\viral radar\repos\claude-youtube\skills\claude-youtube\sub-skills\monetize.md` and `references\monetization-guide.md`.
+4. **Monetization Roadmap (YPP + Beyond AdSense):** Read `$VIRAL_RADAR_DIR/repos\claude-youtube\skills\claude-youtube\sub-skills\monetize.md` and `references\monetization-guide.md`.
 5. **Shorts ↔ Long-Form Funnel:** Combine `yt-shorts/SKILL.md` with `lore-packaging-and-qa` funnel rules (standalone `0.3–0.5s` cut vs explicit `5s` `LoreEndCardCTA`).
 
 > **Canonical Mirror:** Keep `.agents/skills/youtube-growth-director/SKILL.md` and `skill/youtube-growth-director/SKILL.md` identical with byte-for-byte SHA-256 parity.

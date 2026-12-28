@@ -1,7 +1,7 @@
 """Local Unlimited Emotional TTS & Voice Cloning Driver (IndexTTS-2.5).
 
 Parses tagged voiceover scripts (e.g. script/vader_case_study_voiceover_v4.txt)
-and invokes the isolated IndexTTS-2.5 environment at D:\\tools\\index-tts with
+and invokes an optional isolated IndexTTS-2.5 environment (set ``INDEXTTS_DIR`` / ``INDEX_TTS_DIR``) with
 per-line 8D emo_vector + duration_factor + clean silence pauses—no ElevenLabs credits.
 
 Usage:
@@ -20,9 +20,11 @@ from pathlib import Path
 from typing import Any
 
 def get_indextts_dir() -> Path:
-    """Resolve the IndexTTS-2.5 directory from INDEXTTS_DIR or INDEX_TTS_DIR."""
-    raw = os.environ.get("INDEXTTS_DIR") or os.environ.get("INDEX_TTS_DIR") or r"D:\tools\index-tts"
-    return Path(raw)
+    """Resolve the IndexTTS-2.5 directory from INDEXTTS_DIR / INDEX_TTS_DIR or repo ``tools/index-tts``."""
+    raw = os.environ.get("INDEXTTS_DIR") or os.environ.get("INDEX_TTS_DIR")
+    if raw:
+        return Path(raw)
+    return Path(__file__).resolve().parent.parent / "tools" / "index-tts"
 
 
 INDEXTTS_DIR = get_indextts_dir()

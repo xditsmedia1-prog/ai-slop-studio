@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { DEFAULT_WATERMARK } from "../theme/brandConfig";
 import {
   AbsoluteFill,
   Audio,
@@ -219,7 +220,7 @@ export const DOOMSDAY_SECRETS_VERTICAL_DEFAULT_PROPS: DoomsdaySecretsVerticalSho
   fps: 30,
   includeEndCard: false,
   chapterBadge: "AVENGERS: DOOMSDAY",
-  watermark: { text: "SABLE EXPLAINS", opacity: 0.34, y: 148 },
+  watermark: { text: DEFAULT_WATERMARK, opacity: 0.34, y: 148 },
   audioSrc: "audio/doomsday_short/doomsday_vo_master.wav",
   bgmSrc: "audio/doomsday_short/doomsday_bgm.wav",
   bgmVolume: 0.16,

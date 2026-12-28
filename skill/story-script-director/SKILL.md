@@ -2,7 +2,7 @@
 name: story-script-director
 description: >-
   Dual-mode Storytelling, Viral Hooks & ElevenLabs Script Skill for anti-slop-studio.
-  Blends H:\viral radar (last30days gap finder, ig-reel 26 hooks + hookscore.py + beats.py,
+  Blends $VIRAL_RADAR_DIR (last30days gap finder, ig-reel 26 hooks + hookscore.py + beats.py,
   ig-human slop stripper) with long-form YouTube emotional storytelling, retention re-hooks,
   visual/stickman/B-roll cue tagging, and clean ElevenLabs web-app voiceover preparation.
 version: 1.0.0
@@ -14,15 +14,15 @@ Use this skill whenever writing a script for a **YouTube animated/documentary vi
 
 ---
 
-## Step 0: Find Underserved Viral Topics (`H:\viral radar`)
+## Step 0: Find Underserved Viral Topics (`$VIRAL_RADAR_DIR`)
 
 Before guessing a topic, find high-demand, low-supply angles with `last30days`:
 
 ```powershell
-& "H:\viral radar\.venv\Scripts\python.exe" "H:\viral radar\repos\last30days-skill\skills\last30days\scripts\last30days.py" "<niche or question>"
+& "$VIRAL_RADAR_DIR\.venv\Scripts\python.exe" "$VIRAL_RADAR_DIR/repos\last30days-skill\skills\last30days\scripts\last30days.py" "<niche or question>"
 ```
 
-For Instagram outlier tracking & weekly planning later, use `H:\viral radar\repos\instagram-agent-skill\skills\ig-viral\swipe.py` and `ig-plan\SKILL.md`.
+For Instagram outlier tracking & weekly planning later, use `$VIRAL_RADAR_DIR/repos\instagram-agent-skill\skills\ig-viral\swipe.py` and `ig-plan\SKILL.md`.
 
 ---
 
@@ -43,13 +43,13 @@ Built for **emotional depth, tension, and high retention**:
      `[SCENE: ...]`, `[STICKMAN: shocked / pointing / writing]`, `[BROLL: ...]`, `[3D: ...]`, `[TEXT: 3-WORD POP]`, `[SFX: whoosh / impact / tick]`, `[PAUSE 0.5s]`.
 
 ### Mode B — Instagram Reels / Shorts (`15–45s`, Future Growth)
-Follow `H:\viral radar\repos\instagram-agent-skill\skills\ig-reel\SKILL.md`:
-1. Pick 3 distinct hook formulas from `H:\viral radar\repos\instagram-agent-skill\skills\ig-reel\hooks.json` (26 formulas).
+Follow `$VIRAL_RADAR_DIR/repos\instagram-agent-skill\skills\ig-reel\SKILL.md`:
+1. Pick 3 distinct hook formulas from `$VIRAL_RADAR_DIR/repos\instagram-agent-skill\skills\ig-reel\hooks.json` (26 formulas).
 2. Write the **spoken hook** (`<=2s`) and **on-screen hook** (`<=6 words`, frame 1, safe zone) separately.
 3. Structure: `Hook (0-2s)` -> `Stake (2-7s)` -> `Body (1 idea/beat, frame change every beat)` -> `Payoff + Loop (echo a hook word)`.
 4. Verify beat timings with:
    ```powershell
-   & "H:\viral radar\.venv\Scripts\python.exe" "H:\viral radar\repos\instagram-agent-skill\skills\ig-reel\beats.py" "script\my_reel.txt" --target 30
+   & "$VIRAL_RADAR_DIR\.venv\Scripts\python.exe" "$VIRAL_RADAR_DIR/repos\instagram-agent-skill\skills\ig-reel\beats.py" "script\my_reel.txt" --target 30
    ```
 
 ---
@@ -64,7 +64,7 @@ py -3.14 pipeline/prep_voiceover.py --script "script/<slug>_draft.md"
 
 This automatically:
 1. Strips `[SCENE]` / `[BROLL]` / `[SFX]` tags and converts `[PAUSE Xs]` into natural `...` breath pauses.
-2. Runs `H:\viral radar`'s **`ig-human` (`humanize.py` + `detect.py`)** to remove AI slop words, em-dashes, and robotic phrasing.
+2. Runs `$VIRAL_RADAR_DIR`'s **`ig-human` (`humanize.py` + `detect.py`)** to remove AI slop words, em-dashes, and robotic phrasing.
 3. Scores the opening hook via **`hookscore.py`** (aim for `>= 50`).
 4. Writes:
    - `script/<slug>_voiceover.txt` → Paste directly into the **ElevenLabs web app** and download the `.mp3` into `assets/`.

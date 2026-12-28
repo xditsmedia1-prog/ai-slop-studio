@@ -1,4 +1,5 @@
 import React, { useEffect, useId, useState } from "react";
+import { DEFAULT_WATERMARK } from "../../theme/brandConfig";
 import {
   AbsoluteFill,
   Audio,
@@ -82,7 +83,7 @@ export const spiderMan1127VerticalShortSchema = z.object({
   audioSrc: z.string().default("audio/spiderman_1127_short/spiderman_1127_short_master_vo.wav"),
   bgmSrc: z.string().default("audio/spiderman_1127_short/bgm_dynamic_master.wav"),
   bgmVolume: z.number().min(0).max(1).default(0.46),
-  watermarkText: z.string().default("SABLE EXPLAINS"),
+  watermarkText: z.string().default(DEFAULT_WATERMARK),
   watermarkOpacity: z.number().min(0.1).max(0.8).default(0.36),
   ctaHeadline: z.string().default("WATCH THE FULL STORY"),
   ctaSubtitle: z.string().default("AVENGERS: DOOMSDAY EXPLAINED"),
@@ -99,7 +100,7 @@ export const SPIDERMAN_1127_DEFAULT_PROPS: SpiderMan1127VerticalShortProps = {
   audioSrc: "audio/spiderman_1127_short/spiderman_1127_short_master_vo.wav",
   bgmSrc: "audio/spiderman_1127_short/bgm_dynamic_master.wav",
   bgmVolume: 0.46,
-  watermarkText: "SABLE EXPLAINS",
+  watermarkText: DEFAULT_WATERMARK,
   watermarkOpacity: 0.36,
   ctaHeadline: "WATCH THE FULL STORY",
   ctaSubtitle: "AVENGERS: DOOMSDAY EXPLAINED",
@@ -1275,7 +1276,7 @@ export const SpiderMan1127VerticalShort: React.FC<SpiderMan1127VerticalShortProp
             headline={props.ctaHeadline}
             subtitle={props.ctaSubtitle}
             accentColor={props.ctaAccentColor}
-            channelLabel="SABLE EXPLAINS"
+            channelLabel={DEFAULT_WATERMARK}
           />
         </Sequence>
       )}

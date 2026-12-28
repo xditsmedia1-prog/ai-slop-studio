@@ -8,7 +8,7 @@ on:
 
 jobs:
   python-checks:
-    name: Python Compile & Unit Tests
+    name: Python Compile, Hygiene & Unit Tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -28,12 +28,16 @@ jobs:
         run: |
           python -m compileall -q studio_server.py pipeline tests/python
 
-      - name: Run Python unit tests
+      - name: Run Python unit tests (incl. privacy & SKILL.md mirror parity)
         run: |
           python -m unittest discover -s tests/python -v
 
+      - name: Doctor JSON smoke check
+        run: |
+          python -c "import json, pipeline.doctor as d; r = d.collect_report(); assert isinstance(r['ready'], bool); print('doctor ok:', r['brandWatermark'])"
+
   remotion-checks:
-    name: Remotion TypeScript Check & Unit Tests
+    name: Remotion TypeScript, Tests, Versions & UI Build
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -49,6 +53,9 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Verify Remotion / Zod version parity
+        run: npx remotion versions
 
       - name: TypeScript typecheck
         run: npm run typecheck

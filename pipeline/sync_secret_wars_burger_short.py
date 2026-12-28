@@ -23,6 +23,8 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+
+from pipeline.brand_config import get_brand_watermark
 from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -621,7 +623,7 @@ def main() -> None:
         "bgmEnabled": False,
         "bgmVolume": 0,
         "includeEndCard": False,
-        "watermarkText": "SABLE EXPLAINS",
+        "watermarkText": get_brand_watermark(),
         "scenes": scenes_out,
         "beatFrames": beat_frames,
         "sfxCues": sfx_cues,

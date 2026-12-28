@@ -1,4 +1,5 @@
 import React, { useId } from "react";
+import { DEFAULT_WATERMARK } from "../../theme/brandConfig";
 import { AbsoluteFill, interpolate, useCurrentFrame } from "remotion";
 import { z } from "zod";
 import {
@@ -38,7 +39,7 @@ export const puppetWatermarkSchema = z.object({
 export type PuppetWatermarkConfig = z.infer<typeof puppetWatermarkSchema>;
 
 export const DEFAULT_SABLE_WATERMARK: PuppetWatermarkConfig = {
-  text: "SABLE EXPLAINS",
+  text: DEFAULT_WATERMARK,
   opacity: 0.34,
   y: 50,
   align: "center",

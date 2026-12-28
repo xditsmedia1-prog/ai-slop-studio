@@ -13,6 +13,8 @@ import sys
 import tempfile
 import wave
 from pathlib import Path
+
+from pipeline.brand_config import get_brand_watermark
 from typing import Any
 
 import numpy as np
@@ -658,7 +660,7 @@ def main() -> None:
         "fps": FPS,
         "includeEndCard": False,
         "chapterBadge": "STARK SOLUTIONS",
-        "watermark": {"text": "SABLE EXPLAINS", "opacity": 0.34, "y": 148},
+        "watermark": {"text": get_brand_watermark(), "opacity": 0.34, "y": 148},
         "audioSrc": "audio/doomsday_short_2/ironman_vo_master.wav",
         "bgmSrc": "audio/doomsday_short_2/ironman_bgm.wav",
         "bgmVolume": 0.16,

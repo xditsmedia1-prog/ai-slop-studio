@@ -1,4 +1,5 @@
 import React, { useId } from "react";
+import { DEFAULT_WATERMARK } from "../../theme/brandConfig";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { AmbientWorldFX, type AmbientFXLayerId } from "./AmbientWorldFX";
 import {
@@ -84,7 +85,7 @@ export const NoirStage16x9: React.FC<NoirStage16x9Props> = ({
   snapPunchTriggerFrame,
   showGrain = true,
   grainOpacity = 0.045,
-  watermarkText = "SABLE EXPLAINS",
+  watermarkText = DEFAULT_WATERMARK,
   watermarkOpacity = 0.34,
   hideWatermark = false,
   fxLayers,

@@ -57,7 +57,7 @@ Any scene or rig violating even one rule fails QA immediately:
 - **Strictly Full-Screen Faceless:** Reuse the exact same v3 rigs, `NoirPlanetEarth`, `NoirMotionDirector`, and `AmbientWorldFX` composed vertically — never talking heads, never `50/50` splits, never blind 16:9 crops.
 - **Safe Zones & Lowered Horizon:** Keep hero faces, arms, props, and readouts inside **`x <= 910`** (clear of right-rail UI at `x > 940`). Lower horizons to **`72–76%` (`y = 1380..1460`)** over a dark bottom gradient scrim (`NoirCaptionScrim` starting at `y = 1200`).
 - **Captions:** Place at **`y = 1320..1410`** (clear of bottom 25% UI `y > 1440`), **2–4 words per chunk**, **`62px` heavy stroked uppercase white sans + 1 accent word**, **zero black caption boxes**, strip trailing commas/periods (preserve `?`), and preserve **100% of spoken words**.
-- **Watermark & Stamps:** Ghosted **`SABLE EXPLAINS`** text-only watermark centered at **`y = 96..220`** (`opacity: 0.36`, no box, hidden on outro). **ZERO corner stamps on Shorts.**
+- **Watermark & Stamps:** Ghosted **`YOUR CHANNEL` (`BRAND_WATERMARK`)** text-only watermark centered at **`y = 96..220`** (`opacity: 0.36`, no box, hidden on outro). **ZERO corner stamps on Shorts.**
 - **Ending Rule:** Default **`includeEndCard: false`** (cut **`0.3–0.5s` / `10–15f`** after the final punchline) for standalone Shorts. Enable `5.0s` `LoreEndCardCTA` **ONLY** when explicitly funneling into a published `16:9` essay.
 
 ## 7. Audio Pipeline Integration

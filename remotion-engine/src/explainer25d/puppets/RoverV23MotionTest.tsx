@@ -1,4 +1,5 @@
 import React, { useId } from "react";
+import { DEFAULT_WATERMARK } from "../../theme/brandConfig";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import {
   AnimatedTimelineStrip,
@@ -549,7 +550,7 @@ export const RoverV23MotionTest: React.FC = () => {
           zIndex: 42,
         }}
       >
-        SABLE EXPLAINS
+        {DEFAULT_WATERMARK}
       </div>
       <div
         style={{
