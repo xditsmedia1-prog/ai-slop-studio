@@ -41,3 +41,4 @@ remotion-tmp*/
 .venv-rea/
 _rea_audit/
 output/**/qa/rea/
+today_audit_report.txt
