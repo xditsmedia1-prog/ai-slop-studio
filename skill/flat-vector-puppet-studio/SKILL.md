@@ -247,10 +247,13 @@ The muted matte construction-paper Chessboard Reel (`output/doom_chess_spider_sh
 ## 6. Git Branch Hygiene & Main-Protection Law
 
 - **Branch Check First:** Before editing ANY file, run `git branch --show-current`.
-- **Never Edit `main` Directly:** NEVER edit video scenes, rigs, shared engine code, or experimental prototypes directly on `main`. Always branch off `main` (or the chosen `style/*` milestone) first.
+- **Never Edit `main` Directly:** NEVER edit video scenes, rigs, shared engine code, or experimental prototypes directly on `main`.
+- **Always Branch New Videos From `main`:** Run `git switch -c video/<slug> main` for EVERY new video (in ANY style) so it keeps the latest `verticalLayoutSpec.ts`, `audit_with_rea.py`, and branch guardrail intact. Specify the desired visual style in the task prompt.
+- **Historical Time-Capsules Only:** Older `style/*` branches (`style/comic-noir`, `style/track7-hybrid`, `style/flat-vector-chessboard`, `style/bold-2d-cartoon`) and `v-*` release tags are read-only snapshots for inspecting, copying old rigs from, or re-rendering past eras exactly as shipped.
+- **Auto-Setup & Save Rule (Every New Video):** Whenever setting up a new video, automatically create `video/<slug>` off `main`, scaffold `remotion-engine/public/audio/<slug_snake>/` and `output/<slug_snake>/qa/` (gitignored media/output drop zones), save a lightweight setup README/checkpoint on `video/<slug>` (`script/<slug_snake>/README.md` or similar), mirror any `SKILL.md` edits byte-for-byte with SHA-256 verification, and commit verified checkpoints cleanly onto that branch so nothing is ever lost.
 - **Branch Naming Convention:**
-  - `video/<slug>` — new Shorts or long-form episodes (e.g., `video/bro-price-short`)
-  - `style/<name>` — reusable visual style templates/baselines (e.g., `style/bold-2d-cartoon`, `style/flat-vector-chessboard`, `style/comic-noir`, `style/track7-hybrid`)
+  - `video/<slug>` — new Shorts or long-form episodes (e.g., `video/bro-price-short`, `video/sister-price-short`)
+  - `style/<name>` — historical visual style baselines (read-only time-capsules)
   - `engine/<slug>` — shared pipeline, layout, QA, or skill upgrades
   - `exp/<slug>` — risky experiments isolated from production
 - **Tag Shipped Videos:** After merging verified, rendered work into `main`, create a permanent read-only release tag (`git tag v-<slug>`) for instant rollback and reference.
