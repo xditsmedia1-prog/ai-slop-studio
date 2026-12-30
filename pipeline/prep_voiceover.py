@@ -23,9 +23,12 @@ from pipeline.brand_config import get_env_setting  # noqa: E402
 
 
 def get_skills_dir(cli_dir: str | Path | None = None) -> Path | None:
-    """Resolve optional external skills directory from CLI arg, env, or ``.env``."""
+    """Resolve optional external skills directory from CLI arg, process env, or ``.env``."""
     raw = (
         cli_dir
+        or os.environ.get("VIRAL_RADAR_DIR")
+        or os.environ.get("VIRAL_RADAR_SKILLS_DIR")
+        or os.environ.get("EXTERNAL_SKILLS_DIR")
         or get_env_setting("VIRAL_RADAR_DIR")
         or get_env_setting("VIRAL_RADAR_SKILLS_DIR")
         or get_env_setting("EXTERNAL_SKILLS_DIR")

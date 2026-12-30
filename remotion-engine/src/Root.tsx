@@ -213,6 +213,21 @@ import {
   broPriceShortSchema,
   calculateBroPriceMetadata,
 } from "./compositions/BroPriceVerticalShort";
+import {
+  ThreeStepsBehindPart1Short,
+  TSB_P1_DEFAULT_PROPS,
+  calculateTsbMetadata,
+} from "./compositions/ThreeStepsBehindPart1Short";
+import {
+  ThreeStepsBehindPart2Short,
+  TSB_P2_DEFAULT_PROPS,
+} from "./compositions/ThreeStepsBehindPart2Short";
+import {
+  TSB_FPS,
+  TSB_HEIGHT,
+  TSB_WIDTH,
+  threeStepsBehindPropsSchema,
+} from "./explainer25d/puppets/threeStepsBehind/tsbTypes";
 import React from "react";
 import { Composition } from "remotion";
 import { MasterTalkingHead } from "./compositions/MasterTalkingHead";
@@ -914,6 +929,28 @@ export const Root: React.FC = () => (
         durationInFrames={BRO_PRICE_DEFAULT_TOTAL_FRAMES}
         defaultProps={BRO_PRICE_DEFAULT_PROPS}
         calculateMetadata={calculateBroPriceMetadata}
+      />
+      <Composition
+        id="ThreeStepsBehindPart1Short"
+        component={ThreeStepsBehindPart1Short}
+        schema={threeStepsBehindPropsSchema}
+        width={TSB_WIDTH}
+        height={TSB_HEIGHT}
+        fps={TSB_FPS}
+        durationInFrames={TSB_P1_DEFAULT_PROPS.totalFrames}
+        defaultProps={TSB_P1_DEFAULT_PROPS}
+        calculateMetadata={calculateTsbMetadata}
+      />
+      <Composition
+        id="ThreeStepsBehindPart2Short"
+        component={ThreeStepsBehindPart2Short}
+        schema={threeStepsBehindPropsSchema}
+        width={TSB_WIDTH}
+        height={TSB_HEIGHT}
+        fps={TSB_FPS}
+        durationInFrames={TSB_P2_DEFAULT_PROPS.totalFrames}
+        defaultProps={TSB_P2_DEFAULT_PROPS}
+        calculateMetadata={calculateTsbMetadata}
       />
   </>
 );
