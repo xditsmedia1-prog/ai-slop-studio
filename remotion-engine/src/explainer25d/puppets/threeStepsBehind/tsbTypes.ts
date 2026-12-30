@@ -92,6 +92,24 @@ export type TsbExpression =
 
 export type TsbAgeStage = "kid10" | "teen16" | "young18";
 
+export type TsbFacing =
+  | "front"
+  | "threeQuarterLeft"
+  | "threeQuarterRight"
+  | "profileLeft"
+  | "profileRight"
+  | "overShoulderBack";
+
+export type TsbPosture =
+  | "stand"
+  | "seated"
+  | "seatedLean"
+  | "walkCycle"
+  | "runCycle"
+  | "runToStop";
+
+export type TsbAirportMode = "exterior_looking_in" | "interior_dry" | "exterior_awning";
+
 export type TsbPaletteMood = {
   skyTop: string;
   skyMid: string;

@@ -223,7 +223,7 @@ export interface BurntToastPlatePropProps {
   frame?: number;
 }
 
-/** Ceramic café plate holding golden buttered toast vs. dark charred crunchy toast. */
+/** Ceramic café plate with toast lying FLAT in 3/4 perspective on the tabletop! */
 export const BurntToastPlateProp: React.FC<BurntToastPlatePropProps> = ({
   x = 0,
   y = 0,
@@ -233,7 +233,7 @@ export const BurntToastPlateProp: React.FC<BurntToastPlatePropProps> = ({
 }) => {
   const uid = tsbSanitizeId(useId());
   const goldId = `bt-g-${uid}`;
-  const slideX = slideProgress * 120;
+  const slideX = slideProgress * 135;
   const butterGlow = 0.8 + Math.sin(frame * 0.08) * 0.2;
 
   return (
@@ -244,29 +244,24 @@ export const BurntToastPlateProp: React.FC<BurntToastPlatePropProps> = ({
           <stop offset="100%" stopColor="#D69C4E" />
         </linearGradient>
       </defs>
-      <PaperCutoutGroup enableRim={true} enableShadow={true} rimWidth={2}>
-        {/* Cream ceramic speckled plate */}
-        <ellipse cx={0} cy={22} rx={215} ry={78} fill="#D9CFBD" stroke={WARM_INK} strokeWidth={5} />
-        <ellipse cx={0} cy={14} rx={174} ry={58} fill="#F5EFE3" stroke={WARM_INK} strokeWidth={3.2} opacity={0.9} />
-        {/* Burnt dark toast slice (Maya's half — left) */}
-        <g transform="translate(-82 -26) rotate(-8)">
+      <PaperCutoutGroup enableRim={true} enableShadow={true} rimWidth={1.8}>
+        {/* Ground contact shadow on oak tabletop */}
+        <ellipse cx={0} cy={28} rx={228} ry={46} fill="#361E14" opacity={0.34} />
+        {/* Flat oval ceramic plate lying cleanly in 3/4 table perspective */}
+        <ellipse cx={0} cy={14} rx={220} ry={58} fill="#D9CFBD" stroke={WARM_INK} strokeWidth={5} />
+        <ellipse cx={0} cy={7} rx={176} ry={42} fill="#F5EFE3" stroke={WARM_INK} strokeWidth={3.2} opacity={0.94} />
+
+        {/* Flat isometric BURNT toast slice (left — Maya's crunchy half!) */}
+        <g transform="translate(-88 0) rotate(-3)">
+          {/* Thick crust side wall */}
+          <path d="M -86 10 L -68 -16 L 66 -22 L 88 8 L 88 22 L -86 24 Z" fill="#321F18" stroke={WARM_INK} strokeWidth={4.5} strokeLinejoin="round" />
+          {/* Flat foreshortened top surface */}
+          <polygon points="-86,10 -66,-24 64,-28 88,8" fill="#5D3D2F" stroke={WARM_INK} strokeWidth={4.2} strokeLinejoin="round" />
+          <ellipse cx={-18} cy={-6} rx={30} ry={10} fill="#2D1C15" opacity={0.85} />
+          <ellipse cx={30} cy={-12} rx={24} ry={8} fill="#271711" opacity={0.8} />
+          <ellipse cx={10} cy={1} rx={20} ry={6} fill="#36211A" opacity={0.75} />
           <path
-            d="M -68 -48 C -72 -84 -32 -106 0 -106 C 34 -106 72 -84 68 -48 L 62 42 Q 0 54 -62 42 Z"
-            fill="#4D3228"
-            stroke={WARM_INK}
-            strokeWidth={4.8}
-          />
-          <path
-            d="M -56 -44 C -58 -72 -26 -90 0 -90 C 26 -90 58 -72 56 -44 L 50 32 Q 0 42 -50 32 Z"
-            fill="#664334"
-          />
-          {/* Charred patches */}
-          <ellipse cx={-16} cy={-38} rx={26} ry={18} fill="#2F1D17" opacity={0.82} />
-          <ellipse cx={22} cy={-8} rx={22} ry={16} fill="#2B1A15" opacity={0.78} />
-          <ellipse cx={-8} cy={12} rx={18} ry={12} fill="#36211A" opacity={0.72} />
-          {/* Tiny curl smoke wisps */}
-          <path
-            d={`M -18 ${-110 - (frame % 26) * 1.4} Q -8 ${-132 - (frame % 26) * 1.4} -20 ${-150 - (frame % 26) * 1.4}`}
+            d={`M -18 ${-34 - (frame % 26) * 1.4} Q -8 ${-56 - (frame % 26) * 1.4} -20 ${-74 - (frame % 26) * 1.4}`}
             fill="none"
             stroke="#DFD5CC"
             strokeWidth={4}
@@ -275,33 +270,17 @@ export const BurntToastPlateProp: React.FC<BurntToastPlatePropProps> = ({
           />
         </g>
 
-        {/* Warm golden buttered toast slice (slides toward Leo!) */}
-        <g transform={`translate(${(76 + slideX).toFixed(1)} -18) rotate(${(6 + slideProgress * 5).toFixed(1)})`}>
+        {/* Flat isometric GOLDEN buttered toast slice (slides smoothly toward Leo!) */}
+        <g transform={`translate(${(86 + slideX).toFixed(1)} 4) rotate(${(2 + slideProgress * 3).toFixed(1)})`}>
+          {/* Crust thickness edge */}
+          <path d="M -86 10 L -68 -16 L 66 -22 L 88 8 L 88 22 L -86 24 Z" fill="#8C582A" stroke={WARM_INK} strokeWidth={4.5} strokeLinejoin="round" />
+          {/* Flat golden top surface */}
+          <polygon points="-86,10 -66,-24 64,-28 88,8" fill={`url(#${goldId})`} stroke={WARM_INK} strokeWidth={4.2} strokeLinejoin="round" />
+          {/* Flat melting pat of butter */}
+          <polygon points="-24,-10 18,-14 28,2 -14,6" fill="#FFF3B8" stroke="#CFA446" strokeWidth={2.5} strokeLinejoin="round" />
+          <ellipse cx={4} cy={-2} rx={34} ry={9} fill="#F7DC79" opacity={0.55 * butterGlow} />
           <path
-            d="M -68 -48 C -72 -84 -32 -106 0 -106 C 34 -106 72 -84 68 -48 L 62 42 Q 0 54 -62 42 Z"
-            fill="#A66A36"
-            stroke={WARM_INK}
-            strokeWidth={4.8}
-          />
-          <path
-            d="M -56 -44 C -58 -72 -26 -90 0 -90 C 26 -90 58 -72 56 -44 L 50 32 Q 0 42 -50 32 Z"
-            fill={`url(#${goldId})`}
-          />
-          {/* Melting pat of butter */}
-          <rect
-            x={-22}
-            y={-36}
-            width={44}
-            height={34}
-            rx={8}
-            fill="#FFF2B2"
-            stroke="#CFA446"
-            strokeWidth={2.5}
-          />
-          <ellipse cx={0} cy={-4} rx={36} ry={14} fill="#F7DC79" opacity={0.58 * butterGlow} />
-          {/* Warm rising golden aroma curves */}
-          <path
-            d={`M 0 ${-110 - (frame % 28) * 1.2} Q 10 ${-130 - (frame % 28) * 1.2} -4 ${-150 - (frame % 28) * 1.2}`}
+            d={`M 0 ${-34 - (frame % 28) * 1.2} Q 10 ${-54 - (frame % 28) * 1.2} -4 ${-74 - (frame % 28) * 1.2}`}
             fill="none"
             stroke="#FFE5A3"
             strokeWidth={4.5}
@@ -309,15 +288,8 @@ export const BurntToastPlateProp: React.FC<BurntToastPlatePropProps> = ({
             opacity={(1 - (frame % 28) / 28) * 0.65}
           />
         </g>
-        {/* Scattered crumbs */}
         {[-124, -40, 28, 118, 92].map((cx, i) => (
-          <circle
-            key={`cr-${i}`}
-            cx={cx}
-            cy={46 + (i % 3) * 8}
-            r={3.2 + (i % 2) * 1.8}
-            fill={i < 2 ? "#4A2E23" : "#C98D46"}
-          />
+          <circle key={`cr-${i}`} cx={cx} cy={28 + (i % 3) * 5} r={3.2 + (i % 2) * 1.5} fill={i < 2 ? "#4A2E23" : "#C98D46"} />
         ))}
       </PaperCutoutGroup>
     </g>
@@ -344,7 +316,7 @@ export const PhotoBoothStripProp: React.FC<PhotoBoothStripPropProps> = ({
   scale = 1,
   rotateDeg = 0,
   ageLabel = "AGE 17",
-  showTape = true,
+  showTape = false,
   withNote = false,
 }) => {
   const bgs = ["#D8C5B8", "#B6CBD2", "#E2CEB0", "#C9B6C4"];
@@ -800,6 +772,59 @@ export const WallClockProp: React.FC<WallClockPropProps> = ({
         </g>
         <circle cx={0} cy={0} r={12} fill="#F2C14E" stroke={WARM_INK} strokeWidth={4} />
       </PaperCutoutGroup>
+    </g>
+  );
+};
+
+/** Single steaming kraft-paper hot-chocolate cup for independent left/right hand sockets! */
+export const SingleHotChocolateCupProp: React.FC<{
+  x?: number;
+  y?: number;
+  scale?: number;
+  frame?: number;
+  phase?: number;
+}> = ({ x = 0, y = 0, scale = 1, frame = 0, phase = 0 }) => (
+  <g transform={`translate(${x} ${y}) scale(${scale})`}>
+    <HotChocolateCupsProp x={0} y={0} scale={0.78} frame={frame + Math.round(phase * 10)} twoCups={false} />
+  </g>
+);
+
+/** Gravity-tumbled white earbuds with floor bounce onto shiny terminal floor tiles! */
+export const FallingEarbudsProp: React.FC<{
+  progress: number;
+  floorY?: number;
+}> = ({ progress, floorY = 1135 }) => {
+  const solveDrop = (delay: number, startX: number, driftX: number, spinSign: number) => {
+    const raw = Math.max(0, Math.min(1, (progress - delay) / (1 - delay)));
+    // Gravity fall (0..0.68) + soft elastic bounce (0.68..1.0)
+    let y: number;
+    let rot: number;
+    if (raw < 0.68) {
+      const t = raw / 0.68;
+      y = 590 + (floorY - 590) * (t * t);
+      rot = spinSign * t * 145;
+    } else {
+      const t = (raw - 0.68) / 0.32;
+      y = floorY - Math.sin(t * Math.PI) * 58;
+      rot = spinSign * (145 + t * 40);
+    }
+    const x = startX + driftX * raw;
+    return { x, y, rot };
+  };
+  const left = solveDrop(0, 445, -36, -1);
+  const right = solveDrop(0.08, 635, 42, 1);
+  return (
+    <g>
+      {[left, right].map((eb, i) => (
+        <g key={`eb-${i}`}>
+          {/* Floor contact shadow */}
+          <ellipse cx={eb.x} cy={floorY + 12} rx={30} ry={8} fill="#1A1520" opacity={0.32 * progress} />
+          <g transform={`translate(${eb.x.toFixed(1)} ${eb.y.toFixed(1)}) rotate(${eb.rot.toFixed(1)})`}>
+            <rect x={-14} y={-22} width={28} height={82} rx={14} fill="#FFFFFF" stroke={WARM_INK} strokeWidth={5} />
+            <circle cx={-10} cy={-24} r={22} fill="#FFFFFF" stroke={WARM_INK} strokeWidth={5} />
+          </g>
+        </g>
+      ))}
     </g>
   );
 };

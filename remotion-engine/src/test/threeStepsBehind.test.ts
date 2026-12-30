@@ -114,3 +114,32 @@ test("Synced TSB P1 & P2 props JSONs pass schema, contiguous shots, clean captio
     }
   }
 });
+
+test("ThreeStepsBehind v2 overhaul enforces grounded postures, POV hands, dry interior & zoom-safe clamps", () => {
+  const chars = fs.readFileSync(path.join(TSB_DIR, "tsbCharacters.tsx"), "utf8");
+  const envs = fs.readFileSync(path.join(TSB_DIR, "tsbEnvironments.tsx"), "utf8");
+  const props = fs.readFileSync(path.join(TSB_DIR, "tsbProps.tsx"), "utf8");
+  const p1 = fs.readFileSync(path.join(TSB_DIR, "tsbScenesPart1.tsx"), "utf8");
+  const p2 = fs.readFileSync(path.join(TSB_DIR, "tsbScenesPart2.tsx"), "utf8");
+
+  for (const mode of ["seated", "seatedLean", "walkCycle", "runCycle", "runToStop", "threeQuarterLeft", "threeQuarterRight", "overShoulderBack", "TsbPovHandsProp"]) {
+    assert.equal(chars.includes(mode), true, `tsbCharacters.tsx missing ${mode}`);
+  }
+  assert.equal(chars.includes("backBody"), true, "Maya must support backBody over-the-shoulder glance");
+  assert.equal(chars.includes("x={-380}") || chars.includes("M -380 1240"), false, "Must remove duplicate off-screen POV sleeve pair");
+
+  assert.equal(envs.includes("TsbCafeTableForeground"), true, "Must export foreground cafe table occlusion");
+  assert.equal(envs.includes("interior_dry"), true, "Must enforce dry airport interior mode");
+  assert.equal(envs.includes("exterior_awning"), true, "Must support exterior awning rainlight");
+  assert.equal(envs.includes("rect x={440} y={350} width={200} height={74}"), false, "Must remove stray photo-booth flash rect");
+
+  assert.equal(props.includes("SingleHotChocolateCupProp"), true, "Must export single-cup hand prop");
+  assert.equal(props.includes("FallingEarbudsProp"), true, "Must export gravity-bouncing earbuds prop");
+
+  assert.equal(p1.includes("leftHandProp") && p1.includes("rightHandProp"), true, "P1 must hold 1 hot chocolate cup per hand");
+  assert.equal(p1.includes("TsbCafeTableForeground"), true, "P1 must occlude seated cafe puppets behind tabletop");
+  assert.equal(p2.includes("clampElementToZoomSafe"), true, "P2 must clamp boarding pass inside zoom-safe bounds");
+  assert.equal(p2.includes("showTape={true}"), false, "P2 must NOT float masking tape in the night sky");
+  assert.equal(p2.includes('posture="runToStop"'), true, "P2 must decelerate Maya cleanly with runToStop");
+  assert.equal(p2.includes("backBody={true}"), true, "P2 finale must include Maya over-the-shoulder glance");
+});
